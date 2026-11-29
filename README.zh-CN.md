@@ -13,6 +13,8 @@
 
 两个 skill，适合希望 AI agent 真正完成工作、而不只是回答问题的人。`orchestrator-orca` 把你的 agent 变成项目协调者：把任务分给其他 agent，检查结果，再向你汇报。`ask-chatgpt` 让 agent 在仓库里找不到答案时去问 ChatGPT。两者都支持 Windows 和 macOS，可配合 Claude Code、Codex CLI 以及任何能加载 `SKILL.md` 文件夹的 agent。
 
+如今的 AI agent 已经能把代码和日常任务做得很好。还缺的是它们外围的一层：谁有权做什么，谁来分配任务，agent 之间如何交接结果、互相检查。本仓库的 skill 针对的就是这一层：权限划分、任务协调，以及 agent 之间的交互方式，让多个 agent 协作的效果优于任何单个 agent。
+
 > **提示：** 这是个人工具集，按现状分享。请先阅读[安装前须知](#安装前须知)：两个 skill 都有硬性要求，其中一个的行为可能出乎你的意料。
 
 ## 适用人群

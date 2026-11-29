@@ -13,6 +13,8 @@
 
 Two skills for people who want AI agents to do the work, not just answer questions. `orchestrator-orca` turns your agent into a project coordinator that hands work to other agents, checks the results and reports back. `ask-chatgpt` lets your agent consult ChatGPT when the answer is not in your repo. Both run on Windows and macOS, with Claude Code, Codex CLI and any agent that loads `SKILL.md` folders.
 
+AI agents already write code and handle everyday tasks well. What is still missing is the layer around them: who is allowed to do what, who assigns the work, and how agents hand results to each other and check one another. The skills in this repo cover that layer: permissions, coordination, and agent-to-agent interaction, so that several agents together get better results than any one of them alone.
+
 > **Heads-up:** this is a personal toolkit shared as-is. Read [Before you install](#before-you-install) first; both skills have hard requirements and one has behaviour you may not expect.
 
 ## Who it is for

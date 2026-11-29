@@ -13,6 +13,8 @@
 
 Hai skill dành cho người muốn AI agent làm việc thật sự, không chỉ trả lời câu hỏi. `orchestrator-orca` biến agent của bạn thành người điều phối dự án: giao việc cho các agent khác, kiểm tra kết quả rồi báo cáo lại. `ask-chatgpt` cho agent hỏi ChatGPT khi câu trả lời không nằm trong repo. Cả hai chạy trên Windows và macOS, với Claude Code, Codex CLI và mọi agent đọc được thư mục `SKILL.md`.
 
+AI agent hiện nay đã viết code và xử lý các tác vụ hằng ngày rất tốt. Phần còn thiếu là lớp bao quanh chúng: ai được phép làm gì, ai giao việc, và các agent chuyển kết quả cho nhau cũng như kiểm tra lẫn nhau ra sao. Các skill trong repo này nhắm vào lớp đó: phân quyền, điều phối và cách các agent tương tác với nhau, để nhiều agent cùng làm cho ra kết quả tốt hơn từng agent làm riêng lẻ.
+
 > **Lưu ý:** đây là bộ công cụ cá nhân, chia sẻ nguyên trạng. Hãy đọc [Trước khi cài](#trước-khi-cài): cả hai skill đều có yêu cầu bắt buộc, và một skill có hành vi bạn có thể không ngờ tới.
 
 ## Dành cho ai
