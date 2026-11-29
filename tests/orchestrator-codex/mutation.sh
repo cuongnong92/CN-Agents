@@ -62,7 +62,6 @@ REMOVE=(
   "audit_rules|$REF/worker-contracts.md|finish and commit all unblocked work"
   "audit_rules|$SKILL_MD|has no advisor"
   "audit_rules|$SKILL_MD|advisor: none"
-  "audit_rules|$REF/run-records.md|lets you skip it"
   "audit_rules|$REF/run-records.md|advisor: none (orchestrator-codex has no advisor)"
   "audit_rules|$REF/worker-contracts.md|then the plan before SDD"
   "native|$REF/native-mechanics.md|spawn_agent"
@@ -173,7 +172,7 @@ expected_count() {
     records) echo 6 ;;
     skill_body) echo 3 ;;
     coordinator) echo 7 ;;
-    audit_rules) echo 7 ;;
+    audit_rules) echo 6 ;;
     native) echo 31 ;;
     zero_orca) echo 11 ;;
     self_contained) echo 3 ;;

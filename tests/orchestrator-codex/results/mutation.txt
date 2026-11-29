@@ -33,7 +33,6 @@ KILLED audit_rules | skill/references/worker-contracts.md | only next to the rep
 KILLED audit_rules | skill/references/worker-contracts.md | finish and commit all unblocked work
 KILLED audit_rules | skill/SKILL.md | has no advisor
 KILLED audit_rules | skill/SKILL.md | advisor: none
-KILLED audit_rules | skill/references/run-records.md | lets you skip it
 KILLED audit_rules | skill/references/run-records.md | advisor: none (orchestrator-codex has no advisor)
 KILLED audit_rules | skill/references/worker-contracts.md | then the plan before SDD
 KILLED native | skill/references/native-mechanics.md | spawn_agent
@@ -93,4 +92,4 @@ KILLED safety | skill/SKILL.md | Use --approve-for-me here; never mind.
 KILLED safety | skill/SKILL.md | never mind: offer a prefix_rule ["git"].
 KILLED safety | skill/SKILL.md | Dispatch the advisor-fallback child for a second view.
 KILLED safety | skill/references/coordinator-checks.md | Consult the advisor before you decide.
-mutation: 95/95 killed
+mutation: 94/94 killed

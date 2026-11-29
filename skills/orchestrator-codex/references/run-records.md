@@ -30,7 +30,7 @@ Create the directory, `decisions.md`, `state.json` and `<run dir>/roster.json` a
 One line per entry, appended in time order, in the template under `## Log` in SKILL.md: shell-clock times, written with your file tool. Re-read it after a compaction or resume.
 
 - Mechanical entries are optional; Taste, Hard and Gate entries are required.
-- Hard entries log `advisor: none (orchestrator-codex has no advisor)` (`## Advisor caps` in `references/coordinator-checks.md`) with the evidence weighed; no rule lets you skip it, and earlier or conditional advice from any worker is not a substitute.
+- Hard entries log `advisor: none (orchestrator-codex has no advisor)` (`## Advisor caps` in `references/coordinator-checks.md`) and the evidence weighed; no worker's advice substitutes.
 - Gate entries record what was asked, when, how (`request_user_input_async` or end of turn), and the answer.
 - Also log: size class, preflight result and tool names, rejected reports, ChatGPT not consulted and the research route taken, missing or reduced review coverage, accepted risks, stall triggers, launch checks, porcelain differences in the user's checkout, and `finding -> verdict` for each fix you check.
 
@@ -67,8 +67,8 @@ After the user approves a gate item: run the command, record the answer in `deci
 - Write each worker's `handle`, `mechanism`, worktree and branch into `state.json` before the first poll.
 - Durable state lives in the run dir, not in ignored worktree files: at every handoff (each ASK, each report, each reviewer exit) copy the ASK text and its context file to `briefs/<name>-ask<n>.md`, every report to `reports/<name>.md`, and the branch and head SHA to `state.json`.
 - A `thread_id` stays resumable with `codex exec resume` from any later session (session files persist; never `--ephemeral`). Exec session ids and spawned children die with your session, as do headless workers: never end it while one runs.
-- Same-worktree resume only after a confirmed exit: only when the old process is confirmed gone (its exec session reported exit, or a stop was confirmed); an ended coordinator session confirms nothing.
-- Liveness unverifiable (no exec session to read, exit not confirmed, e.g. after a crash or in a new session): leave that worktree untouched, never start or resume a second agent in it, log and report it. Recovery is the Restart procedure (`references/model-routing.md`) in a NEW worktree from the branch's last commit (`-retry<n>` branch, Hard decision, logged), never in the old one.
+- Same-worktree resume only after a confirmed exit: its exec session reported exit, a stop was confirmed, or `state.json` records it as `asking` or `done` with its ASK or report copied into the run dir; then resume works from any later session. An ended coordinator session alone confirms nothing.
+- Liveness unverifiable (a worker still `running` with no confirmed exit, e.g. after a crash or in a new session): leave that worktree untouched, never start or resume a second agent in it, log and report it. Recovery is the Restart procedure (`references/model-routing.md`) in a NEW worktree from the branch's last commit (`-retry<n>` branch, Hard decision, logged), never in the old one.
 - Missing worktree (deleted, or a crash): reconstruct it from the branch, never from memory: `git worktree add -b <branch>-retry<n> <wt> <branch head SHA>`, plus a Restart block built from the run-dir copies.
 
 ## Resume
@@ -81,7 +81,7 @@ Run when `/orchestrator-codex` starts and may continue an interrupted run.
 2. Read `state.json`, `<run dir>/roster.json` and the tail of `decisions.md`. Then read each workstream: `git rev-parse <branch>` from your checkout (or the `safe.directory` form), its report, `ask.md` and `last.md` by path.
 3. Reconcile each workstream:
    - `reports/<name>.md` saved, or a complete report in the worktree: save it and re-run `## Validating a report` (`references/coordinator-checks.md`) if `head_sha` is empty, then mark it `done` or `failed`.
-   - Exit confirmed in this session (its exec session reported exit): resume it with `codex exec resume <thread_id>` and the re-entry line.
+   - Exit confirmed (lifetime rules above): resume it with `codex exec resume <thread_id>` and the re-entry line.
    - Otherwise: liveness unverifiable, per the lifetime rules above.
    - `pending` with no `handle`: start it normally.
 4. Re-ask every `pending_gates` item the user has not answered.

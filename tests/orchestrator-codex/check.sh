@@ -237,7 +237,7 @@ check_audit_rules() {
     grep -qF -- "$t" "$f" || fail audit_rules "review-and-parallel.md missing '$t'"
   done
   f="$SKILL_DIR/references/run-records.md"
-  for t in '"fixed_by"' 'lets you skip it' 'each approval reply' 'from the shell clock at write time' 'never with a heredoc' \
+  for t in '"fixed_by"' 'each approval reply' 'from the shell clock at write time' 'never with a heredoc' \
            'advisor: none (orchestrator-codex has no advisor)'; do
     grep -qF -- "$t" "$f" || fail audit_rules "run-records.md missing '$t'"
   done
