@@ -195,8 +195,52 @@ check_readme_effort() {
   done
 }
 
+check_coordinator() {
+  local f="$SKILL_DIR/references/coordinator-checks.md" h t
+  [ -f "$f" ] || { fail coordinator "coordinator-checks.md missing"; return; }
+  for h in "## On wake" "## Launch check" "## Validating a report" "## Layer 0: plan challenge" \
+           "## Coordinator-stopped fallback"; do
+    grep -qxF -- "$h" "$f" || fail coordinator "coordinator-checks.md missing heading '$h'"
+  done
+  for t in 'input_accepted' 'terminal send --terminal <handle> --enter' 'restart once on the same tier' \
+           'status --porcelain' "re-run the brief's \`Verify with:\`" 'names who ran the command' \
+           'claim, not evidence' 'At most 2 layer-0 waves per document' 'one fresh challenger on `<old>..<new>`' \
+           'finding -> verdict' 'one-line reason per Critical or Important finding' 'Consult the advisor in this turn' \
+           "never rely on Orca's auto-release" 'This ruling overrides any decision'; do
+    grep -qF -- "$t" "$f" || fail coordinator "coordinator-checks.md missing '$t'"
+  done
+}
+
+check_audit_rules() {
+  local t f
+  [ -f "$SKILL_MD" ] || { fail audit_rules "SKILL.md missing"; return; }
+  for t in '## Log' 'Get-Date -Format o' 'never estimated or rounded' 'never a heredoc' \
+           'Consult the advisor in the same turn' 'earlier or conditional advice is not a consult' \
+           'changing an approved spec or frozen contract' 'names who ran it' '## Launch check'; do
+    grep -qF -- "$t" "$SKILL_MD" || fail audit_rules "SKILL.md missing '$t'"
+  done
+  f="$SKILL_DIR/references/worker-contracts.md"
+  for t in 'and the plan before SDD' 'only next to the approval message id' 'coordinator stopped or is unavailable' \
+           'park contract, spec, gate and Hard items' 'into every implementer prompt' 'caches (.venv, .pytest_cache, indexes)' \
+           "outside this run's own unpushed"; do
+    grep -qF -- "$t" "$f" || fail audit_rules "worker-contracts.md missing '$t'"
+  done
+  f="$SKILL_DIR/references/research-and-clarify.md"
+  for t in '{{run_dir}}/frontier.md' 'returns cited URLs' 'Log the route each question took'; do
+    grep -qF -- "$t" "$f" || fail audit_rules "research-and-clarify.md missing '$t'"
+  done
+  f="$SKILL_DIR/references/review-and-parallel.md"
+  for t in 'started but no activity' 'Chained overlap' '`fixed_by` N+1' 'Never verify the fix wave yourself'; do
+    grep -qF -- "$t" "$f" || fail audit_rules "review-and-parallel.md missing '$t'"
+  done
+  f="$SKILL_DIR/references/run-records.md"
+  for t in '"fixed_by"' 'each approval reply' 'from the shell clock at write time'; do
+    grep -qF -- "$t" "$f" || fail audit_rules "run-records.md missing '$t'"
+  done
+}
+
 # Later tasks append functions above and ids here.
-CHECKS=(exists frontmatter links budget english no_heredoc gate orca_live routing portable contracts research review records skill_body readme_effort)
+CHECKS=(exists frontmatter links budget english no_heredoc gate orca_live routing portable contracts research review records skill_body readme_effort coordinator audit_rules)
 
 RUN=("${CHECKS[@]}")
 if [ "$ONLY_MISSING" = 1 ] || { [ "$ONLY_SET" = 1 ] && [ -z "$ONLY" ]; }; then
