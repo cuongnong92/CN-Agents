@@ -113,7 +113,9 @@ check_routing() {
   [ -f "$f" ] || { fail routing "model-routing.md missing"; return; }
   for t in '## Roster' 'roster.json' '<run dir>/roster.json' 'read-only to the coordinator' 'agent default' \
            '## Vendor choice' 'one tier up' 'Outside agent' 'reduced coverage: same-vendor review' 'Never from memory' \
-           'Only `medium` and `high`' 'always `medium`, never raised' 'Plan challenge' 'model: inherit (no roster tiers)'; do
+           'Only `medium` and `high`' 'always `medium`, never raised' 'Plan challenge' 'model: inherit (no roster tiers)' \
+           'never on the Codex frontier tier' 'codex frontier tier: not used (orchestrator-codex)' \
+           'Codex workers: `medium`; Codex cheap tier: `high`'; do
     grep -qF -- "$t" "$f" || fail routing "model-routing.md missing '$t'"
   done
 }
@@ -139,7 +141,7 @@ check_contracts() {
   local f="$SKILL_DIR/references/worker-contracts.md" h s n
   [ -f "$f" ] || { fail contracts "worker-contracts.md missing"; return; }
   for h in "## Lead brief" "## Specialist brief" "## Reviewer brief" "## ChatGPT delegate brief" \
-           "## Advisor-fallback brief" "## ASK block" "## DONE report"; do
+           "## ASK block" "## DONE report"; do
     grep -qxF -- "$h" "$f" || fail contracts "worker-contracts.md missing heading '$h'"
   done
   for s in "Unverified" "Result" "Failed or skipped" "Also changed" "head SHA" "Worktree" \
@@ -181,7 +183,7 @@ check_skill_body() {
   [ -f "$SKILL_MD" ] || { fail skill_body "SKILL.md missing"; return; }
   local t
   for t in trivial small standard large Mechanical Taste Hard Gate advisor Portability \
-           state.json decisions.md 'Advisor-fallback brief' 'ChatGPT delegate brief' \
+           state.json decisions.md 'ChatGPT delegate brief' \
            'references/native-mechanics.md' 'never acts as a coordinator' 'codex exec'; do
     grep -qF -- "$t" "$SKILL_MD" || fail skill_body "SKILL.md missing '$t'"
   done
@@ -204,9 +206,9 @@ check_coordinator() {
   done
   for t in 'restart once on the same tier' 'status --porcelain' "re-run the brief's \`Verify with:\`" \
            'names who ran the command' 'claim, not evidence' 'At most 2 fix rounds' \
-           'no advisor and no new challenger' 'at most once each' 'only for a Critical finding' \
-           'not to a later spec change' 'override the Hard rule' 'finding -> verdict' \
-           'one-line reason per Critical or Important finding' 'consult the advisor in this turn' \
+           'no advisor and no new challenger' \
+           'not to a later spec change' 'finding -> verdict' \
+           'one-line reason per Critical or Important finding' 'has no advisor' \
            'must re-ask at its new head' 'fresh reviewer'; do
     grep -qF -- "$t" "$f" || fail coordinator "coordinator-checks.md missing '$t'"
   done
@@ -216,8 +218,7 @@ check_audit_rules() {
   local t f
   [ -f "$SKILL_MD" ] || { fail audit_rules "SKILL.md missing"; return; }
   for t in '## Log' 'Get-Date -Format o' 'never estimated or rounded' 'never a heredoc' \
-           'Consult the advisor in the same turn' 'earlier or conditional advice is not a consult' \
-           'advisor optional, at most once each' \
+           'has no advisor' 'advisor: none' \
            'changing an approved spec or frozen contract' 'names who ran it' '## Launch check'; do
     grep -qF -- "$t" "$SKILL_MD" || fail audit_rules "SKILL.md missing '$t'"
   done
@@ -236,7 +237,8 @@ check_audit_rules() {
     grep -qF -- "$t" "$f" || fail audit_rules "review-and-parallel.md missing '$t'"
   done
   f="$SKILL_DIR/references/run-records.md"
-  for t in '"fixed_by"' 'lets you skip it' 'each approval reply' 'from the shell clock at write time' 'never with a heredoc'; do
+  for t in '"fixed_by"' 'lets you skip it' 'each approval reply' 'from the shell clock at write time' 'never with a heredoc' \
+           'advisor: none (orchestrator-codex has no advisor)'; do
     grep -qF -- "$t" "$f" || fail audit_rules "run-records.md missing '$t'"
   done
 }
@@ -292,7 +294,10 @@ danger-full-access
 --approve-for-me
 prefix_rule' perl -0777 -ne '
         for my $s ($ENV{S1}, $ENV{S2}) { s/\Q$s\E//g }
-        for my $w (split /\n/, $ENV{TERMS}) { print "$w\n" if index($_, $w) >= 0 }' "$f")
+        for my $w (split /\n/, $ENV{TERMS}) { print "$w\n" if index($_, $w) >= 0 }
+        # No-advisor amendment: these terms are forbidden anywhere, case-insensitive.
+        my $lc = lc $_;
+        for my $w ("advisor-fallback", "advisor fallback", "consult the advisor") { print "$w\n" if index($lc, $w) >= 0 }' "$f")
     while IFS= read -r t; do
       [ -n "$t" ] && fail safety "$(basename "$f") contains guarded term '$t' outside the approved sentences"
     done <<EOF_T
@@ -348,7 +353,8 @@ check_readme() {
 $out
 EOF_M
     for t in '/orchestrator-claude' '/orchestrator-codex' 'codex --add-dir ~/.orchestrator-codex/runs' \
-             'reduced coverage: same-vendor review' 'model: inherit (no roster tiers)' 'request_user_input_async'; do
+             'reduced coverage: same-vendor review' 'model: inherit (no roster tiers)' 'request_user_input_async' \
+             'orchestrator-codex has no advisor'; do
       grep -qF -- "$t" "$f" || fail readme "$name missing token '$t'"
     done
   done

@@ -33,6 +33,8 @@ REMOVE=(
   "routing|$REF/model-routing.md|read-only to the coordinator"
   "routing|$REF/model-routing.md|reduced coverage: same-vendor review"
   "routing|$REF/model-routing.md|model: inherit (no roster tiers)"
+  "routing|$REF/model-routing.md|never on the Codex frontier tier"
+  "routing|$REF/model-routing.md|codex frontier tier: not used"
   "portable|$REF/run-records.md|~/.orchestrator-claude/runs/"
   "contracts|$REF/worker-contracts.md|## ASK block"
   "contracts|$REF/worker-contracts.md|## DONE report"
@@ -137,6 +139,7 @@ README_ITEMS=(
   'reduced coverage: same-vendor review'
   'model: inherit (no roster tiers)'
   'request_user_input_async'
+  'orchestrator-codex has no advisor'
 )
 for rf in $READMES; do
   for item in "${README_ITEMS[@]}"; do
@@ -150,7 +153,7 @@ expected_count() {
   case "$1" in
     frontmatter) echo 1 ;;
     gate) echo 1 ;;
-    routing) echo 4 ;;
+    routing) echo 6 ;;
     portable) echo 1 ;;
     contracts) echo 3 ;;
     review) echo 2 ;;
@@ -162,11 +165,11 @@ expected_count() {
     zero_orca) echo 11 ;;
     self_contained) echo 3 ;;
     safety) echo 10 ;;
-    readme) echo 69 ;;
+    readme) echo 72 ;;
     *) echo -1 ;;
   esac
 }
-EXPECTED_PER_README=23
+EXPECTED_PER_README=24
 
 entry_id() { printf '%s' "${1%%|*}"; }
 entry_file() { local r="${1#*|}"; printf '%s' "${r%%|*}"; }

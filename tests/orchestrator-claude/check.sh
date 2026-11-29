@@ -113,7 +113,8 @@ check_routing() {
   [ -f "$f" ] || { fail routing "model-routing.md missing"; return; }
   for t in '## Roster' 'roster.json' '<run dir>/roster.json' 'read-only to the coordinator' 'agent default' \
            '## Vendor choice' 'one tier up' 'Outside agent' 'reduced coverage: same-vendor review' 'Never from memory' \
-           'Only `medium` and `high`' 'always `medium`, never raised' 'Plan challenge' 'model: inherit (no roster tiers)'; do
+           'Only `medium` and `high`' 'always `medium`, never raised' 'Plan challenge' 'model: inherit (no roster tiers)' \
+           'never on the Codex frontier tier' 'codex frontier tier: not used'; do
     grep -qF -- "$t" "$f" || fail routing "model-routing.md missing '$t'"
   done
 }
@@ -346,7 +347,8 @@ check_readme() {
 $out
 EOF_M
     for t in '/orchestrator-claude' '/orchestrator-codex' 'codex --add-dir ~/.orchestrator-codex/runs' \
-             'reduced coverage: same-vendor review' 'model: inherit (no roster tiers)' 'request_user_input_async'; do
+             'reduced coverage: same-vendor review' 'model: inherit (no roster tiers)' 'request_user_input_async' \
+             'orchestrator-codex has no advisor'; do
       grep -qF -- "$t" "$f" || fail readme "$name missing token '$t'"
     done
   done

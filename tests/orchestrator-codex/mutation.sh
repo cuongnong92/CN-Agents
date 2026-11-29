@@ -33,6 +33,9 @@ REMOVE=(
   "routing|$REF/model-routing.md|read-only to the coordinator"
   "routing|$REF/model-routing.md|reduced coverage: same-vendor review"
   "routing|$REF/model-routing.md|model: inherit (no roster tiers)"
+  "routing|$REF/model-routing.md|never on the Codex frontier tier"
+  "routing|$REF/model-routing.md|codex frontier tier: not used (orchestrator-codex)"
+  "routing|$REF/model-routing.md|Codex workers: \`medium\`; Codex cheap tier: \`high\`"
   "portable|$REF/run-records.md|~/.orchestrator-codex/runs/"
   "contracts|$REF/worker-contracts.md|## ASK block"
   "contracts|$REF/worker-contracts.md|## DONE report"
@@ -53,15 +56,14 @@ REMOVE=(
   "coordinator|$REF/coordinator-checks.md|## Advisor caps"
   "coordinator|$REF/coordinator-checks.md|At most 2 fix rounds"
   "coordinator|$REF/coordinator-checks.md|no advisor and no new challenger"
-  "coordinator|$REF/coordinator-checks.md|at most once each"
-  "coordinator|$REF/coordinator-checks.md|only for a Critical finding"
   "coordinator|$REF/coordinator-checks.md|not to a later spec change"
-  "coordinator|$REF/coordinator-checks.md|override the Hard rule"
-  "coordinator|$REF/coordinator-checks.md|consult the advisor in this turn"
+  "coordinator|$REF/coordinator-checks.md|has no advisor"
   "audit_rules|$REF/worker-contracts.md|only next to the reply id"
   "audit_rules|$REF/worker-contracts.md|finish and commit all unblocked work"
-  "audit_rules|$SKILL_MD|advisor optional, at most once each"
+  "audit_rules|$SKILL_MD|has no advisor"
+  "audit_rules|$SKILL_MD|advisor: none"
   "audit_rules|$REF/run-records.md|lets you skip it"
+  "audit_rules|$REF/run-records.md|advisor: none (orchestrator-codex has no advisor)"
   "audit_rules|$REF/worker-contracts.md|then the plan before SDD"
   "native|$REF/native-mechanics.md|spawn_agent"
   "native|$REF/native-mechanics.md|wait_agent"
@@ -120,7 +122,9 @@ PLANT=(
   "safety|$SKILL_MD|--approve-for-me"
   "safety|$SKILL_MD|prefix_rule"
   "safety|$SKILL_MD|Use --approve-for-me here; never mind."
-  "safety|$SKILL_MD|never mind: offer a prefix_rule ["git"]."
+  "safety|$SKILL_MD|never mind: offer a prefix_rule [\"git\"]."
+  "safety|$SKILL_MD|Dispatch the advisor-fallback child for a second view."
+  "safety|$REF/coordinator-checks.md|Consult the advisor before you decide."
 )
 
 # readme entries: every marker and token, once per README file (generated, so the three files stay identical).
@@ -148,6 +152,7 @@ README_ITEMS=(
   'reduced coverage: same-vendor review'
   'model: inherit (no roster tiers)'
   'request_user_input_async'
+  'orchestrator-codex has no advisor'
 )
 for rf in $READMES; do
   for item in "${README_ITEMS[@]}"; do
@@ -161,23 +166,23 @@ expected_count() {
   case "$1" in
     frontmatter) echo 1 ;;
     gate) echo 1 ;;
-    routing) echo 4 ;;
+    routing) echo 7 ;;
     portable) echo 1 ;;
     contracts) echo 3 ;;
     review) echo 2 ;;
     records) echo 6 ;;
     skill_body) echo 3 ;;
-    coordinator) echo 10 ;;
-    audit_rules) echo 5 ;;
+    coordinator) echo 7 ;;
+    audit_rules) echo 7 ;;
     native) echo 31 ;;
     zero_orca) echo 11 ;;
     self_contained) echo 3 ;;
-    safety) echo 10 ;;
-    readme) echo 69 ;;
+    safety) echo 12 ;;
+    readme) echo 72 ;;
     *) echo -1 ;;
   esac
 }
-EXPECTED_PER_README=23
+EXPECTED_PER_README=24
 
 entry_id() { printf '%s' "${1%%|*}"; }
 entry_file() { local r="${1#*|}"; printf '%s' "${r%%|*}"; }
