@@ -518,8 +518,6 @@ As orca. Repo-answerable questions go to read-only workers (Claude: an Explore o
 - Interactive Codex coordinator: each escalated launch, resume and review prompts the user once (no `prefix_rule`); not
   exercised (X8 covers exec mode only). The Codex writer path stays unverified until an interactive run.
 - `claude -p` launched escalated from Codex (X13): not run; nor `--allowedTools Read Grep Glob` with no Bash in a review.
-- Codex coordinator running the brief's checks itself in its sandbox at the reviewed SHA: tool caches and network
-  needs of real test suites under `workspace-write` not exercised.
 - Identity check and fail-closed Start block: designed from probes A-D; the failure path itself not run.
 - Agent tool rejecting a roster value and the restart with `model` omitted: not run.
 - Stopping a headless `codex exec` with Ctrl-C through `write_stdin` on a `tty: true` session: not run.
