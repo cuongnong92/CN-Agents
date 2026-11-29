@@ -313,14 +313,17 @@ session in a worktree you create at its base."
    `~/.orchestrator-codex/worktrees/` stay outside the coordinator's writable roots); persisting it in config (`sandbox_workspace_write.writable_roots`) is the user's own
    choice (global config, Gate class). Never write run records through escalated commands, and never under temp.
 5. Real launch check: create the run's first worktree (escalated `git worktree add --detach <wt> <base_sha>` under
-   `~/.orchestrator-codex/worktrees/<repo-slug>/<run>-preflight`), then run an escalated no-op `codex.cmd exec -C <wt>
+   `~/.orchestrator-codex/worktrees/<repo-slug>/<run>-preflight`), then create `<wt>/.orchestrator-codex` with its own
+   escalated one-line `mkdir <absolute wt path>/.orchestrator-codex` (valid in PowerShell and bash: forward slashes, no
+   `-p`, no `&&`; final-review I2: whether `-o` creates parent directories is unverified, and the coordinator's sandbox
+   cannot write under `<wt>`; the same step follows every `git worktree add` in the run), then run an escalated no-op `codex.cmd exec -C <wt>
    -s workspace-write --json -o <wt>/.orchestrator-codex/last.md "Read <run dir>/briefs/preflight.md and reply with its
    one word."`, where the coordinator first wrote a random word into `briefs/preflight.md` (the location every brief
    uses). Pass = `thread.started`, and the word read back by the coordinator itself from `last.md` (X18 path, or read by
    path). Then remove that worktree. Refused or failing: stop and tell the user why the skill needs it; never fall
    back to writers in the shared workspace.
-6. Escalation (condition 4 and wave-1 finding 2): every escalated command (worktree creation, launch, resume, outside
-   review) is a one-shot approval requested with a `justification`. The skill never offers a `prefix_rule`: a reusable
+6. Escalation (condition 4 and wave-1 finding 2): every escalated command (worktree creation, its `mkdir`, launch, resume,
+   outside review, check-runner) is a one-shot approval requested with a `justification`. The skill never offers a `prefix_rule`: a reusable
    prefix would match any target or policy. The launched command always fixes `-s workspace-write`; outside reviews
    get read tools only (8.7). Never `--dangerously-bypass-approvals-and-sandbox`, `danger-full-access`,
    `--approve-for-me` or `--dangerously-skip-permissions`. Persisting any rule is the user's own choice (global config,
@@ -329,7 +332,8 @@ session in a worktree you create at its base."
 ### 8.4 Workers
 
 - Writers (lead, integrator) and every worker that runs checks: the coordinator creates the worktree at the exact base
-  (`git worktree add -b <run>-<workstream> <wt> <base_sha>`; same-vendor reviewers `--detach <wt> <head_sha>`) and
+  (`git worktree add -b <run>-<workstream> <wt> <base_sha>`; same-vendor reviewers `--detach <wt> <head_sha>`), creates
+  `<wt>/.orchestrator-codex` with the escalated one-line `mkdir` of 8.3 item 5 before any launch writes `-o` there, and
   launches `codex.cmd exec -C <wt> -s workspace-write --json -o <wt>/.orchestrator-codex/last.md -m <id> -c
   model_reasoning_effort=<lvl> "Your brief is <path>. Read it and follow it exactly."` escalated, `yield_time_ms` 30000.
   Never `--ephemeral` (resume needs the session file).
@@ -338,7 +342,7 @@ session in a worktree you create at its base."
   and the exec session id to `state.json` before any wait. It never relaunches while the first launch's state is
   unknown (session still open, or no `thread_id` seen and the session not confirmed exited).
 - A headless lead is a top-level Codex session: SDD's `spawn_agent` children inherit its worktree cwd and sandbox (X3).
-- Replies and follow-ups: write the text to `<run_dir>/briefs/<name>-reply<n>.md`, then escalated `codex.cmd exec
+- Replies and follow-ups: write the text to `<run_dir>/briefs/<name>-reply-<n>.md`, then escalated `codex.cmd exec
   resume <thread_id> --json -o <wt>/.orchestrator-codex/last.md "Read <reply path> and follow it."`, only after the
   previous exec session for that thread has exited; cwd is kept (X11), but the reply still opens with the re-entry line.
 - Read-only workers that run no checks: `spawn_agent` (`fork_turns: "none"`, `model`, `reasoning_effort`), message =
@@ -387,7 +391,7 @@ plugin or skill tools, because an escalated process could otherwise write into t
 The coordinator checks the JSON result before accepting it: if the reviewer reports or uses any tool outside Read,
 Grep, Glob (and the read-only advisor), or the restriction flags are rejected by the installed CLI, the layer is
 `reduced coverage: same-vendor review (outside reviewer tools not restricted)`, never a cross-model pass. The reviewer reviews by reading. The brief's `Verify with:`
-commands run in a check-runner (8.8) in the review worktree at the reviewed SHA, logged as run by that check-runner. The reviewer's report is the JSON result's text, which the coordinator saves
+commands run in a check-runner (8.8) in the review worktree at the reviewed SHA, logged as run by that check-runner; the check-runner finishes before the reviewer that reads its files is launched. The reviewer cannot run `git diff`, so for layer 3 and 4 reviews the coordinator reads `git diff <base>..<head>` (fix wave 2: `<old>..<new>`; integration review: the integration range) from its own checkout without approval (8.8), saves it with its file tool to `reports/<name>.diff`, and names that file in the brief's `{{inputs}}` (final-review I1). The reviewer's report is the JSON result's text, which the coordinator saves
 into `reports/`. Missing, refused or failing after one restart: a same-vendor fallback reviewer (headless `codex exec`
 in a detached review worktree, a different and higher tier when the roster has one), logged and reported
 `reduced coverage: same-vendor review (<reason>)`.
@@ -520,8 +524,8 @@ orchestrator-codex, Codex frontier tier (user-directed amendment, coordinator ms
 coordinator never starts a Codex worker (headless `codex exec` or `spawn_agent`) on the Codex `frontier` tier, whatever
 the roster holds; the run copy ignores that tier and the coordinator logs `codex frontier tier: not used
 (orchestrator-codex)` once per run. The highest Codex tier is `smart`: a Codex worker on `smart` gets no tier-up after
-a capability failure; it goes straight to the effort step (`medium` -> `high`), then the Hard-decision path (decided
-alone, 8.2). "A missing tier takes the nearest higher one" never resolves to the Codex frontier tier. The outside
+a capability failure; it goes straight to the Hard-decision path (decided alone, 8.2), with no effort step (the
+effort amendment below). "A missing tier takes the nearest higher one" never resolves to the Codex frontier tier. The outside
 agent (`claude -p`) is unaffected: the plan challenge still runs on Claude's frontier tier. The skill's routing text
 carries the rule as "never on the Codex frontier tier".
 orchestrator-claude, Codex frontier tier (user-directed amendment, coordinator msg_5f209c0ea430, 2026-11-30): the
@@ -540,9 +544,9 @@ runs `medium`). Escalation for Codex workers: no effort step for smart or standa
 may tier up to smart (at `medium`); a capability failure on a smart Codex worker goes straight to the coordinator's
 Hard decision (alone, no advisor), then `failed` per the escalation rule. A rejected `medium` falls back to the
 agent default effort (flag omitted), logged. The outside agent (`claude -p`) keeps orca's effort table (plan challenge
-on Claude frontier at `medium`; outside reviews and lenses at `high`). The skill's routing text states
-"Codex workers: `medium`; Codex cheap tier: `high`". This supersedes the effort step in the previous paragraph's
-escalation for orchestrator-codex. orchestrator-claude is unaffected.
+on Claude frontier at `medium`; outside reviews and the security lens at `high`, the other lenses at `medium`). The skill's routing text states
+"Codex workers: `medium`; Codex cheap tier: `high`". The previous paragraph's escalation is worded to match (no effort
+step for orchestrator-codex). orchestrator-claude is unaffected.
 
 ### 9.6 DAG
 
@@ -609,8 +613,8 @@ workers' evidence, and the research recommendation is a Hard decision logged `ad
 Accepted risks (coordinator spec-approval ruling, reply to msg_4aa994ea7478):
 - Gate timing on Codex: without `request_user_input_async`, a gate question waits until running headless workers
   settle, unlike orca's "ask immediately". README and scenarios say so.
-- Approval prompts on Codex: with no reusable rule, every worktree creation, escalated launch, resume, outside review
-  and check-runner is one user approval (a standard run: roughly 10 to 20). The README states the count and the
+- Approval prompts on Codex: with no reusable rule, every worktree creation, its `mkdir`, escalated launch, resume,
+  outside review and check-runner is one user approval (a standard run: roughly 10 to 20, plus one `mkdir` per worktree). The README states the count and the
   `--add-dir ~/.orchestrator-codex/runs` restart requirement.
 - No advisor on Codex (user-directed, msg_6ad348e5212a): Hard decisions get no second view; the plan-ask challenger
   and layer 3 reviewers remain the independent checks.
@@ -630,6 +634,8 @@ Accepted risks (coordinator spec-approval ruling, reply to msg_4aa994ea7478):
 - Codex tool names drift across versions (X4); Start maps them by description.
 - Async user answers (X17) arriving during a long polling turn: not probed; an escalated exec session surviving the end
   of an interactive coordinator turn: not probed (8.5 never relies on it).
+- `codex exec -o` creating its parent directories: not probed. The skill creates `<wt>/.orchestrator-codex` with an
+  escalated one-line `mkdir` after each `git worktree add` (8.3 item 5), which costs one more approval per worktree.
 - Check-runner (8.8): built from the verified X7/X8 path, but a check-runner running a real test suite (network,
   caches) and its raw-output redirection not exercised.
 - X18 on macOS (no separate sandbox user there; `safe.directory` may be unnecessary): not probed.

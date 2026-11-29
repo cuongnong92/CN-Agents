@@ -119,7 +119,7 @@ Orchestrator 不是泛泛的"并行跑多个 agent"脚本。它从业内知名�
 
 崩溃、上下文压缩或新开会话后：`/orchestrator-claude resume`。
 
-**你会得到：** 一个在 subagent worktree 中完成的结果分支（你的工作目录不会被改动）、一份用你的语言写成并附带某个 commit SHA 下证据的报告，以及 `~/.orchestrator-claude/runs/` 下的运行记录。push、PR 和 merge 都要等你同意。
+**你会得到：** 一个在 `<main checkout>/.claude/worktrees/` 下的 subagent worktree 中完成的结果分支（worker 会在 `.git/info/exclude` 中加入一行 `.orchestrator-claude/`，只读的辅助 agent 会读取你的工作目录，但不会修改你的文件）、一份用你的语言写成并附带某个 commit SHA 下证据的报告，以及 `~/.orchestrator-claude/runs/` 下的运行记录。push、PR 和 merge 都要等你同意。
 
 ### `orchestrator-claude` 降级方案
 
@@ -159,6 +159,12 @@ Codex CLI 缺失、未登录或重启一次后仍失败时，由一个在独立 
 
 ```bash
 codex --add-dir ~/.orchestrator-codex/runs
+```
+
+在 Windows PowerShell 中（`~` 不会被展开）：
+
+```powershell
+codex --add-dir $env:USERPROFILE\.orchestrator-codex\runs
 ```
 
 **3. 运行 skill**，用任何语言都可以，并在每条提权命令出现时逐一审批：
@@ -214,7 +220,7 @@ Claude CLI 缺失、被拒绝、重启一次后仍失败，或无法限制为只
 | `orchestrator-claude` | Claude Code。可选：Codex CLI（`codex`），用于外部评审和计划质询 |
 | `orchestrator-codex` | Codex CLI，并用 `codex --add-dir ~/.orchestrator-codex/runs` 启动。可选：Claude CLI（`claude`），用于外部评审 |
 
-有一个 agent 就能干活。外部评审只在 Claude 或 Codex 上运行，且使用没有写这段代码的那家厂商；缺少对应 agent 时评审会被跳过，报告会如实说明。详细设置、按档位选择模型以及故障排查见[英文 README](README.md#how-orchestrator-orca-works)。
+有一个 agent 就能干活。外部评审只在 Claude 或 Codex 上运行，且使用没有写这段代码的那家厂商。对于 `orchestrator-orca`，缺少对应 agent 时评审会被跳过，报告会如实说明；`orchestrator-claude` 和 `orchestrator-codex` 则改由同厂商 reviewer 评审，并记为覆盖降低。详细设置、按档位选择模型以及故障排查见[英文 README](README.md#how-orchestrator-orca-works)。
 
 ## 安装前须知
 

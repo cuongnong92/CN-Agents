@@ -232,7 +232,7 @@ If your agent has no slash commands, say "use the orchestrator-orca skill to ...
 
 After a crash, a compaction or a new session: `/orchestrator-claude resume`.
 
-**What you get:** a result branch built in subagent worktrees (your checkout is untouched), a report in your language with evidence at a commit SHA, and a run record under `~/.orchestrator-claude/runs/`. Push, PR and merge wait for your yes.
+**What you get:** a result branch built in subagent worktrees under `<main checkout>/.claude/worktrees/` (workers add a `.orchestrator-claude/` line to `.git/info/exclude`, and read-only helpers read your checkout, but your files are not edited), a report in your language with evidence at a commit SHA, and a run record under `~/.orchestrator-claude/runs/`. Push, PR and merge wait for your yes.
 
 ### `orchestrator-claude` fallback
 
@@ -272,6 +272,12 @@ When the Codex CLI is missing, not signed in, or fails after one restart, a fres
 
 ```bash
 codex --add-dir ~/.orchestrator-codex/runs
+```
+
+In Windows PowerShell, where `~` is not expanded:
+
+```powershell
+codex --add-dir $env:USERPROFILE\.orchestrator-codex\runs
 ```
 
 **3. Run it**, in any language, and approve each escalated command as it comes:

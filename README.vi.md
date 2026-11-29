@@ -119,7 +119,7 @@ Cả ba dùng chung một mô hình điều phối: làm rõ yêu cầu, đánh 
 
 Sau sự cố, sau khi nén ngữ cảnh hoặc khi mở phiên mới: `/orchestrator-claude resume`.
 
-**Kết quả:** một nhánh kết quả làm trong worktree của subagent (thư mục của bạn không bị đụng tới), báo cáo bằng ngôn ngữ của bạn kèm bằng chứng tại một commit SHA, và bản ghi lần chạy trong `~/.orchestrator-claude/runs/`. Push, PR và merge chờ bạn đồng ý.
+**Kết quả:** một nhánh kết quả làm trong worktree của subagent tại `<main checkout>/.claude/worktrees/` (worker thêm một dòng `.orchestrator-claude/` vào `.git/info/exclude`, và các helper chỉ đọc sẽ đọc thư mục làm việc của bạn, nhưng file của bạn không bị sửa), báo cáo bằng ngôn ngữ của bạn kèm bằng chứng tại một commit SHA, và bản ghi lần chạy trong `~/.orchestrator-claude/runs/`. Push, PR và merge chờ bạn đồng ý.
 
 ### Dự phòng của `orchestrator-claude`
 
@@ -159,6 +159,12 @@ Khi thiếu Codex CLI, chưa đăng nhập, hoặc nó lỗi sau một lần kh�
 
 ```bash
 codex --add-dir ~/.orchestrator-codex/runs
+```
+
+Trên Windows PowerShell, nơi `~` không được mở rộng:
+
+```powershell
+codex --add-dir $env:USERPROFILE\.orchestrator-codex\runs
 ```
 
 **3. Chạy skill**, bằng ngôn ngữ nào cũng được, và phê duyệt từng lệnh nâng quyền khi được hỏi:
@@ -214,7 +220,7 @@ Khi thiếu Claude CLI, bị từ chối, lỗi sau một lần khởi động l
 | `orchestrator-claude` | Claude Code. Tùy chọn: Codex CLI (`codex`) để review ngoài và phản biện kế hoạch |
 | `orchestrator-codex` | Codex CLI, khởi động bằng `codex --add-dir ~/.orchestrator-codex/runs`. Tùy chọn: Claude CLI (`claude`) để review ngoài |
 
-Một agent là đủ để làm việc. Review ngoài chỉ chạy trên Claude hoặc Codex, ở hãng không viết code; thiếu agent đó thì bước review bị bỏ qua và báo cáo nói rõ. Hướng dẫn thiết lập chi tiết, chọn model theo bậc và xử lý lỗi nằm trong [README tiếng Anh](README.md#how-orchestrator-orca-works).
+Một agent là đủ để làm việc. Review ngoài chỉ chạy trên Claude hoặc Codex, ở hãng không viết code. Với `orchestrator-orca`, thiếu agent đó thì bước review bị bỏ qua và báo cáo nói rõ; `orchestrator-claude` và `orchestrator-codex` thì chuyển sang reviewer cùng hãng và ghi là độ bao phủ giảm. Hướng dẫn thiết lập chi tiết, chọn model theo bậc và xử lý lỗi nằm trong [README tiếng Anh](README.md#how-orchestrator-orca-works).
 
 ## Trước khi cài
 

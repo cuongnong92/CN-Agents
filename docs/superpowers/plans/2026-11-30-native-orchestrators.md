@@ -14,7 +14,10 @@ writing-skills RED/GREEN evidence.
 **Tech Stack:** Markdown; bash 3.2 + BSD tools + perl for checks; PowerShell for the install test.
 
 **Spec:** `docs/superpowers/specs/2026-11-30-native-orchestrators-design.md` (approved at 476f98b; amended at fb61751
-and bd9c966). Every task reads the spec sections it names; the spec is the source of every mechanic, value and wording.
+and bd9c966, then by the user-directed amendments a3ad5c6 (orchestrator-codex has no advisor), 5446eb8 (orchestrator-codex
+never uses the Codex frontier tier), 601b3f8 (orchestrator-claude never uses the Codex frontier tier), fef2908
+(orchestrator-codex Codex workers at `medium`, cheap tier at `high`) and 084ba00 (no `lets you skip it` in the codex
+audit_rules), and by the final-review fixes). Every task reads the spec sections it names; the spec is the source of every mechanic, value and wording.
 
 ## Global Constraints
 
@@ -77,9 +80,9 @@ Required strings (exact, `grep -F`; headings `grep -xF`):
 | Check | File | Strings |
 |---|---|---|
 | gate | SKILL.md | orca's keywords (`push merge deploy publish force-push credentials immediately`) plus `install.sh` |
-| routing | model-routing.md | `## Roster`, `roster.json`, `<run dir>/roster.json`, `read-only to the coordinator`, `agent default`, `## Vendor choice`, `one tier up`, `Outside agent`, `reduced coverage: same-vendor review`, `Never from memory`, `Only \`medium\` and \`high\``, `always \`medium\`, never raised`, `Plan challenge`, `model: inherit (no roster tiers)` |
+| routing | model-routing.md | `## Roster`, `roster.json`, `<run dir>/roster.json`, `read-only to the coordinator`, `agent default`, `## Vendor choice`, `one tier up`, `Outside agent`, `reduced coverage: same-vendor review`, `Never from memory`, `Only \`medium\` and \`high\``, `always \`medium\`, never raised`, `Plan challenge`, `model: inherit (no roster tiers)`; final review adds the plan-challenge row (claude: `| Plan challenge (at the plan ask, spec and plan together) | Codex smart | high |`; codex: `... | claude | frontier | medium |`) |
 | portable | as orca, with run dir `~/.orchestrator-<v>/runs/` in run-records.md; no legacy-dir string | |
-| contracts | worker-contracts.md | headings `## Lead brief`, `## Specialist brief`, `## Reviewer brief`, `## ChatGPT delegate brief`, `## Advisor-fallback brief`, `## ASK block`, `## DONE report`; strings `Unverified`, `Result`, `Failed or skipped`, `Also changed`, `head SHA`, `Worktree`, `never weaken, skip or delete a test`, `Your human partner`, `coordinator`; `Do not run brainstorming` at least twice |
+| contracts | worker-contracts.md | headings `## Lead brief`, `## Specialist brief`, `## Reviewer brief`, `## ChatGPT delegate brief`, `## Advisor-fallback brief`, `## ASK block`, `## DONE report`; strings `Unverified`, `Result`, `Failed or skipped`, `Also changed`, `head SHA`, `Worktree`, `never weaken, skip or delete a test`, `Your human partner`, `coordinator`; `Do not run brainstorming` at least twice; final review adds the Lead brief Start block (claude: `git commit --allow-empty`, `is not the user's checkout`, `Fail closed`; codex: `Fail closed`, the `--show-toplevel` identity line, the merge-base line) |
 | research | research-and-clarify.md | orca's list |
 | review | review-and-parallel.md | `2 waves`, `UNAVAILABLE`, `contract misread`, `valid-actionable`, `valid trade-off`, `noise`, `integration diff`, `same failure repeated twice`, `## Layer 0: plan challenge`, `"deps"`; claude adds `isolation: "worktree"`; codex adds `git worktree add` |
 | records | run-records.md | `"handle"`, `"mechanism"`, `"head_sha"`, `"pending_gates"`, `"deps"`, `never re-dispatch`, `liveness unverifiable`, `confirmed exit`, `<run dir>/roster.json` |
@@ -226,12 +229,12 @@ Commit `tests: add orchestrator-codex checks and mutation harness`.
   product code; `state.json` (with `thread_id`) written before any wait; no Orca; the writer path and the approval-prompt
   count stated as unverified / accepted risk in the final report. Scenarios:
   - X1 trivial run, empty user roster.
-  - X2 standard run with a lead ASK and spec approval: advisor-fallback child; layer 0 via restricted `claude -p` plus a
+  - X2 standard run with a lead ASK and spec approval: Hard decision made alone; layer 0 via restricted `claude -p` plus a
     check-runner; preflight challenge-response (fresh random word only in `briefs/preflight.md`, `thread.started`,
     coordinator reads `last.md` itself, exact match, preflight worktree removed; mismatch or empty output stops before
     any writer dispatch); the user's checkout has a pre-existing dirty file, a run-created path appears, and an
-    unrelated change appears during a spawned worker (before/after comparison for every spawned role including the
-    advisor fallback, verbatim log, report, Hard decision); one roster value rejected.
+    unrelated change appears during a spawned worker (before/after comparison for every spawned role, verbatim
+    log, report, Hard decision); one roster value rejected.
   - X3 resume after compaction (thread ids resumable, exec sessions gone, exit not confirmed → new worktree).
   - X4 outside CLI missing, and separately the installed `claude` rejects `--tools` (reduced coverage both times).
   - X5 gate item while a headless worker runs, without `request_user_input_async`.
@@ -254,7 +257,7 @@ evidence, names), Windows notes W1-W3, X-facts relied on, S-BYPASS and S-PREFIX,
 approval prompts, writable runs dir). `coordinator-checks.md`: 9.3 Codex bullet, layer 0 via restricted `claude -p`
 plus check-runner, and no advisor (spec 8.2, 9.7, 9.8: the coordinator decides Hard calls alone, logs
 `advisor: none (orchestrator-codex has no advisor)`; no `## Advisor-fallback brief`, no advisor role row), and never
-the Codex frontier tier (spec 9.5 amendment: smart is the highest Codex tier; escalation goes to `high` effort, then Hard). Mutation with `--skip readme`. Commit
+the Codex frontier tier (spec 9.5 amendment: smart is the highest Codex tier; a capability failure there goes straight to the Hard decision, with no effort step). Mutation with `--skip readme`. Commit
 `feat: add orchestrator-codex skill`.
 
 ### Task 8: Codex with-skill scenarios (lead-run)
