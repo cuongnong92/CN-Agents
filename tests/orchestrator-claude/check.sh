@@ -199,13 +199,14 @@ check_coordinator() {
   local f="$SKILL_DIR/references/coordinator-checks.md" h t
   [ -f "$f" ] || { fail coordinator "coordinator-checks.md missing"; return; }
   for h in "## On wake" "## Launch check" "## Validating a report" "## Layer 0: plan challenge" \
-           "## Stopped without reporting"; do
+           "## Advisor caps" "## Stopped without reporting"; do
     grep -qxF -- "$h" "$f" || fail coordinator "coordinator-checks.md missing heading '$h'"
   done
   for t in 'restart once on the same tier' 'status --porcelain' "re-run the brief's \`Verify with:\`" \
-           'names who ran the command' 'claim, not evidence' 'At most 2 layer-0 waves per document' \
-           'one fresh challenger on `<old>..<new>`' 'finding -> verdict' \
-           'one-line reason per Critical or Important finding' 'Consult the advisor in this turn' \
+           'names who ran the command' 'claim, not evidence' 'At most 2 fix rounds' \
+           'no advisor and no new challenger' 'at most once each' 'only for a Critical finding' \
+           'not to a later spec change' 'override the Hard rule' 'finding -> verdict' \
+           'one-line reason per Critical or Important finding' 'consult the advisor in this turn' \
            'must re-ask at its new head' 'fresh reviewer'; do
     grep -qF -- "$t" "$f" || fail coordinator "coordinator-checks.md missing '$t'"
   done
@@ -216,11 +217,12 @@ check_audit_rules() {
   [ -f "$SKILL_MD" ] || { fail audit_rules "SKILL.md missing"; return; }
   for t in '## Log' 'Get-Date -Format o' 'never estimated or rounded' 'never a heredoc' \
            'Consult the advisor in the same turn' 'earlier or conditional advice is not a consult' \
+           'advisor optional, at most once each' \
            'changing an approved spec or frozen contract' 'names who ran it' '## Launch check'; do
     grep -qF -- "$t" "$SKILL_MD" || fail audit_rules "SKILL.md missing '$t'"
   done
   f="$SKILL_DIR/references/worker-contracts.md"
-  for t in 'and the plan before SDD' 'only next to the reply id' 'into every implementer prompt' \
+  for t in 'then the plan before SDD' 'only next to the reply id' 'into every implementer prompt' \
            'caches (.venv, .pytest_cache, indexes)' "outside this run's own unpushed" \
            'finish and commit all unblocked work'; do
     grep -qF -- "$t" "$f" || fail audit_rules "worker-contracts.md missing '$t'"
@@ -234,7 +236,7 @@ check_audit_rules() {
     grep -qF -- "$t" "$f" || fail audit_rules "review-and-parallel.md missing '$t'"
   done
   f="$SKILL_DIR/references/run-records.md"
-  for t in '"fixed_by"' 'each approval reply' 'from the shell clock at write time' 'never with a heredoc'; do
+  for t in '"fixed_by"' 'lets you skip it' 'each approval reply' 'from the shell clock at write time' 'never with a heredoc'; do
     grep -qF -- "$t" "$f" || fail audit_rules "run-records.md missing '$t'"
   done
 }

@@ -20,7 +20,7 @@ You answer every worker ASK yourself; every writing worker runs in `isolation: "
 
 Language: English for briefs, logs and worker messages; replies to the user in the user's language (`user_language` in `state.json`).
 
-Portability: Claude Code (Windows; macOS not probed); outside agent `codex`; recipes: `references/native-mechanics.md`; missing tools or skills fall back per reference.
+Portability: Claude Code plus the `codex` CLI (`references/native-mechanics.md`); a missing tool or skill falls back per its reference.
 
 ## Gate
 
@@ -38,7 +38,7 @@ Ask the user only about:
 | Hard | Architecture, spec or plan approval, changing an approved spec or frozen contract, scope cuts, conflicting sources, a stall | Consult the advisor in the same turn, then decide; log it naming that consult. |
 | Gate | Anything in the gate | Ask the user immediately; only that item waits. |
 
-One consult may cover several decisions of its turn; earlier or conditional advice is not a consult. The advisor is the `advisor` tool; without it, a read-only frontier-tier `Agent` gets the `## Advisor-fallback brief` (`references/worker-contracts.md`). Advisor agreement informs; you decide.
+One consult may cover several decisions of its turn; earlier or conditional advice is not a consult. Spec ask, plan ask, final review: advisor optional, at most once each (`references/coordinator-checks.md`). The advisor is the `advisor` tool, else a read-only frontier-tier `Agent` with the `## Advisor-fallback brief` (`references/worker-contracts.md`). Advisor agreement informs; you decide.
 
 ## Log
 
@@ -63,7 +63,7 @@ Done when `state.json` has `user_language` (or "resumed at <phase>" is logged) a
 
 ### 2. Recon and classify
 
-Recon read-only, then classify:
+Recon read-only, then classify.
 
 | Size | Signals | The lead runs |
 |---|---|---|
@@ -91,9 +91,9 @@ Done when every started worker's `handle` is in `state.json`, its launch confirm
 
 ### 5. On wake
 
-Handle each notification per `## On wake` (`references/coordinator-checks.md`): **ASK** (reply as its human partner with `SendMessage`, re-entry line first; approvals run layer 0), **gate item** (ask the user now; `pending_gates`; the worker parks only that item), **DONE** (validate the report first), **neither**, or a **stall** (Hard). Write `state.json`, end your turn.
+Handle each notification per `## On wake` (`references/coordinator-checks.md`): **ASK** (reply as its human partner via `SendMessage`; plan approval runs layer 0), **gate item** (ask the user now; `pending_gates`; the worker parks only that item), **DONE** (validate first), **neither**, or a **stall** (Hard). Write `state.json`, end your turn.
 
-Done when each notification is answered, or its report validated and saved in `reports/`.
+Done when each notification is answered or its report validated.
 
 ### 6. Review and integrate
 

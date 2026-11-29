@@ -19,7 +19,7 @@ Build it at step 1 (Start), before any worker starts:
 
 1. Agents: `claude` (this session, `claude --version`) and `codex` (the outside agent, `codex --version`). No other agent gets workers.
 2. Copy the user file, if it exists, into the run copy. A missing or empty user file is not an error: the run copy starts empty.
-3. Fill gaps in the run copy only; user entries win. `codex` with no user entry: tiers from `~/.codex/models_cache.json` (models with `visibility: "list"`, their `slug` and `supported_reasoning_levels`; `efforts` is the levels every chosen model supports). Tiers by the cache's own descriptions, newest generation first: most capable is frontier, the everyday coding default is smart, efficient or balanced is standard, fast and affordable is cheap; tier words in names (pro, mini, nano) count. A tier no description fits stays empty. Never from memory. `claude` has no checkable cache: without user entries its tiers stay empty.
+3. Fill gaps in the run copy only; user entries win. `codex` with no user entry: tiers from `~/.codex/models_cache.json` (models with `visibility: "list"`, `slug` and `supported_reasoning_levels`; `efforts` is the levels every chosen model supports). Tiers by the cache's own descriptions, newest generation first: most capable is frontier, the everyday coding default is smart, efficient or balanced is standard, fast and affordable is cheap; tier words in names (pro, mini, nano) count. A tier no description fits stays empty. Never from memory. `claude` has no checkable cache: without user entries its tiers stay empty.
 4. Agent path: a `claude` tier value goes to the `Agent` `model` parameter only when the session's own `Agent` schema lists it for `model`. Any other value is treated as rejected for the `agent` path (below).
 5. Write the run copy and log a `Mechanical` entry `roster: <agent: tiers or agent default, ...>`. With no tiers at all, log `model: inherit (no roster tiers)` once per run.
 
@@ -41,10 +41,10 @@ Rejected value: when the `Agent` tool rejects a `model` value, or a worker fails
 | Lead, standard or large task | smart | medium |
 | Lead, small task | standard | medium |
 | Lead, trivial task | cheap | high |
-| Plan challenge (spec or plan) | frontier | medium |
+| Plan challenge (at the plan ask, spec and plan together) | frontier | medium |
 | Advisor fallback (no native advisor available) | frontier | medium |
 | Cross-model reviewer, every wave | smart | high |
-| Same-vendor fallback reviewer | a tier above the lead's, if any | high |
+| Same-vendor fallback reviewer | above the lead's, if any | high |
 | Security lens | smart | high |
 | Other risk lenses (data-migration, API contract) | smart | medium |
 | Research specialist | standard | medium |

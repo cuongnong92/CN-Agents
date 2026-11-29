@@ -50,8 +50,19 @@ REMOVE=(
   "skill_body|$SKILL_MD|isolation: \"worktree\""
   "coordinator|$REF/coordinator-checks.md|## Stopped without reporting"
   "coordinator|$REF/coordinator-checks.md|fresh reviewer"
+  "coordinator|$REF/coordinator-checks.md|## Advisor caps"
+  "coordinator|$REF/coordinator-checks.md|At most 2 fix rounds"
+  "coordinator|$REF/coordinator-checks.md|no advisor and no new challenger"
+  "coordinator|$REF/coordinator-checks.md|at most once each"
+  "coordinator|$REF/coordinator-checks.md|only for a Critical finding"
+  "coordinator|$REF/coordinator-checks.md|not to a later spec change"
+  "coordinator|$REF/coordinator-checks.md|override the Hard rule"
+  "coordinator|$REF/coordinator-checks.md|consult the advisor in this turn"
   "audit_rules|$REF/worker-contracts.md|only next to the reply id"
   "audit_rules|$REF/worker-contracts.md|finish and commit all unblocked work"
+  "audit_rules|$SKILL_MD|advisor optional, at most once each"
+  "audit_rules|$REF/run-records.md|lets you skip it"
+  "audit_rules|$REF/worker-contracts.md|then the plan before SDD"
   "native|$REF/native-mechanics.md|isolation: \"worktree\""
   "native|$REF/native-mechanics.md|SendMessage"
   "native|$REF/native-mechanics.md|TaskStop"
@@ -145,8 +156,8 @@ expected_count() {
     review) echo 2 ;;
     records) echo 6 ;;
     skill_body) echo 3 ;;
-    coordinator) echo 2 ;;
-    audit_rules) echo 2 ;;
+    coordinator) echo 10 ;;
+    audit_rules) echo 5 ;;
     native) echo 20 ;;
     zero_orca) echo 11 ;;
     self_contained) echo 3 ;;

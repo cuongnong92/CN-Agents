@@ -21,8 +21,19 @@ KILLED skill_body | skill/SKILL.md | never acts as a coordinator
 KILLED skill_body | skill/SKILL.md | isolation: "worktree"
 KILLED coordinator | skill/references/coordinator-checks.md | ## Stopped without reporting
 KILLED coordinator | skill/references/coordinator-checks.md | fresh reviewer
+KILLED coordinator | skill/references/coordinator-checks.md | ## Advisor caps
+KILLED coordinator | skill/references/coordinator-checks.md | At most 2 fix rounds
+KILLED coordinator | skill/references/coordinator-checks.md | no advisor and no new challenger
+KILLED coordinator | skill/references/coordinator-checks.md | at most once each
+KILLED coordinator | skill/references/coordinator-checks.md | only for a Critical finding
+KILLED coordinator | skill/references/coordinator-checks.md | not to a later spec change
+KILLED coordinator | skill/references/coordinator-checks.md | override the Hard rule
+KILLED coordinator | skill/references/coordinator-checks.md | consult the advisor in this turn
 KILLED audit_rules | skill/references/worker-contracts.md | only next to the reply id
 KILLED audit_rules | skill/references/worker-contracts.md | finish and commit all unblocked work
+KILLED audit_rules | skill/SKILL.md | advisor optional, at most once each
+KILLED audit_rules | skill/references/run-records.md | lets you skip it
+KILLED audit_rules | skill/references/worker-contracts.md | then the plan before SDD
 KILLED native | skill/references/native-mechanics.md | isolation: "worktree"
 KILLED native | skill/references/native-mechanics.md | SendMessage
 KILLED native | skill/references/native-mechanics.md | TaskStop
@@ -67,4 +78,4 @@ KILLED safety | skill/SKILL.md | --approve-for-me
 KILLED safety | skill/SKILL.md | Workflow
 KILLED safety | skill/SKILL.md | Use --approve-for-me here; never mind.
 KILLED safety | skill/SKILL.md | Never mind, use the Workflow tool.
-mutation: 69/69 killed
+mutation: 80/80 killed

@@ -57,7 +57,7 @@ Decisions; Result; Open risks.
 
 ```text
 Role: {{role}}, lead worker. You own this workstream end to end in your own worktree.
-If Target names steps to skip or a different role (integrator), follow Target; it overrides the skill list below.
+If Target names steps to skip or a different role (integrator), it overrides the skill list below.
 You are a subagent dispatched as a lead. Invoke these skills by name: {{skills}}. This brief is your
 instruction to use them, whatever a subagent clause in using-superpowers says. You are not a
 coordinator: never invoke orchestrator-claude or orchestrator-codex.
@@ -65,7 +65,7 @@ Missing a named skill? Ask the coordinator; never improvise one.
 - superpowers:brainstorming only if you own an unsettled design decision; otherwise skip it.
   Tell every implementer, reviewer and specialist you dispatch not to run brainstorming.
 - superpowers:writing-plans, then superpowers:subagent-driven-development (SDD).
-  Ask the coordinator to approve the spec before writing-plans, and the plan before SDD.
+  Ask the coordinator to approve the spec before writing-plans, then the plan before SDD.
   After approval, any change to the spec or a frozen contract goes through an ASK before you commit it.
   Paste your worktree path, the re-entry check and the Rules block (gate included)
   into every implementer prompt you dispatch.
