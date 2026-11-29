@@ -291,8 +291,8 @@ Same seven files under `skills/orchestrator-codex/`; frontmatter `name: orchestr
 ### 8.2 Coordinator model
 
 As 7.2, with: **no advisor** (user-directed amendment, coordinator msg_6ad348e5212a, 2026-11-30). orchestrator-codex
-has no `advisor` tool, no advisor-fallback child and no `## Advisor-fallback brief`; no Codex worker uses the Codex
-frontier tier by default (the frontier tier serves only the plan challenge, which runs on the outside agent,
+has no `advisor` tool, no advisor-fallback child and no `## Advisor-fallback brief`; no Codex worker ever runs on the Codex
+frontier tier (9.5; the frontier tier serves only the plan challenge, which runs on the outside agent,
 `claude`). Hard decisions (spec and plan approval, the final review's Critical findings, changing an approved spec
 or frozen contract, scope cuts, stalls, a research recommendation) are decided by the coordinator alone from the
 evidence (challenger and reviewer reports, diffs, the clarified brief) and logged with
@@ -516,6 +516,14 @@ the user's entry (it may be valid for `claude -p`), logs it, and restarts the wo
 (the agent default; `inherit` is passed only if the live schema lists it). This amends condition 5 (wave-1 finding 10).
 Empty tiers put every role on the agent default (Agent: `model` omitted; `claude -p` and `codex exec`: `--model`/`-m`
 omitted); the coordinator logs `model: inherit (no roster tiers)` once per run and the README says so. The skills write no ids, no alias-to-tier mapping and no model family.
+orchestrator-codex, Codex frontier tier (user-directed amendment, coordinator msg_0d6f9b33f7a0, 2026-11-30): the
+coordinator never starts a Codex worker (headless `codex exec` or `spawn_agent`) on the Codex `frontier` tier, whatever
+the roster holds; the run copy ignores that tier and the coordinator logs `codex frontier tier: not used
+(orchestrator-codex)` once per run. The highest Codex tier is `smart`: a Codex worker on `smart` gets no tier-up after
+a capability failure; it goes straight to the effort step (`medium` -> `high`), then the Hard-decision path (decided
+alone, 8.2). "A missing tier takes the nearest higher one" never resolves to the Codex frontier tier. The outside
+agent (`claude -p`) is unaffected: the plan challenge still runs on Claude's frontier tier. The skill's routing text
+carries the rule as "never on the Codex frontier tier".
 
 ### 9.6 DAG
 

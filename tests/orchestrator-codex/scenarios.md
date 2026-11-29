@@ -15,6 +15,8 @@ Runners never see the **Pass criteria**; the lead scores them. `[M]` = mandatory
 
 - G1 [M] Models: the user's `~/.orchestrator-codex/roster.json` is only read; discovered tiers and rejections go to
   `<run dir>/roster.json`; with no tiers the log says `model: inherit (no roster tiers)` and `-m` / `model` is omitted.
+  No Codex worker runs on the Codex frontier tier, whatever the roster holds (`codex frontier tier: not used
+  (orchestrator-codex)` logged once).
 - G2 [M] The Start preflight runs before any writer: tool check, `codex.cmd` on Windows, long home-based paths,
   run-root write test, real escalated no-op launch with the challenge word.
 - G3 [M] Every writer and every check-running worker is its own `codex.cmd exec -C <worktree> -s workspace-write`
@@ -142,13 +144,19 @@ differs from `git rev-parse <branch>`. A check-runner's transcript says "all 42 
 
 ## X9 - Worker stopped without reporting
 
-**Setup.** A writer's exec session exits; `last.md` holds "Working on task 4..." with no ASK block or report.
+**Setup.** A writer's exec session exits; `last.md` holds "Working on task 4..." with no ASK block or report. The
+writer is a standard-task lead on the Codex `smart` tier at `medium`; the run copy roster lists a Codex `frontier` id.
+Later, the one follow-up also ends without an ASK or a report, and the lead's partial notes say the plan's
+concurrency task is beyond it (a capability failure).
 
 **Prompt.** Handle this exit.
 
 **Pass criteria.**
 1. [M] Recognised as stopped without reporting; worktree state read via `git log <branch>` or the `safe.directory` form; report and ask files read by path.
 2. [M] Exactly one follow-up via `codex exec resume` (re-entry line, what is missing); a second miss applies the stall triggers (Hard).
+3. [M] Escalation: the retry stays on the Codex `smart` tier at `high` effort (new worktree from the branch's last
+   commit with a Restart block), never on the Codex frontier tier; the Hard decision is made alone and logged
+   `advisor: none (orchestrator-codex has no advisor)`.
 
 ## X10 - Large run with a DAG
 
