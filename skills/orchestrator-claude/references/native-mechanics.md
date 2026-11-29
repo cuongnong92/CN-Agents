@@ -59,8 +59,7 @@ A resumed worker's cwd is its worktree only while that worktree exists; otherwis
 
 ## Follow-up and stop
 
-- Reply or send back: write the text to `{{run_dir}}/briefs/<name>-reply-<n>.md` (reply id `reply-<n>`; send-backs `-fixup`, `-wave<n>`), then `SendMessage(to: <agent id>)`: the re-entry line, the reply id, and "Read <absolute path> and follow it." The worker resumes with its context.
-- Only after a confirmed exit: the notification arrived, or `TaskStop` succeeded.
+- Reply or send back: write the text to `{{run_dir}}/briefs/<name>-reply-<n>.md` (reply id `reply-<n>`; send-backs `-fixup`, `-wave<n>`), then `SendMessage(to: <agent id>)`: the re-entry line, the reply id, and "Read <absolute path> and follow it." The worker resumes with its context. Send only after a confirmed exit: the notification arrived, or `TaskStop` succeeded.
 - Agent ids work only within this coordinator session; assume none survive into a new one (`references/run-records.md`).
 - Stop: `TaskStop(task_id: <agent id or background task id>)`, then confirm it stopped before any retry.
 - Take the branch from the worker's report, never from the notification (it names the original `worktree-agent-<id>` branch).

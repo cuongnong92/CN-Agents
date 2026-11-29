@@ -112,7 +112,6 @@ Question or target: {{target}}
 Acceptance: {{acceptance}}
 In scope: {{in_scope}}. NOT in scope: {{out_of_scope}}
 Inputs: {{inputs}}
-Checks to run: {{verify_cmds}}
 Answer with evidence: file:line, command output or source URL for every claim.
 Finish with a reply only: the DONE block.
 ```

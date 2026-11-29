@@ -60,13 +60,13 @@ Field notes:
 
 Write after every dispatch and settle: each start, each ASK, each validated or rejected report, each approval reply, each review wave, each phase change, each gate asked or answered. After layer 0, `phase` returns to `dispatch`. Rewrite the whole file each time, and set `updated_at`.
 
-After the user approves a gate item: run the command, record the answer in `decisions.md`, clear the item from `pending_gates`, and set `phase` to `done` when none remain.
+After the user approves a gate item: run the command, record the answer in `decisions.md`, clear the item from `pending_gates`, and set `phase` to `done` when none remain. Once the gate is answered, remove the lead and integrator worktrees this run created (`git worktree remove <path>`; not gated); branches stay. The final report lists any left with its remove command.
 
 ## Lifetime rules
 
 - Write each worker's `handle`, `mechanism`, worktree and branch into `state.json` before ending the turn.
 - Durable state lives in the run dir, not in ignored worktree files: at every handoff (each ASK, each report, each reviewer exit) copy the ASK text and its context file to `briefs/<name>-ask<n>.md`, every report to `reports/<name>.md`, and the branch and head SHA to `state.json`.
-- Agent ids work for `SendMessage` only within this coordinator session; assume none survive into a new session or a compaction.
+- Agent ids work for `SendMessage` only within this coordinator session; assume none survive into a new session.
 - Same-worktree resume only after a confirmed exit: `SendMessage` to a worker only when its old turn is confirmed gone (the notification arrived, or `TaskStop` succeeded).
 - Liveness unverifiable (no notification to read, exit not confirmed, e.g. after a crash or in a new session): leave that worktree untouched, never start or resume a second agent in it, log and report it. Recovery is the Restart procedure (`references/model-routing.md`) in a NEW worktree from the branch's last commit (Hard decision, logged), never in the old one.
 - Missing worktree (swept, deleted, or a crash): reconstruct it from the branch, never from memory: a fresh `Agent` with `isolation: "worktree"` whose Start block switches to `<branch head SHA>` on a new `-retry<n>` branch, plus a Restart block built from the run-dir copies.

@@ -15,7 +15,7 @@ Rule:
 - Uncommitted changes in the user's checkout are not carried over (report them).
 - Result branch: the last chained workstream's branch, or the integration branch for parallel runs. Branch names come from reports.
 
-Cleanup: a finished agent needs nothing stopped. Remove your own detached review worktrees (`git -C <user's checkout> worktree remove --force <wt>`) as part of their layer's done-when; lead and integrator worktrees stay until the gate. Never delete a branch the run did not create.
+Cleanup: a finished agent needs nothing stopped. Remove your own detached review worktrees (`git -C <user's checkout> worktree remove --force <wt>`) as part of their layer's done-when; lead and integrator worktrees stay until the gate is answered. Never delete a branch the run did not create.
 
 ## Layer 0: plan challenge
 

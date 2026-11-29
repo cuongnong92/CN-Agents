@@ -9,13 +9,13 @@ You create every worktree yourself, escalated, under `~/.orchestrator-codex/work
 Rule:
 
 - First workstream: the base is the user's current HEAD, full SHA (`git rev-parse HEAD`); record the branch (`git rev-parse --abbrev-ref HEAD`) as the gate's merge target.
-- Chained workstream: the base is the previous workstream's validated head SHA, after its report is validated; it need not wait for that branch's layer 3 (chained overlap, below).
+- Chained workstream: the base is the previous workstream's validated head SHA; it need not wait for that branch's layer 3 (chained overlap, below).
 - Integration worktree: the run's base.
 - Pass the base's full SHA as `{{base_ref}}`; the lead checks it at Start (merge-base).
 - Uncommitted changes in the user's checkout are not carried over (report them).
 - Result branch: the last chained workstream's branch, or the integration branch for parallel runs; confirmed by the reports.
 
-Cleanup: remove your detached review worktrees (escalated `git -C <user's checkout> worktree remove --force <wt>`) as part of their layer's done-when; lead and integrator worktrees stay until the gate. Never delete a branch the run did not create.
+Cleanup: remove your detached review worktrees (escalated `git -C <user's checkout> worktree remove --force <wt>`) as part of their layer's done-when; lead and integrator worktrees stay until the gate is answered. Never delete a branch the run did not create.
 
 ## Layer 0: plan challenge
 
@@ -32,7 +32,7 @@ When it runs:
 Reviewer:
 
 - Tier and effort: `references/model-routing.md`; restricted `claude -p` in its own review worktree, its `Verify with:` in a check-runner there (`## Outside agent` in `references/native-mechanics.md`).
-- Brief: `## Reviewer brief` (`references/worker-contracts.md`) with the branch, head SHA and the contract (spec, plan, clarified brief) only, never the lead's report or claims.
+- Brief: `## Reviewer brief` (`references/worker-contracts.md`) with the branch, head SHA, its diff file and the contract (spec, plan, clarified brief) only, never the lead's report or claims.
 - Validate its report and the check-runner's raw files.
 
 Classify each finding, with a one-line reason per Critical or Important one (log Taste or Hard ones in `decisions.md`):
@@ -47,7 +47,7 @@ Classify each finding, with a one-line reason per Critical or Important one (log
 Waves:
 
 1. Send all valid-actionable findings to the lead in one message: write `{{run_dir}}/briefs/<name>-wave<n>.md`, then resume the lead with `codex exec resume` (re-entry line first), once its previous session exited.
-2. Re-validate the lead's new report, then start a fresh reviewer on the new head, with the range `<old>..<new>` in `{{target}}`. Never verify the fix wave yourself instead.
+2. Re-validate the lead's new report, then start a fresh reviewer on the new head, with the range `<old>..<new>` in `{{target}}` and its diff. Never verify the fix wave yourself instead.
 3. At most 2 waves; anything still open is logged as an accepted risk and listed in the final report.
 
 Chained overlap: if workstream N+1 already started from branch N, layer-3 findings on N go to lead N+1 as a named wave (`Review wave <n> for <workstream N>`), fixed on branch N+1. The wave-2 reviewer gets the fix commits' range on N+1. Record the wave in `reviews` with `workstream` N and `fixed_by` N+1; lead N is finished once its report is validated.
@@ -78,7 +78,7 @@ Shared files, migrations and global state stay sequential (chain them). Lockfile
 Steps:
 
 1. Write every workstream into `state.json` with its `"deps"`: the contract task has `"deps": []`, dependents list it. A dependent's brief reads `{{base_ref}}` from `{{run_dir}}/contract-base.txt`, which you write with the frozen contract head SHA before starting dependents.
-2. In every poll round, a workstream is ready when it is `pending` and every workstream in its `deps` is `done` (report validated). Start every ready one, at most about 4 running at once: one escalated worktree creation and one escalated launch each, then poll them all. Never restart blindly: first check an unseen start (`thread_id`, exec session, worktree).
+2. In every poll round, a workstream is ready when it is `pending` and every workstream in its `deps` is `done` (report validated). Start every ready one, at most about 4 running at once: escalated worktree creation, `mkdir` and launch each, then poll them all. Never restart blindly: first check an unseen start (`thread_id`, exec session, worktree).
 3. Each start: its own worktree and branch and, for dependents, the contract head SHA as `{{base_ref}}`, plus `-m`/effort per `references/model-routing.md`.
 4. Write `state.json` after each start and each settle (`references/run-records.md`).
 

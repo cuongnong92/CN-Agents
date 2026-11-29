@@ -86,7 +86,7 @@ Done when `{{run_dir}}/clarified-brief.md` has every section that reference list
 ### 4. Dispatch
 
 1. Write each brief from `references/worker-contracts.md` to `{{run_dir}}/briefs/<name>.md`. Trivial and small leads: `{{skills}}` only what the table says they run; `{{target}}` names skipped steps.
-2. Per writer: escalated `git worktree add` at the base SHA, then escalated `codex exec` naming its brief, with `-m`/effort (`references/model-routing.md`, `references/native-mechanics.md`).
+2. Per writer: escalated `git worktree add` at the base SHA, `mkdir`, then `codex exec` naming its brief, with `-m`/effort (`references/model-routing.md`, `references/native-mechanics.md`).
 3. Large runs chain workstreams unless DAG mode's preconditions hold (`references/review-and-parallel.md`).
 4. After every launch, in any step, run `## Launch check` (`references/coordinator-checks.md`). Write `state.json` (`thread_id`s, exec session ids) before any wait, then poll.
 
