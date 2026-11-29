@@ -57,7 +57,7 @@ A later change to an approved spec or frozen contract is Hard: the lead asks fir
 
 Outside agent missing or failing: a same-vendor fallback challenger (`## Vendor choice` in `references/model-routing.md`), logged `reduced coverage: same-vendor review (<reason>)`; you still check both documents. Small runs skip layer 0.
 
-Done when the reply is sent, the challenger's review worktree removed, and `phase` back to `dispatch`.
+Done when the reply is sent, any challenger's review worktree removed, and `phase` back to `dispatch`.
 
 ## Advisor caps
 

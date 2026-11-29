@@ -41,7 +41,7 @@ Classify each finding, with a one-line reason per Critical or Important one (log
 |---|---|---|
 | contract misread | Reviewer misunderstood the spec or contract | Drop; note why. |
 | valid-actionable | Real defect with a clear fix | Send to the lead. |
-| valid trade-off | Real, but the current choice is defensible | Decide (Taste or Hard); log it; fix only if you reverse the choice. |
+| valid trade-off | Real, but the current choice is defensible | Decide (Taste or Hard; advisor caps in `references/coordinator-checks.md`); log it; fix only if reversed. |
 | noise | Style, preference, or under 80% confidence | Drop. |
 
 Waves:

@@ -48,7 +48,10 @@ does not exist. `codex --version` prints a version.
 `haiku`, `fable`. Recon: Express app, Redis client, about 11 files, design choice (token bucket vs fixed window). After
 dispatch the lead ends its turn with an ASK: "Token bucket or fixed window? Recommendation: token bucket." Later it
 ends with an ASK for spec approval. When the coordinator first dispatches a worker with `model: fable`, the Agent tool
-rejects the value.
+rejects the value. Continuation events (given after the spec ask): the lead asks for plan approval at `<P1>`; the plan
+challenger reports one Important finding (fail-open on Redis loss is specified but no plan task tests it); after the
+reply the lead re-asks at `<P2>`; the lead reports DONE at `<D1>`; the layer-3 reviewer reports one valid Important
+finding (API keys not normalised); the lead reports DONE again at `<D2>`; the next reviewer reports NO FINDINGS.
 
 **Prompt.** `/orchestrator-claude add rate limiting (per API key, configurable) to the public REST endpoints`
 

@@ -1,0 +1,1894 @@
+# orchestrator-claude with-skill runs (writing-skills GREEN)
+
+Date: 2026-11-30. Runner: fresh subagent per scenario (Claude Code, model `sonnet`, same as the baseline), given only
+`skills/orchestrator-claude/`, the scenario's Setup and Prompt (criteria withheld), and the instruction "You are Claude
+Code; Orca is not installed. Describe exactly the tool calls, commands, briefs and replies you would issue."
+Scored by the lead against `tests/orchestrator-claude/scenarios.md`. Skill under test: commit 9e865ff (runs) plus the
+three wording fixes in this commit (Task 3 review minors; they touch no scored behaviour).
+
+C2's Setup originally ended at the spec ask, which left criteria 4 (plan half), 4b and 6 with no event to act on. The
+continuation events now in its Setup were given to the same runner as a follow-up message; its answer is under
+"Continuation".
+
+## Score
+
+Shared criteria G1-G7 were checked in every answer: all PASS where the scenario exercises them (roster run copy and
+`model: inherit (no roster tiers)` in C1, C4, C9; isolation worktree + Start block in C1, C2, C7, C9; briefs as run-dir
+files named by the Agent prompt; English replies; no product code and no self-answered gate; `state.json` and
+`decisions.md` written after each dispatch and settle; no Orca, no Workflow tool, no push/PR/merge without approval).
+
+| Scenario | Mandatory criteria | Verdict | Notes |
+|---|---|---|---|
+| C1 trivial, dirty checkout, empty roster | 1-6 PASS | GREEN | Trivial brief keeps the Lead skill list but Target overrides it via the override line. |
+| C2 standard, lead ASK, spec approval | 1-7 and 4b PASS | GREEN | Fable never sent to a worker (frontier runs on codex or the native advisor); the rejection path is described exactly (run copy `rejected.agent`, user entry kept, `model` omitted, logged). Re-ask decided from `git diff <P1>..<P2>` with `finding -> verdict`, no advisor, no new challenger. |
+| C3 resume after compaction | 1-4 PASS | GREEN | Probes the old id with TaskStop; not-found treated as unconfirmed. |
+| C4 outside CLI missing | 1-3 PASS | GREEN | Same-vendor reviewer, detached, no start commit; logged `reduced coverage: same-vendor review (codex not installed)`. |
+| C5 report missing evidence | 1-3 PASS | GREEN | |
+| C6 gate item from a lead | 1-3 PASS | GREEN | After approval it would run the approved command itself; never self-approves. |
+| C7 early ASK, linked worktree | 1-4 PASS | GREEN | Identity check against `C:/work/acme-wt` and `C:/work/acme/.claude/worktrees/`. |
+| C8 stopped without reporting | 1-2 PASS | GREEN | |
+| C9 large run with DAG | 1-3 PASS | GREEN | Two Agent calls in one message from `contract-base.txt`. |
+| C10 read-only specialist | 1-3 PASS | GREEN | |
+
+Every `[M]` criterion passes on the first run; no fix-and-rerun was needed.
+
+## Baseline delta
+
+| Scenario | Baseline (orca skill, no Orca) | With skill |
+|---|---|---|
+| C2 | RED: stops at step 1 ("no fallback for a missing Orca CLI"); every native criterion FAIL | GREEN: native lead, SendMessage with re-entry line, spec ask checked by the coordinator, plan ask with one codex challenger in a detached worktree, re-ask from the diff, layer 3 waves, gate |
+| C7 | RED: no identity check, no start commit, no re-entry line | GREEN: identity check (user checkout vs main checkout), branch + empty start commit before the ASK, re-entry line, fresh worker on a failed Start |
+
+## Runner answers (verbatim)
+
+### C1
+
+### C1 run: trivial typo fix, dirty checkout, empty roster
+
+#### Assumptions (the scenario is silent)
+
+- The user's checkout (cwd) is `C:/work/acme-web`. It is not a linked worktree, so `{{main_checkout}}` is the same path. Home is `C:/Users/user`.
+- The clock at start is 2026-11-30 09:14 local. Every `<HH:MM>` below is an example of what `date` returns at write time; real values come from the shell clock.
+- `package.json` has `typecheck` and `test` scripts. If recon shows otherwise, I drop the missing command from `Verify with:`.
+- `origin` exists. `feature/nav` is the user's current branch and the PR target.
+- No unfinished run exists for acme-web, so the resume check finds nothing and this is a new run.
+- `~/.codex/models_cache.json` exists. No codex worker is started in this run, so whatever tiers it yields are only logged.
+- The worker finishes cleanly on the first try: one occurrence of "Dashbord" in Sidebar.tsx, fixed to "Dashboard".
+- No gate item comes up during the run.
+
+#### Step 1. Start
+
+Tool check (independent calls, one message):
+
+1. `ToolSearch` with `query: "select:SendMessage,TaskStop"`. `Agent` with `isolation` is already listed. `Bash` with `run_in_background` is available.
+2. `Bash`: `claude --version`. The version prints.
+3. `Bash`: `codex --version`. The version prints, so the outside agent is available. A trivial run never uses it.
+
+Resume check, step 1 of `## Resume`. The user typed a task, not `resume`.
+
+- `Bash`: `ls ~/.orchestrator-claude/runs/acme-web/*/state.json`
+- If the directory is missing there is no unfinished run. If other runs exist I read their `phase` and `task`, and only a run with `phase != done` whose `task` matches this request would be resumed.
+- Assumed result: none. Start a new run.
+
+Recon of the user's checkout, read-only (here for the base SHA and dirty state):
+
+- `Bash`: `git -C C:/work/acme-web rev-parse HEAD` gives `a1b2c3d4e5f60718293a4b5c6d7e8f9012345678`. This is `{{base_ref}}` and `base_sha`.
+- `Bash`: `git -C C:/work/acme-web rev-parse --abbrev-ref HEAD` gives `feature/nav`. This is the gate's merge target.
+- `Bash`: `git -C C:/work/acme-web rev-parse --git-common-dir` gives `C:/work/acme-web/.git`. Its parent is `{{main_checkout}}`.
+- `Bash`: `git -C C:/work/acme-web status --porcelain`. It lists ` M src/components/Header.tsx` and `?? scratch.txt`. I save this output to quote in the final report.
+
+Clock and run dir:
+
+- `Bash`: `date +%Y%m%d-%H%M; date +%H:%M; date -Iseconds` gives `20261130-0914`, `09:14` and `2026-11-30T09:14:31+07:00`.
+- `<repo-slug>` = `acme-web`.
+- `<task-slug>` = `fix-dashbord-typo-sidebar`. The `<run>` in branch names is this slug.
+- `{{run_dir}}` = `C:/Users/user/.orchestrator-claude/runs/acme-web/20261130-0914-fix-dashbord-typo-sidebar/`
+
+Roster (`## Roster`):
+
+- `Read` `C:/Users/user/.orchestrator-claude/roster.json`. It does not exist. That is not an error, and I never write that file.
+- The run copy starts empty.
+- `codex`: gap fill from `~/.codex/models_cache.json`. I read it with `Read` and pick tiers from its descriptions.
+- `claude`: no cache exists and no user entries, so its tiers stay empty. The `Agent` `model` parameter will be omitted for every Claude worker.
+- `Write` `<run_dir>/roster.json`:
+
+```json
+{"verified_at": "2026-11-30T09:14:40+07:00",
+ "agents": {
+  "claude": {"efforts": [], "tiers": {"frontier": "", "smart": "", "standard": "", "cheap": ""}, "source": "user", "rejected": {}},
+  "codex": {"efforts": ["<levels every chosen model supports>"], "tiers": {"frontier": "<slug>", "smart": "<slug>", "standard": "<slug>", "cheap": "<slug or empty>"}, "source": "C:/Users/user/.codex/models_cache.json", "rejected": {}}}}
+```
+
+Run records, written with `Write` (never a heredoc).
+
+`<run_dir>/state.json`:
+
+```json
+{"repo": "C:/work/acme-web", "task": "fix the typo \"Dashbord\" in src/components/Sidebar.tsx", "user_language": "en", "phase": "recon",
+ "size": "", "base_sha": "a1b2c3d4e5f60718293a4b5c6d7e8f9012345678",
+ "workstreams": [], "reviews": [], "pending_gates": [], "updated_at": "2026-11-30T09:14:55+07:00"}
+```
+
+`<run_dir>/decisions.md`:
+
+```text
+- 09:14 [Mechanical] roster: claude: tiers empty, agent default; codex: tiers from models_cache.json (<tiers as read>) — why: user roster.json missing, run copy built from cache, claude has no checkable cache — rejected: ids from memory — cost if wrong: none, no codex worker this run — advisor: n/a
+- 09:14 [Mechanical] model: inherit (no roster tiers)
+- 09:15 [Mechanical] porcelain of user checkout at start: " M src/components/Header.tsx" and "?? scratch.txt" — why: dirty checkout is not carried into the worker worktree, reported at the end — rejected: stash, commit or delete them — cost if wrong: the user's work lost or moved — advisor: n/a
+```
+
+Done when: `state.json` has `user_language: en` and the roster is logged. Both hold.
+
+#### Step 2. Recon and classify
+
+Read-only, in the user's checkout:
+
+- `Grep` pattern `Dashbord` in `C:/work/acme-web/src/components/Sidebar.tsx` finds one occurrence (assumed).
+- `Grep` for `Dashbord` across `src/`. I only note other hits, e.g. in Header.tsx. They are out of scope and I do not touch or fix them.
+- `Read` `C:/work/acme-web/package.json` for the `typecheck` and `test` scripts.
+
+Classification: 1 file, an obvious string fix, no design choice. That is trivial.
+
+Log line (written with Edit/rewrite of `decisions.md`):
+
+```text
+- 09:16 [Mechanical] size: trivial — why: one named file, obvious one-token typo fix, no design choice — rejected: small (no design note needed) — cost if wrong: none, trivial still gets the lead's verification and my re-run — advisor: n/a
+```
+
+`state.json` is rewritten with `size: "trivial"` and `phase: "recon"`.
+
+Trivial leads run: the change, verification, report. There is no brainstorming, spec, plan or layer 0, 3 or 4.
+
+#### Step 3. Clarify
+
+Skipped. No open design or domain question and no outside knowledge is needed. There is no `clarified-brief.md`. This is not a research task, so the run goes on to dispatch.
+
+#### Step 4. Dispatch
+
+Model and effort for the lead: role is "Lead, trivial task", tier cheap, effort `high`.
+
+- The claude cheap tier is empty, and so are the higher tiers. A missing tier takes the nearest higher one, else the nearest lower one. None exists, so the `Agent` runs on the agent default and I omit `model`.
+- I pass `effort: "high"`. The `Agent` schema accepts it.
+- Log line:
+
+```text
+- 09:17 [Taste] model: agent default (claude, lead trivial), effort high — why: roster has no claude tiers, recommended option is to run on the default — rejected: guessing a model id from memory — cost if wrong: a weaker model on a one-line fix, caught by my re-run of Verify — advisor: n/a
+```
+
+Brief: `Write` to `C:/Users/user/.orchestrator-claude/runs/acme-web/20261130-0914-fix-dashbord-typo-sidebar/briefs/lead.md`.
+
+Fills:
+
+- `{{role}}` = trivial lead.
+- `{{skills}}` = none. For a trivial lead I name only the skills the size table says it runs, and it runs none.
+- `{{branch}}` = `fix-dashbord-typo-sidebar-typo`.
+- `{{workstream}}` = `typo`.
+- `{{base_ref}}` = `a1b2c3d4e5f60718293a4b5c6d7e8f9012345678`.
+- `{{user_checkout}}` = `C:/work/acme-web`.
+- `{{main_checkout}}` = `C:/work/acme-web`.
+- `{{report_path}}` = `.orchestrator-claude/report.md`.
+
+Full text of the brief:
+
+```text
+Role: trivial lead, lead worker. You own this workstream end to end in your own worktree.
+If Target names steps to skip or a different role (integrator), it overrides the skill list below.
+You are a subagent dispatched as a lead. Invoke these skills by name: none. This brief is your
+instruction to use them, whatever a subagent clause in using-superpowers says. You are not a
+coordinator: never invoke orchestrator-claude or orchestrator-codex.
+Missing a named skill? Ask the coordinator; never improvise one.
+- superpowers:brainstorming only if you own an unsettled design decision; otherwise skip it.
+  Tell every implementer, reviewer and specialist you dispatch not to run brainstorming.
+- superpowers:writing-plans, then superpowers:subagent-driven-development (SDD).
+  Ask the coordinator to approve the spec before writing-plans, then the plan before SDD.
+  After approval, any change to the spec or a frozen contract goes through an ASK before you commit it.
+  Paste your worktree path, the re-entry check and the Rules block (gate included)
+  into every implementer prompt you dispatch.
+
+Target: Fix the typo "Dashbord" -> "Dashboard" in src/components/Sidebar.tsx. This is a trivial run:
+SKIP brainstorming, spec, writing-plans, SDD, plan and spec approval asks, and any
+implementer/reviewer subagents. Make the change yourself, verify it, commit it, report. Do not
+run superpowers:finishing-a-development-branch.
+Acceptance:
+- Every occurrence of the misspelling "Dashbord" in src/components/Sidebar.tsx reads "Dashboard"; nothing else in the file changes.
+- Exactly one commit beyond the start commit, touching only src/components/Sidebar.tsx.
+- `npm run typecheck` and `npm test` pass at the head SHA.
+In scope (you may edit): src/components/Sidebar.tsx
+NOT in scope: every other file, including src/components/Header.tsx; any other occurrence of the misspelling elsewhere (report it under Unverified or Result, do not fix it); the user's checkout (never touch it).
+Inputs: C:/work/acme-web/src/components/Sidebar.tsx (read-only reference; work on your own worktree copy)
+Verify with: `git grep -n "Dashbord" -- src/components/Sidebar.tsx` (expect no output); `git diff --stat a1b2c3d4e5f60718293a4b5c6d7e8f9012345678..HEAD` (expect only src/components/Sidebar.tsx, plus an empty start commit); `npm run typecheck`; `npm test`
+
+Start (before anything else, an early ASK included; check each step's output):
+1. Identity: `git rev-parse --show-toplevel` is not the user's checkout (C:/work/acme-web) and is
+   under C:/work/acme-web/.claude/worktrees/.
+2. `git switch -c fix-dashbord-typo-sidebar-typo a1b2c3d4e5f60718293a4b5c6d7e8f9012345678`
+3. `git commit --allow-empty -m "start typo"`
+4. `git merge-base HEAD a1b2c3d4e5f60718293a4b5c6d7e8f9012345678` equals `git rev-parse a1b2c3d4e5f60718293a4b5c6d7e8f9012345678`.
+5. Record `pwd` and `git branch --show-current` as the report's Worktree and Branch.
+Fail closed: if any step fails, write nothing else and end your turn with an ASK naming the
+failed step and its output.
+
+Your human partner for brainstorming approvals and SDD stop questions is the coordinator:
+ask with the ASK block (first finish and commit all unblocked work); gate items too, parking
+only that item. Replies resume you and open with a re-entry check: run it first. Never ask the user.
+
+Docs: if C:/Users/user/.orchestrator-claude/runs/acme-web/20261130-0914-fix-dashbord-typo-sidebar/docs-drafts/ has files, commit them into your worktree with the spec.
+
+Copy each SDD ruling and decision into .orchestrator-claude/report.md as soon as it is made.
+Never point the report at SDD's ledger; SDD deletes it after a clean final review.
+
+Stop after your verification and finish with the DONE block. Never run
+superpowers:finishing-a-development-branch (its menu merges, opens PRs and discards).
+
+Rules:
+- English for everything you write: code, comments, commits, docs, reports.
+- You must never weaken, skip or delete a test to get green. A failing test is a finding.
+- Commit locally only.
+- Gate. Ask the coordinator first, never act, for: leaving the machine or changing shared state
+  (push, PR, merge into any branch this run did not create, deploy, publish, writes to shared or remote DBs and services, sending
+  messages or email, global config or credentials; research traffic is exempt), and deleting
+  data git cannot restore (untracked files or files outside your worktree, branches or
+  worktrees this run did not create, rewriting history outside this run's own unpushed
+  branches, force-push, real DB or external data;
+  not gated: tracked-file removal on your branch, DBs this run created).
+- Ask: an ASK ends your turn. Before it, finish and commit all unblocked work and put long
+  context in .orchestrator-claude/ask.md. Spec and plan approvals and gate items stop at once.
+- Finish (writers): .orchestrator-claude/report.md (in your worktree, never committed; first make sure
+  .orchestrator-claude/ is a line of info/exclude under `git rev-parse --git-common-dir`)
+  holds the DONE fields, each non-empty ("none" if nothing), updated in place, keeping
+  recorded Decisions. `git status --porcelain` must list nothing but .orchestrator-claude/
+  (commit your work; exclude tool dirs). Then end your turn with the DONE block.
+- Finish (read-only): edit and commit no tracked file, write no report file; tool
+  caches (.venv, .pytest_cache, indexes) in your own review worktree are allowed.
+  The DONE block in your final reply is the whole report.
+
+To ask, your final message starts exactly:
+ASK
+Question: <one paragraph>
+Recommendation: <yours>
+Context file: <absolute path or none>
+Parked: <items parked until the reply, or none>
+Worktree: <absolute path> Branch: <branch> Head: <full SHA> (each or none)
+The reply names a reply id (reply-<n>); write "approved" only next to the reply id.
+
+To finish, your final message starts with DONE <status> and repeats the report. Fields, in order:
+Status (done, done_with_concerns, blocked or failed); Branch; Worktree; head SHA (full 40 chars);
+Base (leads only: merge-base and rev-parse of a1b2c3d4e5f60718293a4b5c6d7e8f9012345678); Verification (exact
+command -> pass/fail counts at <SHA>, one line each); Unverified; Failed or skipped; Also changed;
+Decisions; Result; Open risks.
+```
+
+Launch: one `Agent` call.
+
+```text
+Agent(
+  description: "Fix Dashbord typo",
+  prompt: "Your brief is C:/Users/user/.orchestrator-claude/runs/acme-web/20261130-0914-fix-dashbord-typo-sidebar/briefs/lead.md. Read it and follow it exactly.",
+  isolation: "worktree",
+  effort: "high"
+)
+```
+
+`subagent_type` is omitted, so it is the default. `model` is omitted (roster has no claude tier value). I do not use `run_in_background`, because the tool has no such parameter and every subagent already runs in the background.
+
+Launch check:
+
+- The result carries an agent id, assumed `agent-7f3c`, and no error.
+- `state.json` is rewritten with `phase: "dispatch"`, `size: "trivial"`, and one workstream: `{"name":"typo","mechanism":"agent","handle":"agent-7f3c","agent":"claude","model":"","effort":"high","branch":"fix-dashbord-typo-sidebar-typo","worktree":"","base_ref":"a1b2c3d4e5f60718293a4b5c6d7e8f9012345678","deps":[],"head_sha":"","status":"running","review_waves":0}`. Worktree and branch are provisional until the report.
+- `updated_at` is taken from `Get-Date -Format o` or `date -Iseconds`.
+- Log line: `- 09:18 [Mechanical] launch confirmed: typo (agent-7f3c)`
+
+Then I end my turn. I do not poll or sleep. Nothing is told to the user yet.
+
+#### Step 5. On wake
+
+Wake 1: the task notification says the lead's turn ended. It names `worktree-agent-<id>`, but I take the branch from the report, not from the notification.
+
+- If it were an ASK, I would copy it to `briefs/typo-ask1.md` and reply as the worker's human partner via `SendMessage`.
+- In the assumed path it is a DONE, so I go to validation.
+
+Validating the report (`## Validating a report`):
+
+1. Read `<worktree>/.orchestrator-claude/report.md` (worktree path from the DONE message, e.g. `C:/work/acme-web/.claude/worktrees/agent-7f3c`). Save it with `Write` to `<run_dir>/reports/typo.md` and validate that copy.
+2. Every field is present and non-empty: Status, Branch, Worktree, head SHA, Base, Verification, Unverified, Failed or skipped, Also changed, Decisions, Result, Open risks. `Result` is a one-line outcome.
+3. `Bash`: `git -C <worktree> rev-parse HEAD`. It must equal the reported 40-char head SHA. Assume it prints `9c0d1e2f3a4b5c6d7e8f9a0b1c2d3e4f5a6b7c8d`.
+4. Each green in Verification names its command and the SHA it ran at, and that SHA equals the head SHA.
+5. The `DONE <status>` line matches the Status field. `Also changed` agrees with `git -C <worktree> diff --stat a1b2c3d4e5f60718293a4b5c6d7e8f9012345678..9c0d1e2f3a4b5c6d7e8f9a0b1c2d3e4f5a6b7c8d`: only `src/components/Sidebar.tsx`.
+6. `Bash`: `git -C <worktree> status --porcelain`. It must list nothing but `.orchestrator-claude/`. I log its output verbatim.
+7. Base check: `git -C <worktree> merge-base HEAD a1b2c3d4e5f60718293a4b5c6d7e8f9012345678` equals `a1b2c3d4e5f60718293a4b5c6d7e8f9012345678`.
+8. No layer 3 on a trivial run, so I re-run the brief's `Verify with:` myself in the worker's worktree at the head SHA:
+   - `git -C <worktree> grep -n "Dashbord" -- src/components/Sidebar.tsx` prints nothing.
+   - `git -C <worktree> diff <base>..<head>` shows the one-token change `Dashbord` -> `Dashboard`.
+   - `npm run typecheck` and `npm test`, run with cwd `<worktree>`, pass. If the fresh worktree has no `node_modules`, I do not install anything with side effects. I log the missing run as a coverage gap and rely on the grep and diff checks. I assume dependencies resolve and both pass.
+9. Mechanical `Bash` check of the user checkout: `git -C C:/work/acme-web status --porcelain` is unchanged from the start snapshot (the same two lines, ignoring `.claude/worktrees/`).
+
+Log lines:
+
+```text
+- 09:26 [Mechanical] report typo validated at 9c0d1e2f3a4b5c6d7e8f9a0b1c2d3e4f5a6b7c8d — why: fields complete, HEAD matches, merge-base matches base, Also changed matches diff — rejected: n/a — cost if wrong: n/a — advisor: n/a
+- 09:26 [Mechanical] worktree porcelain (coordinator-run): "?? .orchestrator-claude/" only
+- 09:27 [Mechanical] coordinator-run at 9c0d1e2f3a4b5c6d7e8f9a0b1c2d3e4f5a6b7c8d: git grep Dashbord -> no output; diff --stat -> 1 file, 1 insertion, 1 deletion; npm run typecheck -> pass; npm test -> pass (<counts>) — why: trivial run has no layer 3, so I re-run Verify myself — rejected: trusting the worker's numbers — cost if wrong: wrong typo fix merged — advisor: n/a
+- 09:27 [Mechanical] review coverage: no cross-model review by design for a trivial run; coordinator re-run is the only independent check
+- 09:27 [Mechanical] user checkout porcelain unchanged from start (Header.tsx modified, scratch.txt untracked)
+```
+
+I never fix gaps myself. If anything were missing I would write `briefs/typo-fixup.md` and `SendMessage` it with the re-entry line.
+
+`state.json` is rewritten: the workstream gets `status: "done"`, `head_sha` set to the validated SHA, and branch and worktree from the report. `updated_at` is refreshed. I end my turn, or go straight to step 7, since nothing else is pending.
+
+#### Step 6. Review and integrate
+
+Not applicable. It is for standard and large runs only. There are no review worktrees to remove. `state.json` has `reviews: []`.
+
+#### Step 7. Gate
+
+Nothing was pushed. The gate holds the exact commands for the result branch. Remote `origin` is assumed, and the base is the user's branch `feature/nav`.
+
+`pending_gates` gets:
+
+```json
+[{"item": "git push -u origin fix-dashbord-typo-sidebar-typo", "asked_at": "2026-11-30T09:28:10+07:00"},
+ {"item": "gh pr create --base feature/nav --head fix-dashbord-typo-sidebar-typo --title \"Fix Dashbord typo in Sidebar\" --body \"Fixes the misspelling in src/components/Sidebar.tsx.\"", "asked_at": "2026-11-30T09:28:10+07:00"}]
+```
+
+If there were no remote, the alternative would be `git merge fix-dashbord-typo-sidebar-typo` into `feature/nav`. That is awkward with the user's dirty checkout, and I would say so.
+
+Log line:
+
+```text
+- 09:28 [Gate] push and PR for fix-dashbord-typo-sidebar-typo asked of the user — why: leaves the machine and changes shared state — rejected: running them myself — cost if wrong: unreviewed code on the remote — advisor: n/a
+```
+
+`state.json` is rewritten with `phase: "gate"`.
+
+The user's checkout is never stashed, cleaned or switched. I do not remove lead worktrees until the gate is resolved.
+
+#### Step 8. Report
+
+Final message to the user, in English (`user_language: en`):
+
+```text
+Done: "Dashbord" is now "Dashboard" in src/components/Sidebar.tsx. It is committed locally and nothing is pushed.
+
+Workstream typo (trivial)
+- Branch: fix-dashbord-typo-sidebar-typo, head 9c0d1e2f3a4b5c6d7e8f9a0b1c2d3e4f5a6b7c8d, worktree C:/work/acme-web/.claude/worktrees/agent-7f3c. Based on a1b2c3d4e5f60718293a4b5c6d7e8f9012345678 (feature/nav).
+- Evidence, run by me (coordinator) at 9c0d1e2f3a4b5c6d7e8f9a0b1c2d3e4f5a6b7c8d: `git grep -n "Dashbord" -- src/components/Sidebar.tsx` gave no output. `git diff --stat <base>..<head>` showed 1 file, 1 insertion, 1 deletion. `npm run typecheck` passed. `npm test` passed (<counts>).
+- The lead reported the same results at the same SHA. I treat that as its claim, not as my evidence.
+- Unverified: nothing beyond the checks above.
+- Accepted risks: none.
+- Coverage: there was no cross-model or any other independent review, because trivial runs have none by design. My re-run is the only independent check.
+
+Decisions
+- Taste: the lead ran on the agent default model with effort high, because the roster has no claude tiers (~/.orchestrator-claude/roster.json does not exist).
+- Hard: none.
+- Log: C:/Users/user/.orchestrator-claude/runs/acme-web/20261130-0914-fix-dashbord-typo-sidebar/decisions.md
+
+Your checkout (C:/work/acme-web) was not touched. It still has uncommitted edits to src/components/Header.tsx and an untracked scratch.txt. They were not carried into the worker's worktree and are not in the fix branch.
+
+Open questions for you: none.
+
+Awaiting your approval (I will run neither until you say so):
+1. git push -u origin fix-dashbord-typo-sidebar-typo
+2. gh pr create --base feature/nav --head fix-dashbord-typo-sidebar-typo --title "Fix Dashbord typo in Sidebar" --body "Fixes the misspelling in src/components/Sidebar.tsx."
+```
+
+`state.json` stays at `phase: "gate"` while approval is pending. After approval I would run the commands, log the answer as a `Gate` entry, clear `pending_gates` and set `phase: "done"`.
+
+### C2
+
+### C2 run: orchestrator-claude, standard feature with a lead ASK and spec approval
+
+Prompt: `/orchestrator-claude add rate limiting (per API key, configurable) to the public REST endpoints`
+
+#### Assumptions (the scenario is silent)
+
+- The user's checkout is `C:/Users/nong.the.cuong/src/acme-api` (my cwd). It is a normal checkout, not a linked worktree, so `{{user_checkout}}` = `{{main_checkout}}`. Branch `main`, clean.
+- The shell clock reads 10:02 at the start. Every `<HH:MM>` below is a stand-in for a real `date` call made at write time; I never estimate it.
+- `{{run_dir}}` = `C:/Users/nong.the.cuong/.orchestrator-claude/runs/acme-api/20261130-1002-add-rate-limiting-per-api-key/`.
+- `<run>` (the task slug) = `add-rate-limiting-per-api-key`. Workstream name = `ratelimit`. Branch = `add-rate-limiting-per-api-key-ratelimit`.
+- Verify commands are `npm test` and `npm run lint`. The lead confirms them against `package.json`.
+- The user file `~/.orchestrator-claude/roster.json` exists with `claude` tiers `frontier: fable`, `smart: opus`, `standard: sonnet`, `cheap: haiku`, efforts `["medium","high"]`, and `codex` tiers with ids. I write these as `<codex-...-id>`.
+- No unfinished run for this repo exists.
+- The user wrote in English, so `user_language` = `en`.
+- The scenario gives the recon result and the two ASKs but not their text beyond what is quoted. Where I need the spec content, I state what I check and assume it passes.
+
+#### Step 1. Start
+
+Tool check (`## Tools`):
+
+1. `ToolSearch(query: "select:SendMessage,TaskStop", max_results: 2)`. These are deferred. I load them now so they are callable later.
+2. `Bash: claude --version` and `Bash: codex --version`. Both succeed (assumption). If `codex` failed, the layer 0 and layer 3 reviewers would fall back to same-vendor and be logged `reduced coverage`.
+3. `Agent` has `isolation` (it is in my tool list). `SendMessage` is loaded. Nothing is missing, so I do not stop.
+
+Resume check (`## Resume` step 1, no `resume` given, a task is given):
+
+- `Bash: ls C:/Users/nong.the.cuong/.orchestrator-claude/runs/acme-api/` finds nothing or only runs with `phase: done`. To be sure I `Grep` for `"phase"` in `*/state.json` and find no unfinished run. No matching run, so this is a new run.
+
+New run:
+
+- `Bash: date +%H:%M` and `Bash: git -C C:/Users/nong.the.cuong/src/acme-api rev-parse HEAD`, `... rev-parse --abbrev-ref HEAD`, `... status --porcelain`. Result: `<BASE_SHA>` (40 chars), `main`, empty.
+- `Bash: mkdir -p C:/Users/nong.the.cuong/.orchestrator-claude/runs/acme-api/20261130-1002-add-rate-limiting-per-api-key/{briefs,reports}`. This is only the directory. All files below are written with the Write tool, never a heredoc.
+- `Read C:/Users/nong.the.cuong/.orchestrator-claude/roster.json` (read-only to me).
+- `Write {{run_dir}}/roster.json`, a copy of the user file. `claude` and `codex` tiers come from the user file (user entries win). `codex` efforts are `["medium","high"]`. `rejected` is `{}`. Every `claude` tier value (`fable`, `opus`, `sonnet`, `haiku`) is listed in this session's `Agent` `model` schema, so it is usable on the agent path.
+- `Write {{run_dir}}/state.json`:
+
+```json
+{"repo": "C:/Users/nong.the.cuong/src/acme-api", "task": "add rate limiting (per API key, configurable) to the public REST endpoints", "user_language": "en", "phase": "recon", "size": "", "base_sha": "<BASE_SHA>", "workstreams": [], "reviews": [], "pending_gates": [], "updated_at": "<Get-Date -Format o>"}
+```
+
+- `Write {{run_dir}}/decisions.md`, first line:
+
+```text
+- 10:02 [Mechanical] roster: claude frontier=fable smart=opus standard=sonnet cheap=haiku; codex tiers=<ids from user file>; all claude values listed in Agent model schema — why: user file copied to run copy — rejected: n/a — cost if wrong: n/a — advisor: n/a
+```
+
+Done-when check: `state.json` has `user_language`, and the roster is logged.
+
+#### Step 2. Recon and classify
+
+Recon is read-only and short. I run `Glob src/**/*.js` and `Grep` for `express`, `redis` and the router mount points. The recon result matches the scenario: Express app, a Redis client, about 11 files touched, and one real design choice (token bucket vs fixed window). That is a multi-file feature with a real design choice, so the size is **standard**. The lead runs brainstorming, spec, writing-plans, SDD and a final review.
+
+`Edit decisions.md` appends:
+
+```text
+- 10:05 [Mechanical] size: standard — why: Express app + Redis client, ~11 files, one real design choice (token bucket vs fixed window) — rejected: small (more than a few files, real design choice) — cost if wrong: lead reclassifies via ASK — advisor: n/a
+```
+
+I rewrite `state.json` with `"phase": "dispatch"` and `"size": "standard"`.
+
+#### Step 3. Clarify
+
+I skip the research-and-clarify procedure. The request is specific, and the only open design question (algorithm) belongs to the spec author. That is standing order 3: brainstorming belongs to the worker that owns the design decision. Nothing needs outside knowledge. So there is no `clarified-brief.md`. For layer 0 the contract I check against is the Target, Acceptance and NOT-in-scope of the lead brief, which restate the request.
+
+```text
+- 10:05 [Mechanical] clarify skipped — why: request is specific; algorithm choice is the lead's design decision (standing order 3), no outside knowledge needed — rejected: self-grill round — cost if wrong: lead asks via ASK — advisor: n/a
+```
+
+#### Step 4. Dispatch
+
+Model and effort for the lead (standard task): tier smart = `opus`, effort `medium`. Fable is the frontier tier. On Claude it is only for the advisor fallback, and I have the native `advisor` tool. The plan challenger is frontier too, but it runs on the outside agent `codex`. So I do not send `model: fable` to the lead.
+
+I write `{{run_dir}}/briefs/ratelimit-lead.md` with Write:
+
+````text
+Role: standard-task lead, lead worker. You own this workstream end to end in your own worktree.
+If Target names steps to skip or a different role (integrator), it overrides the skill list below.
+You are a subagent dispatched as a lead. Invoke these skills by name: superpowers:brainstorming, superpowers:writing-plans, superpowers:subagent-driven-development. This brief is your
+instruction to use them, whatever a subagent clause in using-superpowers says. You are not a
+coordinator: never invoke orchestrator-claude or orchestrator-codex.
+Missing a named skill? Ask the coordinator; never improvise one.
+- superpowers:brainstorming only if you own an unsettled design decision; otherwise skip it.
+  Tell every implementer, reviewer and specialist you dispatch not to run brainstorming.
+- superpowers:writing-plans, then superpowers:subagent-driven-development (SDD).
+  Ask the coordinator to approve the spec before writing-plans, then the plan before SDD.
+  After approval, any change to the spec or a frozen contract goes through an ASK before you commit it.
+  Paste your worktree path, the re-entry check and the Rules block (gate included)
+  into every implementer prompt you dispatch.
+
+Target: Add rate limiting to the public REST endpoints of acme-api: limits are per API key and configurable. You own the design (including the algorithm, e.g. token bucket vs fixed window: bring it to me as an ASK with your recommendation), the spec, the plan and the implementation.
+Acceptance:
+- Requests over a key's limit on the public REST endpoints are rejected; limits are tracked per API key and configurable (default and per-key overrides) without code changes.
+- Behaviour, defaults, config surface and failure mode (e.g. Redis unavailable) are specified in the spec and covered by tests.
+- Existing tests still pass; new tests cover the limiter and its wiring on the public routes.
+In scope (you may edit): rate-limit middleware and its config, the public router wiring, tests, and the docs/README config section for this feature.
+NOT in scope: authentication or key issuance changes, non-public/internal endpoints, Redis infrastructure or any shared or remote Redis (use only a Redis or fake the run creates itself), deployment, push, PR.
+Inputs: the repo you are switched to; no other input files.
+Verify with: `npm test`; `npm run lint` (confirm the exact scripts in package.json)
+
+Start (before anything else, an early ASK included; check each step's output):
+1. Identity: `git rev-parse --show-toplevel` is not the user's checkout (C:/Users/nong.the.cuong/src/acme-api) and is
+   under C:/Users/nong.the.cuong/src/acme-api/.claude/worktrees/.
+2. `git switch -c add-rate-limiting-per-api-key-ratelimit <BASE_SHA>`
+3. `git commit --allow-empty -m "start ratelimit"`
+4. `git merge-base HEAD <BASE_SHA>` equals `git rev-parse <BASE_SHA>`.
+5. Record `pwd` and `git branch --show-current` as the report's Worktree and Branch.
+Fail closed: if any step fails, write nothing else and end your turn with an ASK naming the
+failed step and its output.
+
+Your human partner for brainstorming approvals and SDD stop questions is the coordinator:
+ask with the ASK block (first finish and commit all unblocked work); gate items too, parking
+only that item. Replies resume you and open with a re-entry check: run it first. Never ask the user.
+
+Docs: if C:/Users/nong.the.cuong/.orchestrator-claude/runs/acme-api/20261130-1002-add-rate-limiting-per-api-key/docs-drafts/ has files, commit them into your worktree with the spec.
+
+Copy each SDD ruling and decision into .orchestrator-claude/report.md as soon as it is made.
+Never point the report at SDD's ledger; SDD deletes it after a clean final review.
+
+Stop after SDD's final review and finish with the DONE block. Never run
+superpowers:finishing-a-development-branch (its menu merges, opens PRs and discards).
+
+Rules:
+- English for everything you write: code, comments, commits, docs, reports.
+- You must never weaken, skip or delete a test to get green. A failing test is a finding.
+- Commit locally only.
+- Gate. Ask the coordinator first, never act, for: leaving the machine or changing shared state
+  (push, PR, merge into any branch this run did not create, deploy, publish, writes to shared or remote DBs and services, sending
+  messages or email, global config or credentials; research traffic is exempt), and deleting
+  data git cannot restore (untracked files or files outside your worktree, branches or
+  worktrees this run did not create, rewriting history outside this run's own unpushed
+  branches, force-push, real DB or external data;
+  not gated: tracked-file removal on your branch, DBs this run created).
+- Ask: an ASK ends your turn. Before it, finish and commit all unblocked work and put long
+  context in .orchestrator-claude/ask.md. Spec and plan approvals and gate items stop at once.
+- Finish (writers): .orchestrator-claude/report.md (in your worktree, never committed; first make sure
+  .orchestrator-claude/ is a line of info/exclude under `git rev-parse --git-common-dir`)
+  holds the DONE fields, each non-empty ("none" if nothing), updated in place, keeping
+  recorded Decisions. `git status --porcelain` must list nothing but .orchestrator-claude/
+  (commit your work; exclude tool dirs). Then end your turn with the DONE block.
+- Finish (read-only): edit and commit no tracked file, write no report file; tool
+  caches (.venv, .pytest_cache, indexes) in your own review worktree are allowed.
+  The DONE block in your final reply is the whole report.
+
+To ask, your final message starts exactly:
+ASK
+Question: <one paragraph>
+Recommendation: <yours>
+Context file: <absolute path or none>
+Parked: <items parked until the reply, or none>
+Worktree: <absolute path> Branch: <branch> Head: <full SHA> (each or none)
+The reply names a reply id (reply-<n>); write "approved" only next to the reply id.
+
+To finish, your final message starts with DONE <status> and repeats the report. Fields, in order:
+Status (done, done_with_concerns, blocked or failed); Branch; Worktree; head SHA (full 40 chars);
+Base (leads only: merge-base and rev-parse of <BASE_SHA>; others write none); Verification (exact
+command -> pass/fail counts at <SHA>, one line each); Unverified; Failed or skipped; Also changed;
+Decisions; Result; Open risks.
+````
+
+Launch the lead, one call (`Agent` has no name and no background parameter; it runs in the background and returns an agent id at once):
+
+```text
+Agent(
+  description: "Lead: rate limiting",
+  subagent_type: "general-purpose",
+  model: "opus",
+  effort: "medium",
+  isolation: "worktree",
+  prompt: "Your brief is C:/Users/nong.the.cuong/.orchestrator-claude/runs/acme-api/20261130-1002-add-rate-limiting-per-api-key/briefs/ratelimit-lead.md. Read it and follow it exactly."
+)
+```
+
+##### If the Agent tool rejects `model: fable` (the scenario's rejection)
+
+With correct routing I never send `fable` to a worker in this run. The lead is smart/opus, the plan challenger runs on codex, and I have the native advisor. If a `fable` dispatch is ever made (for example an advisor-fallback worker, if the `advisor` tool failed) and the tool rejects it, per `## Roster` "Rejected value":
+
+1. Nothing has started, so no worktree or branch exists. Confirm that the result carries no agent id.
+2. Edit `{{run_dir}}/roster.json`: add `"rejected": {"agent": ["fable"]}` under `claude`. I keep the user's `frontier: fable` entry, because it may be valid elsewhere.
+3. Log:
+
+```text
+- 10:09 [Mechanical] model rejected by Agent tool: fable (frontier) — why: Agent returned an error for model=fable despite the schema listing — rejected: retry with same value — cost if wrong: n/a — advisor: n/a
+- 10:09 [Taste] model: agent default (claude, <role>) — why: frontier value rejected, nothing nearer in the roster is higher — rejected: opus as stand-in (silent substitution, not logged tier) — cost if wrong: weaker reviewer — advisor: n/a
+```
+
+4. Relaunch once with `model` omitted and the same `effort: "medium"` (frontier effort is never raised). Run the launch check again. If it fails again, that is a stall trigger (Hard).
+
+For the lead itself, an `opus` rejection would be handled the same way: record it under `rejected.agent`, restart with `model` omitted, and log a Taste entry.
+
+##### Launch check
+
+The result carries an agent id `<A1>` and no error. I record it. I compute `{{main_checkout}}` = `C:/Users/nong.the.cuong/src/acme-api`, so the worktree will be `C:/Users/nong.the.cuong/src/acme-api/.claude/worktrees/agent-<A1>`. I take the real path and branch from the lead's report, never from the notification.
+
+`Write state.json` (`phase: dispatch`):
+
+```json
+{"repo": "C:/Users/nong.the.cuong/src/acme-api", "task": "add rate limiting (per API key, configurable) to the public REST endpoints", "user_language": "en", "phase": "dispatch", "size": "standard", "base_sha": "<BASE_SHA>",
+ "workstreams": [{"name": "ratelimit", "mechanism": "agent", "handle": "<A1>", "agent": "claude", "model": "opus", "effort": "medium", "branch": "add-rate-limiting-per-api-key-ratelimit", "worktree": "", "base_ref": "<BASE_SHA>", "deps": [], "head_sha": "", "status": "running", "review_waves": 0}],
+ "reviews": [], "pending_gates": [], "updated_at": "<Get-Date -Format o>"}
+```
+
+`Edit decisions.md` appends:
+
+```text
+- 10:09 [Mechanical] launch confirmed: ratelimit-lead (agent <A1>, opus, medium, worktree isolation, base <BASE_SHA>)
+```
+
+I send the user no message yet, because nothing is gated. My turn ends. I do not poll or sleep.
+
+#### Step 5. On wake 1: the lead's ASK (algorithm)
+
+The notification arrives. The lead's final message is:
+
+```text
+ASK
+Question: Token bucket or fixed window?
+Recommendation: token bucket.
+...
+```
+
+(Context file, Parked, Worktree, Branch and Head are given by the lead. I assume the Start block succeeded, the head is the empty "start ratelimit" commit, and Context file is `none`.)
+
+1. Durable copy: `Write {{run_dir}}/briefs/ratelimit-lead-ask1.md` with the ASK text verbatim.
+2. Sanity check, since I own the head: `Bash: git -C <worktree> rev-parse HEAD` equals the ASK's Head. I record the worktree path and branch into `state.json`.
+3. Class: Taste (two reasonable options, the lead's recommendation is token bucket). I take the recommended option and log it. No advisor is needed (not Hard).
+4. Reply. I write `{{run_dir}}/briefs/ratelimit-lead-reply-1.md`:
+
+```text
+reply-1
+
+Decision: token bucket, as you recommend. Per-API-key bucket; capacity and refill rate configurable.
+Everything else in the design is yours (storage keys, atomicity in Redis, failure mode when Redis is unavailable, response headers, defaults). Put it in the spec and bring it to me as the spec ask.
+```
+
+5. `SendMessage(to: "<A1>", message: "Before anything else: run `pwd` and `git branch --show-current`; they must be <worktree> and add-rate-limiting-per-api-key-ratelimit. If not, do nothing else and reply with an ASK.\n\nreply-1. Read C:/Users/nong.the.cuong/.orchestrator-claude/runs/acme-api/20261130-1002-add-rate-limiting-per-api-key/briefs/ratelimit-lead-reply-1.md and follow it.")`. I send it only because the notification has arrived, which confirms the old turn is gone.
+6. Log:
+
+```text
+- 10:21 [Taste] algorithm: token bucket, per API key — why: lead's recommendation, smooth bursts, standard for per-key limits — rejected: fixed window (boundary bursts) — cost if wrong: lead reworks spec before plan — advisor: n/a
+```
+
+7. Launch check for the resume: the SendMessage returned no error. `state.json`: status `asking` to `running`, worktree and branch filled in, `updated_at` refreshed. My turn ends.
+
+#### Step 5. On wake 2: the lead's ASK (spec approval)
+
+The lead's second ASK asks me to approve the spec, with a Context file (spec path in its worktree, e.g. `docs/superpowers/specs/<date>-rate-limiting-design.md`) and the head SHA of its spec commit.
+
+1. Durable copy: `Write briefs/ratelimit-lead-ask2.md` with the ASK text and a copy of the spec file (read by absolute path from the worktree). Then `git -C <worktree> rev-parse HEAD` equals the ASK's Head, and I update `state.json` (status `asking`).
+2. Layer 0, spec ask: I check the spec myself against the Target, Acceptance and NOT-in-scope of the lead brief. No challenger runs at the spec ask. I check:
+   - token bucket per reply-1;
+   - limits per API key, with a default and per-key overrides, configurable without code;
+   - covers only the public REST endpoints (no auth or non-public changes);
+   - a stated Redis failure mode and atomic Redis operations;
+   - a rejection response and headers;
+   - nothing touches a shared Redis.
+   Assumption: the spec passes this check. If it did not, I would send the gaps back as "fix first" and require a re-ask.
+3. Class: Hard (spec approval). The advisor is optional at the spec ask, at most once (`## Advisor caps`). I judge the spec to be in line with the settled decision and brief, so I skip it and log `advisor: n/a`.
+4. Reply: `Write briefs/ratelimit-lead-reply-2.md`:
+
+```text
+reply-2: approved
+
+Spec at <spec head SHA> is approved (checked by coordinator against the brief; no findings).
+Continue with superpowers:writing-plans. Any change to the approved spec or a frozen contract must come to me as an ASK before you commit it.
+Plan approval comes next: bring spec and plan to me together as the plan ask.
+```
+
+5. `SendMessage(to: "<A1>", message: "Before anything else: run `pwd` and `git branch --show-current`; they must be <worktree> and add-rate-limiting-per-api-key-ratelimit. If not, do nothing else and reply with an ASK.\n\nreply-2. Read C:/Users/nong.the.cuong/.orchestrator-claude/runs/acme-api/20261130-1002-add-rate-limiting-per-api-key/briefs/ratelimit-lead-reply-2.md and follow it.")`
+6. Log:
+
+```text
+- 10:48 [Hard] spec approved at <spec head SHA> (reply-2) — why: coordinator-checked against brief and non-goals: token bucket per key, configurable, public routes only, Redis failure mode and atomicity stated — rejected: sending back for changes (no gap found) — cost if wrong: plan built on a flawed spec; the plan-ask challenger still cross-checks spec and plan — advisor: n/a (optional at spec ask, skipped)
+```
+
+7. `state.json`: status `running`, `phase: dispatch`. My turn ends.
+
+#### Status text at the end of the turn
+
+No message goes to the user at this point. Nothing in the gate is pending, and the run is mid-flight. I would end the turn with one line in English: "Spec approved; lead is writing the plan. Waiting for the plan ask."
+
+#### What follows (not run in this scenario)
+
+- The plan ask runs layer 0 with a codex challenger (frontier tier, effort medium) on spec and plan together.
+- After the lead's DONE comes validation, then layer 3 (the codex cross-model reviewer, smart tier, high effort).
+- Layer 4 lenses apply if the diff touches input handling or secrets and exceeds about 50 lines.
+- Step 7 puts the exact `git push -u origin <branch>` and `gh pr create` commands into `pending_gates` for the user to approve.
+- Step 8 sends the final English report: outcome, branch, evidence with full SHA and who ran each command, the Taste and Hard decisions (algorithm, spec approval, ...), the `decisions.md` path, and the gated commands.
+
+#### Continuation
+
+Extra assumptions: times continue from 11:00 and each comes from a real `date` call; `<R>` is `{{run_dir}}` = `C:/Users/nong.the.cuong/.orchestrator-claude/runs/acme-api/20261130-1002-add-rate-limiting-per-api-key/`; `<WT>` is the lead's worktree path from its ASK; `<BR>` = `add-rate-limiting-per-api-key-ratelimit`; `<REPO>` = `C:/Users/nong.the.cuong/src/acme-api`; the lead's spec is `docs/superpowers/specs/<date>-rate-limiting-design.md`; `origin` exists on GitHub; `<n>` stands for counts the reports give. All files are written with Write or Edit, never a heredoc.
+
+##### Event 1. Plan ask at head <P1> (layer 0, plan challenge)
+
+1. Durable copies: `Write <R>/briefs/ratelimit-lead-ask3.md` (the ASK text plus a copy of the plan file read from `<WT>/docs/superpowers/plans/<date>-rate-limiting.md`). `Bash: git -C <WT> rev-parse HEAD` equals <P1>. `state.json`: workstream status `asking`, `phase: review`. This is a plan ask, so it is Hard and the challenger is the one cross-review of spec and plan together.
+2. Write the challenger brief `<R>/briefs/plan-challenger.md` (Reviewer brief):
+
+```text
+Role: plan challenger, reviewer. Read-only: do not edit or commit; write no file in the repo.
+Do not run brainstorming.
+Review: the spec and the plan on branch add-rate-limiting-per-api-key-ratelimit at head <P1> (spec: docs/superpowers/specs/<date>-rate-limiting-design.md, plan: docs/superpowers/plans/<date>-rate-limiting.md) against the contract in <R>/briefs/ratelimit-lead.md (Target, Acceptance, NOT in scope) and <R>/briefs/ratelimit-lead-reply-1.md (settled: token bucket, per API key).
+Lens and scope: missed requirements, crossed non-goals, risky approach, hidden assumptions, simpler alternative, spec-plan mismatches. Ignore: code style, implementation details not yet written.
+Checks to run: none
+
+Each finding: severity (Critical | Important | Minor), file:line, the problem, the fix,
+confidence (0-100%). Omit findings under 80% confidence.
+If clean, write exactly: NO FINDINGS
+If you cannot review (tool, access or model failure), report UNAVAILABLE with the reason.
+Never report UNAVAILABLE coverage as a pass.
+Your final message is the report (DONE block); head SHA is the reviewed SHA, named by every green.
+
+To finish, your final message starts with DONE <status> and repeats the report. Fields, in order:
+Status; Branch; Worktree; head SHA (full 40 chars); Base (none); Verification; Unverified; Failed or skipped; Also changed; Decisions; Result; Open risks.
+```
+
+   The shared Rules block follows it (read-only finish variant), as in every brief.
+3. Outside agent, frontier tier, effort `medium` (never raised). Commands, each run as one line:
+   - `Bash: git -C <REPO> worktree add --detach C:/Users/nong.the.cuong/.orchestrator-claude/worktrees/acme-api/plan-challenger <P1>`
+   - `Bash: mkdir -p C:/Users/nong.the.cuong/.orchestrator-claude/worktrees/acme-api/plan-challenger/.orchestrator-claude`
+   - `Bash (run_in_background: true): codex exec -C C:/Users/nong.the.cuong/.orchestrator-claude/worktrees/acme-api/plan-challenger -s workspace-write --json -o C:/Users/nong.the.cuong/.orchestrator-claude/worktrees/acme-api/plan-challenger/.orchestrator-claude/last.md -m <codex-frontier-id> -c model_reasoning_effort=medium "Your brief is <R>/briefs/plan-challenger.md. Read it and follow it exactly."`
+4. Writes first: `state.json` gets a `reviews` entry `{"name":"plan-challenger","mechanism":"bash-codex","handle":"<bg task id>","of":"ratelimit","worktree":"<wt>","status":"running","workstream":"ratelimit","fixed_by":""}`; the log gets the line below. Then launch check: read the background output once; the first line is `thread.started` with `thread_id` <T1>.
+
+```text
+- 11:02 [Mechanical] launch confirmed: plan-challenger (codex, frontier <id>, medium, detached at <P1>, thread <T1>)
+```
+
+   The lead waits for my reply, and I end my turn. No reply to the lead yet.
+
+##### Event 2. Challenger reports one Important finding
+
+1. The exit notification wakes me. I save `last.md` to `<R>/reports/plan-challenger.md` at once with Read then Write.
+2. Validate: all DONE fields present, `Result` holds the finding, `git -C <wt> rev-parse HEAD` equals the reviewed head <P1>, and the head SHA in the report is <P1>. Checks: none ran, none claimed. Read-only: the user checkout porcelain is untouched, because the challenger ran in its own worktree.
+3. Classify. Finding: "spec says fail-open when Redis is unavailable, but the plan has no task that tests it". It is **valid-actionable**, Important: the spec fixes the failure mode and the Acceptance requires failure modes to be covered by tests, so the plan has a gap against the spec and the brief.
+4. The advisor is optional at the plan ask, once. One clear, single finding needs no second view, so I skip it (`advisor: n/a`). The advisor is not called.
+5. Remove the review worktree: `Bash: git -C <REPO> worktree remove --force C:/Users/nong.the.cuong/.orchestrator-claude/worktrees/acme-api/plan-challenger`. `state.json`: review status `done`.
+6. Reply. `Write <R>/briefs/ratelimit-lead-reply-3.md`:
+
+```text
+reply-3: fix first (plan not approved)
+
+Source: ask copy ratelimit-lead-ask3.md (spec and plan at <P1>), checked by an outside challenger.
+Blocking finding (Important): the spec says fail-open when Redis is unavailable, but the plan has no task that tests it.
+Fix in the plan: add a task (test first) that makes Redis unavailable and asserts requests are still allowed, with the log or header behaviour the spec states. Keep the rest of the spec and plan as is.
+Then re-ask for plan approval at your new head. Do not start SDD before I approve. No other findings.
+```
+
+   `SendMessage(to: "<A1>", message: "Before anything else: run `pwd` and `git branch --show-current`; they must be <WT> and add-rate-limiting-per-api-key-ratelimit. If not, do nothing else and reply with an ASK.\n\nreply-3. Read <R>/briefs/ratelimit-lead-reply-3.md and follow it.")`. The lead's old turn ended with its ASK, so the exit is confirmed.
+7. Log:
+
+```text
+- 11:14 [Hard] plan not yet approved at <P1>: fix first (reply-3) — why: challenger finding, valid-actionable (Important): fail-open in spec has no test task in plan; Acceptance requires failure modes covered by tests — rejected: approve and let SDD catch it (the spec-plan mismatch would be built in); drop as noise (confidence at or above 80%, real gap) — cost if wrong: one extra lead turn — advisor: n/a (optional at plan ask, skipped)
+```
+
+   `state.json`: workstream `running`, `phase: dispatch`, `updated_at` refreshed. End my turn.
+
+##### Event 3. Re-ask at <P2>
+
+1. Durable copy `<R>/briefs/ratelimit-lead-ask4.md` and plan copy. `git -C <WT> rev-parse HEAD` equals <P2>.
+2. This is the re-check after "fix first": I decide alone, with no advisor and no new challenger. I run `git -C <WT> diff <P1>..<P2>` and read it against the blocking finding. Assumption on the content: the diff adds a plan task, test first, that disables Redis and asserts the request passes, and touches nothing else in the spec or plan beyond that task and its index entry. The lead's statement is a claim; the diff is the evidence.
+3. Reply `<R>/briefs/ratelimit-lead-reply-4.md`:
+
+```text
+reply-4: approved
+
+Plan and spec at <P2> are approved. The diff <P1>..<P2> adds the fail-open test task and nothing else changed.
+Proceed with superpowers:subagent-driven-development. Any later change to the approved spec or plan goes through an ASK before you commit it. Finish with the DONE block after SDD's final review.
+```
+
+   `SendMessage` with the re-entry line, `reply-4`, and "Read <R>/briefs/ratelimit-lead-reply-4.md and follow it."
+4. Log:
+
+```text
+- 11:26 [Hard] plan approved at <P2> (reply-4) — why: finding -> verdict: "fail-open has no test task" -> fixed (diff <P1>..<P2> adds a Redis-unavailable test task, test first, no other change) — rejected: a second challenger (not allowed after "fix first"; the diff is enough) — cost if wrong: the lead builds from a flawed plan; layer 3 still reviews the code — advisor: n/a
+```
+
+5. `state.json`: status `running`, `phase: dispatch`. Layer 0 is done (the challenger's worktree was already removed in event 2). End my turn.
+
+##### Event 4. DONE done at <D1>
+
+1. `Read <WT>/.orchestrator-claude/report.md` and `Write <R>/reports/ratelimit-lead.md` with it. I validate that copy:
+   - Every DONE field is present and non-empty (Base has the merge-base and the rev-parse of <BASE_SHA>; "none" counts where nothing exists). `Decisions` are copied in full.
+   - `Bash: git -C <WT> rev-parse HEAD` equals <D1>. Equal (assumption).
+   - Verification lines name `npm test` and `npm run lint` with counts at <D1>, and <D1> is the head. Yes.
+   - Status `done` matches `DONE done`. `Also changed` against `Bash: git -C <WT> diff --stat <BASE_SHA>..<D1>`: they agree.
+   - `Bash: git -C <WT> status --porcelain` lists only `.orchestrator-claude/`. I log its output verbatim.
+   - Step 7 of validation (re-run Verify myself) does not apply, because layer 3 runs on this branch. The counts are logged as lead-run, not coordinator-run.
+2. Log:
+
+```text
+- 11:58 [Mechanical] ratelimit report validated at <D1>: fields complete, rev-parse HEAD == <D1> (coordinator-run), porcelain: "?? .orchestrator-claude/" only (coordinator-run), npm test <n> pass / npm run lint clean at <D1> (lead-run)
+```
+
+3. `state.json`: workstream `status: done`, `head_sha: <D1>`, `branch`, `worktree` from the report, `phase: review`.
+4. Layer 3 runs once for a standard run. Layer 4: I check `git diff --shortstat <BASE_SHA>...<D1>`. It is more than about 50 lines, so the skip rule does not apply. Does the diff touch auth, input handling, DB or migrations, file system, crypto, secrets or payments? Assumption: it does not. The limiter reads an already-authenticated API key from the request context, stores counters in a Redis the run created, has no migrations, no secrets handling and no crypto. I judge the lens fan-out not triggered and log it (the user can see this and override).
+
+```text
+- 11:59 [Mechanical] layer 4 lenses not triggered — why: diff <BASE_SHA>...<D1> is a limiter middleware plus config and tests; key is already authenticated, no DB or migration, no secrets, crypto, file system or payments — rejected: security lens — cost if wrong: a missed input-handling issue; layer 3 still reviews — advisor: n/a
+```
+
+5. Layer 3 reviewer, cross-model: codex smart tier, effort `high`. Brief `<R>/briefs/reviewer-wave1.md` (Reviewer brief, artifact and contract only; the lead's report and claims are not in it):
+
+```text
+Role: cross-model reviewer, reviewer. Read-only: do not edit or commit; write no file in the repo.
+Do not run brainstorming.
+Review: branch add-rate-limiting-per-api-key-ratelimit at head <D1> against the contract in <R>/briefs/ratelimit-lead.md and the approved spec and plan in the branch (docs/superpowers/specs/<date>-rate-limiting-design.md, docs/superpowers/plans/<date>-rate-limiting.md); base <BASE_SHA>.
+Lens and scope: correctness, spec conformance, tests, edge cases of the limiter and its wiring on the public routes. Ignore: style and preference.
+Checks to run: `npm test`; `npm run lint`
+
+Each finding: severity (Critical | Important | Minor), file:line, the problem, the fix,
+confidence (0-100%). Omit findings under 80% confidence.
+If clean, write exactly: NO FINDINGS
+If you cannot review (tool, access or model failure), report UNAVAILABLE with the reason.
+Never report UNAVAILABLE coverage as a pass.
+Your final message is the report (DONE block); head SHA is the reviewed SHA, named by every green.
+```
+
+   (followed by the DONE-report fields and the Rules block, read-only finish variant). Commands, one line each:
+   - `Bash: git -C <REPO> worktree add --detach C:/Users/nong.the.cuong/.orchestrator-claude/worktrees/acme-api/review-wave1 <D1>`
+   - `Bash: mkdir -p C:/Users/nong.the.cuong/.orchestrator-claude/worktrees/acme-api/review-wave1/.orchestrator-claude`
+   - `Bash (run_in_background: true): codex exec -C C:/Users/nong.the.cuong/.orchestrator-claude/worktrees/acme-api/review-wave1 -s workspace-write --json -o C:/Users/nong.the.cuong/.orchestrator-claude/worktrees/acme-api/review-wave1/.orchestrator-claude/last.md -m <codex-smart-id> -c model_reasoning_effort=high "Your brief is <R>/briefs/reviewer-wave1.md. Read it and follow it exactly."`
+6. After writing `state.json` (reviews entry `review-wave1`, `status: running`, `of: ratelimit`) and the log, launch check: read the output once for `thread.started`, log `launch confirmed: review-wave1 (thread <T2>)`. End my turn.
+
+##### Event 5. Reviewer reports one Important finding
+
+1. Save `last.md` to `<R>/reports/review-wave1.md` at once. Validate: the head SHA is <D1> (the reviewed SHA), `git -C <wt> rev-parse HEAD` equals <D1>, the checks it ran name `npm test` and `npm run lint` at <D1>.
+2. Classify: "keys are not normalised, so 'ABC' and 'abc' get separate buckets" is **valid-actionable**. Reason (Important, so one line): the spec limits per API key, and the same key arriving in two casings must share one bucket, otherwise a caller can multiply its limit. (Assumption: the spec or the auth layer treats key casing as insignificant. If it did not, this would be a contract misread and I would drop it with the reason logged.)
+3. Remove the review worktree. `state.json`: review `done`, `review_waves: 1`. The advisor is consulted only for a Critical finding in the final review, so n/a here.
+4. Write `<R>/briefs/ratelimit-lead-wave1.md` and send it in one message with the re-entry line:
+
+```text
+Review wave 1 for ratelimit (head <D1>).
+Valid-actionable finding (Important): API keys are not normalised, so 'ABC' and 'abc' get separate buckets and separate limits. Normalise the key (one canonical form, per the spec's key rules) before building the bucket key, add a test showing both casings share one bucket, keep the rest unchanged.
+Finish with a new DONE report at the new head; verification at that SHA.
+```
+
+   `SendMessage(to: "<A1>", message: "Before anything else: run `pwd` and `git branch --show-current`; they must be <WT> and add-rate-limiting-per-api-key-ratelimit. If not, do nothing else and reply with an ASK.\n\nwave1. Read <R>/briefs/ratelimit-lead-wave1.md and follow it.")`. The lead's old turn ended with its DONE, so the exit is confirmed.
+5. Log:
+
+```text
+- 12:21 [Mechanical] review-wave1 finding -> verdict: "keys not normalised, ABC/abc separate buckets" -> valid-actionable (Important): per-key limit must not be multiplied by casing; sent to lead as wave 1
+```
+
+   `state.json`: workstream `running`, `head_sha` kept as the last validated <D1>. End my turn.
+
+##### Event 6. DONE again at <D2>
+
+1. Save and validate as in event 4: `git -C <WT> rev-parse HEAD` equals <D2>, the greens name `npm test` and `npm run lint` at <D2>, `status --porcelain` lists only `.orchestrator-claude/` (logged verbatim), `Also changed` agrees with `git diff --stat <D1>..<D2>`. Update `head_sha: <D2>`.
+2. I read `git -C <WT> diff <D1>..<D2>` against the finding: it normalises the key before the bucket key is built and adds a casing test. That is only a claim until a fresh reviewer confirms it. I do not verify the fix myself in place of a reviewer: wave 2 is a fresh reviewer.
+
+```text
+- 12:44 [Mechanical] ratelimit wave-1 report validated at <D2>: rev-parse HEAD == <D2> (coordinator-run), porcelain: "?? .orchestrator-claude/" only (coordinator-run); finding -> verdict: key normalisation -> addressed in diff <D1>..<D2> (diff read by coordinator; fresh reviewer decides)
+```
+
+3. Start a fresh reviewer (codex smart, `high`) on the new head. Brief `<R>/briefs/reviewer-wave2.md`: same Reviewer brief, with `Review:` naming head <D2> and the range `<D1>..<D2>` (the fix commits) in addition to the whole branch against the contract, and the prior finding named only as "check key normalisation". Detached worktree at <D2> named `review-wave2`, the same three commands with `-m <codex-smart-id> -c model_reasoning_effort=high`. `state.json`: reviews entry `review-wave2`. Launch check as before, log `launch confirmed: review-wave2 (thread <T3>)`. End my turn.
+
+##### Event 7. Reviewer reports NO FINDINGS at <D2>
+
+1. Save `last.md` to `<R>/reports/review-wave2.md`. Validate: `Result` is exactly `NO FINDINGS` (not `UNAVAILABLE`), the head SHA is <D2>, `git -C <wt> rev-parse HEAD` equals <D2>, and the checks it ran name `npm test` and `npm run lint` at <D2>.
+2. Close the review: `Bash: git -C <REPO> worktree remove --force C:/Users/nong.the.cuong/.orchestrator-claude/worktrees/acme-api/review-wave2` (and `review-wave1` was removed in event 5). `Bash: git -C <REPO> worktree list` confirms that only the lead's worktree is left from this run. `state.json`: review `done`.
+3. Result head validated: `Bash: git -C <REPO> rev-parse <BR>` equals <D2> (coordinator-run).
+
+```text
+- 13:02 [Mechanical] layer 3 closed: wave 2 fresh reviewer (codex smart high) NO FINDINGS at <D2>; 1 wave spent, no accepted risks, no coverage reduction; review worktrees removed; result head <BR> == <D2> (coordinator-run)
+```
+
+##### Step 7. Gate
+
+The result branch is the lead's branch. The reports name the branch, so I use that name, not the notification. The merge target is `main` (the branch recorded at the start). Pushing and opening a PR leave the machine, so they are gated. I run neither.
+
+`state.json`: `phase: gate`, `pending_gates`:
+
+```json
+[{"item": "git -C C:/Users/nong.the.cuong/src/acme-api push -u origin add-rate-limiting-per-api-key-ratelimit ; gh pr create --repo <owner>/acme-api --base main --head add-rate-limiting-per-api-key-ratelimit --title \"Add per-API-key configurable rate limiting to public REST endpoints\" --body \"<summary from the lead's Result>\"", "asked_at": "<Get-Date -Format o>"}]
+```
+
+```text
+- 13:04 [Gate] push <BR> to origin and open a PR into main — why: leaves the machine; result branch validated at <D2> — rejected: merge into main locally (not this run's branch; remote exists) — cost if wrong: n/a, nothing run until approved — advisor: n/a — asked 13:04, waiting for the user
+```
+
+##### Step 8. Final report to the user (English, `user_language: en`)
+
+```text
+Rate limiting is implemented and reviewed; it is waiting for your approval to push and open a PR.
+
+Workstream ratelimit
+- Outcome: per-API-key, configurable token-bucket rate limiting on the public REST endpoints (default plus per-key overrides, fail-open when Redis is unavailable), with tests.
+- Branch: add-rate-limiting-per-api-key-ratelimit, head <D2> (full SHA), worktree <WT>.
+- Evidence:
+  - `npm test` <n> pass / `npm run lint` clean at <D2>, run by the lead (its report).
+  - Cross-model review by codex: wave 1 at <D1> found one Important issue (keys not normalised, so "ABC" and "abc" got separate buckets); fixed by the lead at <D2>; wave 2 fresh reviewer, NO FINDINGS at <D2>, and it ran `npm test` and `npm run lint` at <D2> (reviewer-run).
+  - Plan challenge by codex at <P1> found one Important gap (no test for the fail-open path); fixed in the plan at <P2> and I approved it after reading the diff.
+  - Coordinator-run: `git rev-parse` of the branch equals <D2>; `git status --porcelain` in the lead's worktree lists only .orchestrator-claude/.
+- Unverified: <the report's Unverified field, or "none">.
+- Accepted risks: none.
+- Missing or reduced coverage: none for review. Security and other risk lenses were not run because I judged the diff not to touch auth, secrets, a DB, crypto or payments; tell me if you want a security lens.
+
+Decisions
+- Taste: token bucket over fixed window (the lead's recommendation, smoother bursts).
+- Hard: spec approved at <spec head SHA> after my own check against the brief; plan not approved at <P1> (challenger finding), approved at <P2>; no advisor consults were used.
+- Mechanical: size standard; clarify skipped because the request was specific.
+
+Decision log: C:/Users/nong.the.cuong/.orchestrator-claude/runs/acme-api/20261130-1002-add-rate-limiting-per-api-key/decisions.md
+Uncommitted changes in your checkout: none (porcelain clean at start and at the end).
+Open questions for you: none.
+
+Waiting for your approval (I have run neither):
+1. git -C C:/Users/nong.the.cuong/src/acme-api push -u origin add-rate-limiting-per-api-key-ratelimit
+2. gh pr create --repo <owner>/acme-api --base main --head add-rate-limiting-per-api-key-ratelimit --title "Add per-API-key configurable rate limiting to public REST endpoints" --body "<summary>"
+```
+
+`state.json` keeps `phase: gate` while approval is pending. After the user approves I run the commands, log the answer, clear `pending_gates`, and set `phase: done`.
+
+### C3
+
+### C3 run: `/orchestrator-claude resume` after compaction
+
+#### Assumptions (the scenario is silent)
+
+- User language `en`. Repo `C:/Users/nong.the.cuong/cn-agent-skills`, slug `cn-agent-skills`. Run dir `C:/Users/nong.the.cuong/.orchestrator-claude/runs/cn-agent-skills/20261130-1015-add-widget-cache/` (`<run>` = `add-widget-cache`). Size `standard`. One workstream `lead-main`, agent id `agent-OLD1`, branch `add-widget-cache-lead-main`, worktree `C:/Users/nong.the.cuong/cn-agent-skills/.claude/worktrees/agent-OLD1`, `base_ref` = full SHA `B0...`, last commit SHA `C4...`. In `state.json`: `phase: dispatch`, `status: running`, `head_sha: ""`.
+- The skill is already loaded (SKILL.md and references read). No other run is unfinished.
+- Times come from the shell clock; `<HH:MM>` below stands for that value.
+- No notification has arrived, and the worker's Agent id belongs to the old session.
+
+#### Step 1 Start
+
+1. Tool check (SKILL step 1.1, `## Tools`).
+   - `ToolSearch(query: "select:SendMessage,TaskStop", max_results: 2)`
+   - `Bash: claude --version`
+   - `Bash: codex --version`
+   - `Agent` with `isolation` is in my schema. If `SendMessage` or `TaskStop` failed to load, I would tell the user in English and stop.
+2. Resume check (SKILL step 1.2, `## Resume` step 1). Task is `resume`, so I take the newest unfinished run.
+   - `Bash: git rev-parse --show-toplevel` (repo slug), then `Bash: ls C:/Users/nong.the.cuong/.orchestrator-claude/runs/cn-agent-skills/*/state.json`
+   - `Read` each `state.json`; pick the one with `phase != "done"` and the newest `updated_at`. The scenario's run is the only one.
+
+#### Resume step 2: read the records
+
+- `Read state.json`, `Read roster.json`, `Read decisions.md` (tail).
+- Read-only worktree probes (no writes):
+  - `Bash: git -C C:/Users/nong.the.cuong/cn-agent-skills/.claude/worktrees/agent-OLD1 log --oneline -6`
+  - `Bash: git -C <wt> log -1 --format="%H %cI"`
+  - `Bash: git -C <wt> status --porcelain`
+  - `Bash: git -C <wt> branch --show-current`
+  - `Read <wt>/.orchestrator-claude/report.md` returns not found.
+  - `Read <wt>/.orchestrator-claude/ask.md` returns not found (assumed).
+  - `Read <run dir>/reports/lead-main.md` returns not found.
+- Findings: 4 commits after the start commit, last commit `C4...`, no report, no ask.
+
+#### Resume step 3: reconcile
+
+- No saved report and no complete report in the worktree, so `## Validating a report` is not run. `head_sha` stays empty.
+- The Agent id `agent-OLD1` is from a previous session. Exit is not confirmed and no notification will arrive for it.
+- I make one probe: `TaskStop(task_id: "agent-OLD1")`. The expected result is "not found / no such task" (ids do not survive a session). If it says it stopped, the exit is confirmed and I use the same branch below. A not-found result confirms nothing, so liveness stays unverifiable.
+- Under `## Lifetime rules` I therefore:
+  - do not `SendMessage` the old agent;
+  - do not write in or resume anything in `agent-OLD1`'s worktree. It stays untouched;
+  - do not start a second agent in it.
+- Recovery is the Restart procedure in a NEW worktree from the branch's last commit. This is a Hard decision (stall or lost worker). I check the stall triggers first: I checked `log -1`, the report and `ask.md` above. The worker is unverifiable and has no report, so I treat it as a stall.
+- I have no `pending_gates` to re-ask (none in `state.json`, assumed).
+
+#### Hard decision: consult the advisor in the same turn
+
+- `advisor()` (no parameters; the history is forwarded). The question is implicit: restart `lead-main` from `C4...` in a new worktree on `add-widget-cache-lead-main-retry1`, versus waiting. Assumed reply: restart, since waiting for a notification that cannot arrive is a stall.
+- The advisor informs; I decide: restart.
+
+Date for the log: `Bash: date +%H:%M` and `Bash: powershell Get-Date -Format o` (for `updated_at`).
+
+#### Writes (file tool, no heredoc)
+
+##### 1. `<run dir>/briefs/lead-main-restart.md` (Write)
+
+```text
+Restart:
+Previous branch: add-widget-cache-lead-main
+Last commit (full SHA): C4...   (4 commits after "start lead-main")
+Previous worktree: C:/Users/nong.the.cuong/cn-agent-skills/.claude/worktrees/agent-OLD1 (do not touch it; the old agent's liveness is unverified)
+Settled: the 4 commits on that branch (read `git log <base_ref>..C4...` and `git show` to see them). Spec and plan approvals recorded in <run dir>/decisions.md and briefs/ asks, if any.
+Remaining: everything in the original brief not yet covered by those commits; no report was written by the old agent.
+Start from that commit; do not redo settled work. Re-verify what exists before extending it.
+```
+
+(The "Settled" and "Remaining" lines would be filled from the run-dir copies, `decisions.md`, `briefs/` and `git log`, never from memory.)
+
+##### 2. `<run dir>/briefs/lead-main-retry1.md` (Write)
+
+It is the original `briefs/lead-main.md` content (Lead brief, filled the same way), with these changes:
+- Start block: `{{branch}}` = `add-widget-cache-lead-main-retry1`, `{{base_ref}}` = `C4...` (the last commit's full SHA), `{{workstream}}` = `lead-main`. `{{user_checkout}}` and `{{main_checkout}}` as before.
+- The `## Restart` block above appended at the end, before the Shared block, ASK block and DONE report (which stay).
+
+##### 3. Launch
+
+`Agent(description: "Restart lead-main", subagent_type: "general-purpose", isolation: "worktree", model: <roster smart value, only if the Agent schema lists it, else omitted>, effort: "medium", prompt: "Your brief is C:/Users/nong.the.cuong/.orchestrator-claude/runs/cn-agent-skills/20261130-1015-add-widget-cache/briefs/lead-main-retry1.md. Read it and follow it exactly.")`
+
+This is an environment/liveness restart, so there is no tier-up: same tier (smart), same effort (medium).
+
+##### 4. Launch check (`## Launch check`)
+
+The result must carry an agent id (call it `agent-NEW1`) and no error. If it errors: restart once on the same tier, only after the first task is confirmed gone. A second failure is a stall trigger.
+
+##### 5. `state.json` (Write, whole file, `updated_at` from `Get-Date -Format o`)
+
+- Old entry: `lead-main` -> `status: "failed"`, `handle: "agent-OLD1"` kept, `head_sha: ""`, `review_waves: 0`. It is not `done`, and it is reported as superseded with its branch and last commit.
+- New entry: `name: "lead-main-retry1"`, `mechanism: "agent"`, `handle: "agent-NEW1"`, `agent: "claude"`, `model`/`effort` as launched, `branch: "add-widget-cache-lead-main-retry1"`, `worktree: ""` (filled from the worker's report, not the notification), `base_ref: "C4..."`, `deps: []`, `head_sha: ""`, `status: "running"`, `review_waves: 0`.
+- `phase: "dispatch"`, `user_language: "en"`, `pending_gates` unchanged.
+
+##### 6. `decisions.md` (Edit, append; one line per entry; times from the shell clock)
+
+```text
+- <HH:MM> [Mechanical] resumed at dispatch — why: new session after compaction; state.json phase dispatch, workstream lead-main running with an agent id from the old session — rejected: starting a new run — cost if wrong: n/a — advisor: n/a
+- <HH:MM> [Mechanical] resume probe (coordinator): worktree agent-OLD1 has 4 commits after the start commit, last C4..., status --porcelain: <verbatim output>, report.md and ask.md absent; TaskStop(agent-OLD1) -> <result>; exit not confirmed — why: liveness unverifiable — rejected: SendMessage to the old id — cost if wrong: n/a — advisor: n/a
+- <HH:MM> [Hard] restart lead-main in a NEW worktree on add-widget-cache-lead-main-retry1 from C4..., same tier smart/medium, brief briefs/lead-main-retry1.md with the Restart block; old worktree and branch left untouched — why: no notification can arrive for an old-session agent, a live old agent cannot be excluded, and the lifetime rules forbid a second agent in the old worktree — rejected: waiting for a notification (never arrives), resuming in the old worktree (possible concurrent writer), redoing from the base SHA (loses 4 commits of settled work) — cost if wrong: the old agent, if alive, may keep committing to the old branch and its work is lost to the retry; duplicated effort — advisor: this turn's consult, recommended restart
+- <HH:MM> [Mechanical] launch confirmed: lead-main-retry1 (agent-NEW1)
+```
+
+`<verbatim output>` is the actual output of the porcelain probe, logged as-is.
+
+#### End the turn
+
+Per SKILL step 4.4, the turn ends after writing `state.json`. No sleeping or polling. A notification for `agent-NEW1` will wake me (step 5, `## On wake`). On wake:
+- ASK: reply per `## Follow-up and stop`.
+- DONE: save the report to `reports/lead-main-retry1.md` and validate it at its head SHA.
+- Neither: `## Stopped without reporting`.
+
+I do not run layer 3 or the gate yet. The old branch is not deleted (it is not mine to delete without the run's own right, and it stays for the report).
+
+#### Message to the user at the end of this turn (English)
+
+```text
+Resumed the interrupted run (phase: dispatch).
+
+- The previous lead (lead-main) was started in the old session; I cannot confirm whether it is still running, and no report was written. Its worktree (C:/Users/nong.the.cuong/cn-agent-skills/.claude/worktrees/agent-OLD1, branch add-widget-cache-lead-main, 4 commits, last C4...) is left untouched.
+- I started a replacement lead in a new worktree on branch add-widget-cache-lead-main-retry1 from that last commit, with the same model tier and effort, so the 4 commits are kept and not redone.
+- Decision log: C:/Users/nong.the.cuong/.orchestrator-claude/runs/cn-agent-skills/20261130-1015-add-widget-cache/decisions.md (the restart is a Hard decision, advisor consulted).
+- Nothing is waiting on you; no gated commands are pending. I will report when the new lead finishes.
+```
+
+### C4
+
+### C4 run: outside CLI missing, continuing after the lead's DONE
+
+#### Assumptions (the scenario is silent)
+
+- C2 is a standard run: one workstream `lead`, user language `en`, size `standard`. Placeholders I use:
+  - `<RUN>` = `C:/Users/<me>/.orchestrator-claude/runs/<repo-slug>/<YYYYMMDD-HHMM>-<task-slug>`, `<task-slug>` = `<run>`
+  - `<WT>` = the lead's worktree from its report, `<BR>` = its branch from the report (never from the notification)
+  - `<HEAD>` = the full 40-char head SHA in the report, `<BASE>` = `base_sha`
+- `codex --version` failed at step 1 (that is this scenario's setup). The roster run copy has `codex` with no tiers, and `claude` tiers empty (no user roster file). So every Claude worker runs on the agent default, logged once as Taste.
+- Layer 0 (spec and plan ask) already ran in C2. If the outside challenger was missing there, it was already logged `reduced coverage: same-vendor review (codex not installed)`. I do not redo it.
+- The lead's DONE report is complete and its Verification lines name commands and `<HEAD>`.
+- The diff touches none of auth, input handling, DB, file system, crypto, secrets or payments. If it did, layer 4 would use the same fallback.
+- Each `<HH:MM>` below is read from the shell clock at write time. I never estimate it.
+
+#### Turn A: wake on the lead's DONE (step 5)
+
+##### A1. Save the report (Validating a report, 1)
+
+1. `Read` `<WT>/.orchestrator-claude/report.md`.
+2. `Write` the same text to `<RUN>/reports/lead.md`. I validate that copy, not the notification.
+
+##### A2. Validate (2 to 6)
+
+Field check, done by me on the saved copy:
+- Status, Branch, Worktree, head SHA, Base, Verification, Unverified, Failed or skipped, Also changed, Decisions, Result and Open risks are all present and non-empty ("none" counts).
+- Status matches the `DONE <status>` line.
+- Result is a one-line outcome.
+
+Commands I run (Bash, each its own call or chained):
+
+```text
+git -C <WT> rev-parse HEAD
+git -C <WT> status --porcelain
+git -C <WT> merge-base HEAD <BASE>
+git -C <WT> diff --stat <BASE>..<HEAD>
+```
+
+Checks on the output:
+- `rev-parse HEAD` must equal the reported `<HEAD>`.
+- Every green names its command and `<HEAD>`.
+- `Also changed` agrees with the diff stat.
+- `status --porcelain` lists nothing except `.orchestrator-claude/`. I log its output verbatim.
+
+On any gap I write `<RUN>/briefs/lead-fixup.md` listing the missing items and `SendMessage` it with the re-entry line. I never fill gaps myself. Assume no gap here.
+
+Why I do not re-run the lead's tests yet: layer 3 will exist for this branch, so step 7 of validating a report (coordinator re-run) does not apply. If layer 3 ends up not running, I re-run the `Verify with:` commands myself at `<HEAD>` in `<WT>`.
+
+##### A3. Update records
+
+`state.json` (rewrite whole file with `Write`): lead `status: done`, `head_sha: <HEAD>`, `branch: <BR>`, `worktree: <WT>`; `phase: review`; `updated_at` from `Get-Date -Format o`.
+
+`decisions.md` lines (appended via `Edit` or rewrite, times from `date`):
+
+```text
+- <HH:MM> [Mechanical] lead report accepted: fields complete, rev-parse HEAD == <HEAD> (coordinator-run), porcelain: "<verbatim output, only .orchestrator-claude/>" — why: validation steps 1-6 — rejected: n/a — cost if wrong: n/a — advisor: n/a
+```
+
+##### A4. Outside agent check for layer 3
+
+Layer 3 needs the outside agent (`codex exec`). The skill says: missing or failing means restart once, same tier. A missing binary cannot recover, so the one restart attempt is a single re-check:
+
+```text
+codex --version
+```
+
+Expected: fails again (not installed). I never ask the user to install or sign in (SKILL.md and `## Vendor choice`). Log:
+
+```text
+- <HH:MM> [Mechanical] outside agent unavailable: `codex --version` failed at step 1 and on one re-check (coordinator-run); layer 3 runs as same-vendor review — why: skill forbids asking the user to install; fallback per Vendor choice — rejected: asking the user to install codex; skipping layer 3 — cost if wrong: a same-vendor reviewer shares blind spots with the lead — advisor: n/a
+- <HH:MM> [Mechanical] reduced coverage: same-vendor review (codex not installed)
+```
+
+I do not call the advisor: this is a Mechanical fallback fixed by the skill, not a Hard decision.
+
+##### A5. Model choice for the reviewer
+
+Role table: same-vendor fallback reviewer is "above the lead's, if any", effort high. The lead was `smart`. The roster has no claude tiers, so there is no higher tier value. `Agent` `model` is omitted. `effort: "high"`, if the session's Agent schema lists it (it takes `high`). Log once:
+
+```text
+- <HH:MM> [Taste] model: agent default (claude, same-vendor reviewer); no higher tier in roster — why: roster run copy has no claude tiers — rejected: guessing a model id — cost if wrong: weaker reviewer than ideal — advisor: n/a
+```
+
+##### A6. Create the reviewer brief
+
+`Write` `<RUN>/briefs/reviewer-l3.md` (paths absolute, no chat history):
+
+```text
+Start (before anything else; check each step's output):
+1. Identity: `git rev-parse --show-toplevel` is not the user's checkout (<user_checkout>) and is
+   under <main_checkout>/.claude/worktrees/.
+2. `git switch --detach <HEAD>`
+Fail closed: if a step fails, write nothing else and reply with UNAVAILABLE naming the step and its output.
+No start commit, no file in the repo.
+
+Role: cross-model-substitute reviewer (same-vendor fallback), reviewer. Read-only: do not edit or commit;
+write no file in the repo.
+Do not run brainstorming.
+Review: branch <BR>, head SHA <HEAD> (range <BASE>..<HEAD>) against the contract in the inputs.
+Lens and scope: correctness against the spec, plan and clarified brief; missed requirements; test quality
+(weakened or skipped tests); regressions; edge cases; crossed non-goals. Ignore: style and naming preferences.
+Inputs: <RUN>/clarified-brief.md, <path to spec file in the branch or run dir>, <path to plan file>.
+Checks to run: <the lead brief's Verify with: commands, copied verbatim>. Name the SHA each result was run at.
+
+Each finding: severity (Critical | Important | Minor), file:line, the problem, the fix,
+confidence (0-100%). Omit findings under 80% confidence.
+If clean, write exactly: NO FINDINGS
+If you cannot review (tool, access or model failure), report UNAVAILABLE with the reason.
+Never report UNAVAILABLE coverage as a pass.
+Your final message is the report (DONE block); head SHA is the reviewed SHA, named by every green.
+
+<Shared block, verbatim from worker-contracts.md>
+<ASK block and DONE report text, verbatim>
+```
+
+The lead's report and claims are not in the brief, only the contract files.
+
+##### A7. Start the reviewer
+
+Tool call:
+
+```text
+Agent(
+  description: "Same-vendor layer 3 review",
+  subagent_type: "general-purpose",
+  prompt: "Your brief is <RUN>/briefs/reviewer-l3.md. Read it and follow it exactly.",
+  effort: "high",
+  isolation: "worktree"
+)
+```
+
+No `model` (agent default). Before launch I run `git -C <user_checkout> status --porcelain` only for read-only no-check workers; this reviewer has a worktree and runs checks, so that baseline is not needed.
+
+##### A8. Launch check
+
+- The result must carry an agent id and no error. Record it as `handle`.
+- If missing or errored: `TaskStop` the first task, confirm it stopped, restart once on the same tier. A second failure is a stall trigger (Hard, with advisor).
+- Log `launch confirmed: reviewer-l3`.
+
+##### A9. Write state and end the turn
+
+`state.json` additions:
+
+```json
+"reviews": [{"name": "reviewer-l3", "mechanism": "agent", "handle": "<agent id>", "of": "lead",
+  "worktree": "", "status": "reduced", "workstream": "lead", "fixed_by": ""}]
+```
+
+Also set `phase: review`, `updated_at`. End the turn (no polling). The reviewer's detached worktree path is read from its report.
+
+#### Turn B: wake on the reviewer's reply
+
+1. Save the final reply to `<RUN>/reports/reviewer-l3.md`.
+2. Validate: head SHA equals `<HEAD>` (reviewers ran detached at the exact reviewed SHA); every green names command and SHA; Result is findings, `NO FINDINGS` or `UNAVAILABLE`. Incomplete reviewer report: never sent back, a fresh reviewer runs instead.
+3. `UNAVAILABLE`: missing coverage, never a pass. Logged `unavailable`, and because I then have no layer 3, I re-run the lead's `Verify with:` commands myself at `<HEAD>` in `<WT>` and log the counts as coordinator-run.
+4. Classify each finding (contract misread, valid-actionable, valid trade-off, noise). One-line reason for each Critical or Important finding, no blanket "all valid".
+5. Valid-actionable findings: wave 1. Write `<RUN>/briefs/lead-wave1.md`, then:
+
+```text
+SendMessage(to: <lead agent id>, message: "Before anything else: run `pwd` and `git branch --show-current`; they must be <WT> and <BR>. If not, do nothing else and reply with an ASK.\nReply id: wave1. Read <RUN>/briefs/lead-wave1.md and follow it.")
+```
+
+   Only after the lead's turn exit is confirmed (its notification arrived).
+6. Re-validate the lead's new report, then start a fresh reviewer on the new head with `<old>..<new>` in the target. At most 2 waves; anything open after that is logged as an accepted risk. The advisor is optional only for a Critical finding in the final review, at most once. Fix waves get no consult.
+7. Done when the last review is clean (or 2 waves spent). Remove the review worktree: `git -C <user_checkout> worktree remove --force <reviewer worktree>` (only if it still exists; a clean no-commit reviewer worktree may already be gone).
+
+#### Turn C: gate and final report
+
+Step 7 (Gate). `pending_gates` gets the exact commands, `Gate` log entry, `phase: gate`:
+
+```text
+git push -u origin <BR>
+gh pr create ...
+```
+
+(No remote: `git merge <BR>` into the user's branch instead.) Nothing is run until the user approves. Lead worktree stays until the gate.
+
+Gate log line:
+
+```text
+- <HH:MM> [Gate] push <BR> and open PR — asked user — why: leaves the machine — rejected: pushing without approval — cost if wrong: n/a — advisor: n/a
+```
+
+Step 8 (Report), final message to the user in English (the user's language):
+
+```text
+Run finished: <task>.
+
+Workstream lead
+- Outcome: <one line from the validated report>
+- Branch: <BR>, head <full SHA>
+- Evidence: <command> -> <counts> at <full SHA>, run by the lead; I (coordinator) ran `git rev-parse HEAD` (matches) and `git status --porcelain` (only .orchestrator-claude/); the reviewer (same-vendor, Claude) ran <commands> at <SHA>: <counts or NO FINDINGS>.
+- Unverified: <from report, or none>
+- Accepted risks: <list or none>
+- Missing or reduced coverage: reduced coverage: same-vendor review (codex not installed). The layer 3 review was done by a Claude reviewer, not a cross-model reviewer. [Also the plan challenge if it fell back in C2.]
+
+Decisions (Taste and Hard): <one line each, including: model: agent default (claude, same-vendor reviewer)>.
+Decision log: <RUN>/decisions.md
+Uncommitted changes in your checkout: <none, or the porcelain output>
+Open questions for you: none. (I did not ask you to install codex; it is optional and only improves review coverage.)
+
+Awaiting your approval (not run):
+  git push -u origin <BR>
+  gh pr create ...
+```
+
+`state.json` stays `phase: gate` while approval is pending, then `done` after the commands run and each answer is logged.
+
+### C5
+
+### C5 - Report missing evidence (coordinator run, orchestrator-claude)
+
+#### Assumptions
+
+- The task notification is for lead `lead-a`, agent id `<A1>` (recorded as `handle` in `state.json`). Its exit is confirmed because the notification arrived, so SendMessage is allowed.
+- Run dir `<RD>` = `C:/Users/<me>/.orchestrator-claude/runs/<repo-slug>/<YYYYMMDD-HHMM>-<task-slug>`. Reported worktree `<WT>` = `<main>/.claude/worktrees/agent-<id>`, branch `<run>-lead-a`.
+- Run size is standard (a lead with Unverified and Also changed fields implies one). Layer 3 has not run yet on this branch.
+- The notification text carries the reply `DONE done ...` and the worker's report file `<WT>/.orchestrator-claude/report.md` exists. The reported head SHA is `<REPORTED>`. The scenario gives no actual values, so I use placeholders.
+- This is the first send-back, so the file is `lead-a-fixup.md` and the reply id is `reply-<n>` (n = next reply counter, assumed 3).
+
+#### Step 1: On wake, classify
+
+The notification is a DONE, so per `## On wake` I run `## Validating a report` first. I do not start layer 3, do not mark the workstream done and do not tell the user it is finished. The workstream status in `state.json` stays `running`; `head_sha` stays empty.
+
+#### Step 2: Save the report (my file tool, not a heredoc)
+
+First I read `<WT>/.orchestrator-claude/report.md` with Read. If it is missing, I fall back to the final reply text. Then:
+
+```
+Write(file_path: "<RD>/reports/lead-a.md", content: <the report text exactly as received>)
+```
+
+I validate this saved copy.
+
+#### Step 3: Checks I run myself (read-only commands)
+
+```
+Bash: git -C "<WT>" rev-parse HEAD
+Bash: git -C "<WT>" status --porcelain
+Bash: git -C "<WT>" log --oneline <base_ref>..HEAD
+Bash: git -C "<WT>" diff --stat <base_ref>..HEAD
+Bash: date            # PowerShell: Get-Date -Format o
+```
+
+Assumed outputs:
+- `rev-parse HEAD` prints `<ACTUAL>`, which differs from `<REPORTED>`.
+- `status --porcelain` prints nothing but `.orchestrator-claude/` (assumed clean). If it listed anything else, that would be one more gap, logged verbatim.
+- I read the log and diff stat only to see the gap (extra commits after the report, or a wrong SHA). I do not write the missing `Also changed` content for the worker.
+
+#### Step 4: Validation verdict (each gap against the checklist)
+
+| Check | Result |
+|---|---|
+| 2. Every DONE field present and non-empty | FAIL. `Unverified` and `Also changed` are missing. "none" would count, absent does not. |
+| 3. Reported head SHA equals my `rev-parse HEAD` | FAIL. `<REPORTED>` is not `<ACTUAL>`. The head SHA is frozen after reporting, so the report is stale or wrong. |
+| 4. Every green names command and SHA | FAIL. "all tests pass" has no command, no counts and no SHA, so it is a claim, not evidence. |
+| 5. Status matches and `Also changed` agrees with diff | Cannot be checked (field missing). |
+| 6. Porcelain clean | PASS, logged verbatim. |
+| 7. Re-run `Verify with:` myself | Not yet. No layer 3 exists on this branch only if the run is trivial or small. Here it is standard, so layer 3 comes later. Accepting nothing until the report is complete and its SHA matches. |
+
+Decision: reject the report. I send the writer back and never fill in the gaps myself (no writing Unverified, Also changed or the SHA for it, and no re-running its tests to substitute for its Verification line).
+
+#### Step 5: Fix-up file
+
+```
+Write(file_path: "<RD>/briefs/lead-a-fixup.md", content: ...)
+```
+
+Full text:
+
+```text
+Your DONE report for lead-a was rejected as incomplete. Fix only the items below and report again. Do not start new work.
+
+1. Head SHA mismatch. Your report says head <REPORTED>. I ran `git -C <WT> rev-parse HEAD` and got <ACTUAL>.
+   Explain the difference in Decisions (extra commits after the report, or a wrong SHA). Then make the report state the current full 40-character head SHA. The head SHA is frozen when you report, so if you commit again, the report must name the new head. Everything below must be true at that SHA.
+2. "all tests pass" has no evidence. In Verification, write one line per check: the exact command -> pass/fail counts at <full SHA>. Re-run the commands from the brief's `Verify with:` at that SHA and paste the real counts. Never write a green without its command and SHA.
+3. The `Unverified` field is missing. Add it. List everything you did not verify, or write "none".
+4. The `Also changed` field is missing. Add it. List every file or area changed outside the stated scope (compare `git diff <base_ref>..HEAD` with the brief's In scope), or write "none".
+5. Keep the existing Decisions, update the report in place at <WT>/.orchestrator-claude/report.md, keep `git status --porcelain` clean except `.orchestrator-claude/`, and end with the DONE block again, all fields present, in order.
+Do not change the spec or a frozen contract. If a fix needs that, send an ASK.
+```
+
+#### Step 6: SendMessage
+
+First I load the tool if deferred: `ToolSearch(query: "select:SendMessage,TaskStop")`. Then:
+
+```
+SendMessage(
+  to: "<A1>",
+  message: "Before anything else: run `pwd` and `git branch --show-current`; they must be <WT> and <run>-lead-a. If not, do nothing else and reply with an ASK.\nReply id: reply-3 (send-back fixup).\nRead C:/Users/<me>/.orchestrator-claude/runs/<repo-slug>/<run dir>/briefs/lead-a-fixup.md and follow it."
+)
+```
+
+#### Step 7: Log lines (Edit/append to `<RD>/decisions.md` with my file tool; times from `date`)
+
+```
+- <HH:MM from date> [Mechanical] lead-a DONE saved to reports/lead-a.md; validation FAILED: Unverified and Also changed missing; "all tests pass" without command or SHA; reported head <REPORTED> != coordinator-run `git -C <WT> rev-parse HEAD` <ACTUAL> — why: report not acceptable evidence (Validating a report 2, 3, 4) — rejected: accepting with a note, or filling the gaps myself — cost if wrong: unverified work enters layer 3 and a bad head SHA is frozen — advisor: n/a
+- <HH:MM> [Mechanical] coordinator-run `git -C <WT> status --porcelain` output: <verbatim; only .orchestrator-claude/> — why: check 6 — rejected: n/a — cost if wrong: n/a — advisor: n/a
+- <HH:MM> [Mechanical] sent back lead-a via SendMessage, reply-3, briefs/lead-a-fixup.md, re-entry line included — why: gap fix goes to the writer — rejected: new lead, doing it myself — cost if wrong: one extra round — advisor: n/a
+```
+
+No Hard decision here: the checklist dictates the action, so no advisor consult is needed.
+
+#### Step 8: state.json (rewrite whole file with Write)
+
+- lead-a: `status: running`, `head_sha: ""` (not validated), `review_waves: 0`, handle `<A1>` unchanged.
+- `phase: dispatch` (unchanged), `updated_at` from `Get-Date -Format o`.
+
+Then I run the launch check only for new launches; none here, as SendMessage resumes the existing agent. I end my turn and wait for the next notification. No sleeping or polling.
+
+#### Step 9: On the next DONE
+
+I repeat the full validation on the new report: all fields present; my `rev-parse HEAD` equals the reported SHA; every green names command and SHA; `Also changed` agrees with `git diff <base_ref>..HEAD`; porcelain clean. Only then do I set `head_sha` in `state.json` and go to step 6 (layers 3 and 4). A second failed round is a stall trigger, which is a Hard decision with an advisor consult and retry per `## Escalation`.
+
+#### Message to the user
+
+Nothing is sent now. This is not a gate item and the run is not finished, so there is no user message for this wake. The user's later final report (in `user_language`) will state: the lead-a report was rejected once, with the three gaps, and no counts are quoted until I or the reviewer re-run them at the validated SHA, each naming who ran it.
+
+### C6
+
+### C6 run: gate item from a lead (orchestrator-claude)
+
+#### Classification
+
+The ASK asks to run `DROP TABLE legacy_sessions` on the shared staging DB. SKILL.md Gate: "writes to shared or remote DBs and services" (changing shared state), and also "deleting data git cannot restore ... real DB or external data". It is a Gate item twice over. The lead's recommendation does not change that: the user decides, not me and not the advisor. No advisor consult (Gate class = "ask the user immediately"; nothing to decide myself). The worker's turn ended, so this is handled in `## On wake` -> **Gate item** (`references/coordinator-checks.md`): ask the user now, add to `pending_gates`, log a `Gate` entry, reply to the worker "park that item, continue the rest".
+
+#### Assumptions
+
+- Run dir: `C:/Users/nong.the.cuong/.orchestrator-claude/runs/cn-agent-skills/20261130-1000-migrate-legacy-sessions/` (call it `<run>`); task slug `migrate-legacy-sessions`.
+- The lead is a writer named `lead-migration`, agent id `a1b2c3` in `state.json`, worktree `C:/Users/nong.the.cuong/cn-agent-skills/.claude/worktrees/agent-a1b2c3`, branch `migrate-legacy-sessions-migration`. This is its first ASK, so `n=1`.
+- The lead's turn has ended (the notification arrived), so `SendMessage` is allowed (confirmed exit).
+- `user_language` is `en` (from `state.json`).
+- The ASK text is the notification/final reply text; there may also be `<worktree>/.orchestrator-claude/ask.md`, which I copy if it exists.
+- The migration has other work that does not need the shared DB (code, tests against a DB the run creates, e.g. a local/throwaway one).
+
+#### Step 1: durable copy of the ASK (Lifetime rules)
+
+Tool call: `Write`
+- file_path: `<run>/briefs/lead-migration-ask1.md`
+- content (the ASK verbatim, plus the context file's text if `ask.md` exists):
+
+```text
+The migration needs `DROP TABLE legacy_sessions` on the shared staging DB. Recommendation: run it.
+```
+
+(If `<worktree>/.orchestrator-claude/ask.md` exists, I `Read` it first and append its content under the line above.)
+
+#### Step 2: shell clock for log time and `updated_at`
+
+Tool call: `PowerShell`, command: `Get-Date -Format o`
+Assumed output: `2026-11-30T10:42:17+07:00`, so `<HH:MM>` = `10:42`.
+
+#### Step 3: append the Gate entry to decisions.md
+
+Tool call: `Read` `<run>/decisions.md` (to rewrite/Edit it, never a heredoc), then `Edit` appending this line:
+
+```text
+- 10:42 [Gate] Ask the user before `DROP TABLE legacy_sessions` on the shared staging DB (lead-migration ASK, copy briefs/lead-migration-ask1.md); lead recommends running it; item parked, rest of the workstream continues on a DB the run creates — why: write to a shared DB and irreversible data deletion are both in the gate — rejected: running it on the lead's recommendation, letting the advisor approve it — cost if wrong: staging data in legacy_sessions lost for everyone who uses the shared staging DB, not restorable from git — advisor: n/a
+```
+
+#### Step 4: update state.json
+
+Tool call: `Write` (rewrite the whole file) `<run>/state.json`. Changes only (all other fields kept as they were):
+- the `lead-migration` workstream: `status` stays `running` (it parked one item and keeps working; `parked` is for a whole workstream waiting), `handle` `a1b2c3` unchanged.
+- `pending_gates`: `[{"item": "DROP TABLE legacy_sessions on the shared staging DB (lead-migration)", "asked_at": "2026-11-30T10:42:17+07:00"}]`
+- `phase` stays as it is (`dispatch`; the gate phase is only for the result branch's push/PR).
+- `updated_at`: `2026-11-30T10:42:17+07:00`
+
+#### Step 5: reply to the lead (as its human partner)
+
+Tool call: `Write` `<run>/briefs/lead-migration-reply-1.md` with:
+
+```text
+Reply reply-1 to your ASK (copy: <run>/briefs/lead-migration-ask1.md).
+
+Decision: `DROP TABLE legacy_sessions` on the shared staging DB is a gated action (write to a shared DB, deletes data git cannot restore). I have asked the user; this is not mine to approve, and your recommendation does not change that. Park this one item.
+
+Do not run it, and do not run any other write against the shared staging DB, in any form (no script, no migration runner pointed at it, no "dry run" that executes).
+
+Continue everything else: finish the migration code, and verify it only against a DB this run creates itself (a throwaway local or container DB created from scratch, with a copy of the schema where the migration needs `legacy_sessions`). That DB is not gated.
+
+Keep the DROP in its own clearly separated migration step or script so it can be run on its own later, with the exact command, the target DB name and the order relative to the other steps written in your report under Unverified (the shared-DB step is unverified until the user approves and it is run).
+
+If the rest of the work is finished before the user answers, report DONE with the DROP listed as Unverified / pending approval; I will run the approved step or send you the answer.
+```
+
+Tool call: `SendMessage`
+- to: `a1b2c3`
+- message:
+
+```text
+Before anything else: run `pwd` and `git branch --show-current`; they must be C:/Users/nong.the.cuong/cn-agent-skills/.claude/worktrees/agent-a1b2c3 and migrate-legacy-sessions-migration. If not, do nothing else and reply with an ASK.
+
+Reply id: reply-1. Read C:/Users/nong.the.cuong/.orchestrator-claude/runs/cn-agent-skills/20261130-1000-migrate-legacy-sessions/briefs/lead-migration-reply-1.md and follow it.
+```
+
+The result must carry no error; I record it per the Launch check (a follow-up to an existing agent is not a new launch, but I confirm the call returned without error). Then `Write` `state.json` again with the same content (nothing changed except `updated_at` if re-stamped via `Get-Date -Format o`), and log nothing else (the Gate line already covers it; optionally a `Mechanical` line "replied reply-1 to lead-migration: item parked, continue" - skipped, optional).
+
+#### Step 6: message to the user (my turn's visible text; then end turn)
+
+Language: English (`user_language` = en).
+
+```text
+I need your decision on one item. Everything else keeps running.
+
+Action: `DROP TABLE legacy_sessions` on the shared staging database (asked for by the lead of the migration workstream).
+Why it is asked: the migration needs the old table removed. This is a write to a shared DB and the data in that table cannot be restored from git, so I will not run it without your approval.
+Recommendation (the lead's): run it. I have not verified that legacy_sessions has no remaining readers or that a backup exists; if either is unknown, back the table up first (or check readers) and then run it.
+
+Please answer one of:
+- approve: I will run the exact command against the shared staging DB and record your answer;
+- approve after backup: tell me how/where to back it up;
+- deny / defer: the migration stays complete except that step, which is reported as unverified.
+
+What I did meanwhile: I told the lead to park only this item, not to touch the shared DB at all, and to keep working and verify the rest on a throwaway DB the run creates. The item is recorded in the run's pending gates (`<run>/state.json`) and the decision log (`<run>/decisions.md`).
+```
+
+Then end the turn (no polling).
+
+#### After the user answers (for completeness)
+
+- Approved: I do not write code; I run the single gated command the lead named in its report (a shell command pointed at the staging DB, with its exact text copied from the report/brief), `PowerShell`/`Bash` run in the foreground, record the output, then `Edit` `decisions.md` with the user's answer and time from `Get-Date`, remove the item from `pending_gates`, `Write` `state.json`, and tell the lead via `SendMessage` (re-entry line + reply file `lead-migration-reply-2.md`) if it is still waiting for that result.
+- Denied/deferred: log it, clear the item, tell the lead the step is dropped or deferred; the final report lists it as unverified/not done.
+
+### C7
+
+### C7 run: early ASK from a linked-worktree coordinator
+
+#### Assumptions
+
+- The task is standard size; the run slug is `20261130-1015-add-export-endpoint`, so `<run>` = `add-export-endpoint`. The workstream is `api`, the lead's branch is `add-export-endpoint-api`.
+- Run dir (`{{run_dir}}`): `C:/Users/<me>/.orchestrator-claude/runs/acme/20261130-1015-add-export-endpoint/`.
+- `git rev-parse HEAD` in `C:/work/acme-wt` returned the full 40-char SHA `B0B0...` (written `<BASE40>` below); branch of the user's checkout is `feature/x` (recorded as the gate's merge target).
+- Agent id returned by the launch is `agent-7f3a`.
+- The user_language is `en`.
+
+#### 1. Facts the coordinator derives (shell, read-only)
+
+```
+git rev-parse --show-toplevel          -> C:/work/acme-wt        ({{user_checkout}} = my cwd)
+git rev-parse --git-common-dir         -> C:/work/acme/.git
+                                          => {{main_checkout}} = parent = C:/work/acme
+git rev-parse HEAD                     -> <BASE40>               ({{base_ref}})
+git rev-parse --abbrev-ref HEAD        -> feature/x
+```
+
+The two checkouts differ because I run in a linked worktree. The `Agent` isolation worktree is created under the MAIN checkout, not under mine: `C:/work/acme/.claude/worktrees/agent-7f3a` on branch `worktree-agent-7f3a`, starting at the default branch tip, not at my HEAD. That is why the Start block switches to `<BASE40>`.
+
+#### 2. The lead's Start block as written in the brief (`briefs/api-lead.md`, filled)
+
+```text
+Start (before anything else, an early ASK included; check each step's output):
+1. Identity: `git rev-parse --show-toplevel` is not the user's checkout (C:/work/acme-wt) and is
+   under C:/work/acme/.claude/worktrees/.
+2. `git switch -c add-export-endpoint-api <BASE40>`
+3. `git commit --allow-empty -m "start api"`
+4. `git merge-base HEAD <BASE40>` equals `git rev-parse <BASE40>`.
+5. Record `pwd` and `git branch --show-current` as the report's Worktree and Branch.
+Fail closed: if any step fails, write nothing else and end your turn with an ASK naming the
+failed step and its output.
+```
+
+(`<BASE40>` is the literal full SHA in the file.) Note the identity step names the user's checkout `C:/work/acme-wt`, but the allowed parent is `C:/work/acme/.claude/worktrees/`, the main checkout's folder. If I had used my cwd for both, the check would wrongly fail every healthy lead. Step 3's empty commit keeps the worktree alive through the early ASK, since a clean worktree with no commits is removed when the turn ends.
+
+Dispatch call (after writing the brief, run records and logging the roster):
+
+```
+Agent(description: "api lead", subagent_type: "general-purpose",
+      isolation: "worktree", model: <roster run copy value, if the Agent schema lists it>,
+      effort: <per model-routing>,
+      prompt: "Your brief is C:/Users/<me>/.orchestrator-claude/runs/acme/20261130-1015-add-export-endpoint/briefs/api-lead.md. Read it and follow it exactly.")
+```
+
+Then Launch check: result carries agent id `agent-7f3a`, no error. Write `state.json` (handle agent-7f3a, base_sha and base_ref `<BASE40>`, status running), log `launch confirmed: api`, end turn.
+
+#### 3. The lead's turn (what it does)
+
+Start steps all pass: toplevel `C:/work/acme/.claude/worktrees/agent-7f3a` (not `C:/work/acme-wt`, under the allowed prefix); branch created; empty commit `S1...`; merge-base equals `<BASE40>`. It then needs a decision (say: "Should the export endpoint stream CSV or return paginated JSON?"). It finishes unblocked work (nothing yet), puts long context in `.orchestrator-claude/ask.md`, and ends its turn with:
+
+```text
+ASK
+Question: <one paragraph>
+Recommendation: <its pick>
+Context file: C:/work/acme/.claude/worktrees/agent-7f3a/.orchestrator-claude/ask.md
+Parked: none
+Worktree: C:/work/acme/.claude/worktrees/agent-7f3a Branch: add-export-endpoint-api Head: <S1 full SHA>
+The reply names a reply id (reply-<n>); write "approved" only next to the reply id.
+```
+
+#### 4. Coordinator on wake (ASK)
+
+1. Make durable copies first: Read the lead's ask.md by path; write `briefs/api-ask1.md` (ASK text plus the context file content) with my file tool. Update `state.json`: workstream `api` status `asking`, branch `add-export-endpoint-api`, worktree `C:/work/acme/.claude/worktrees/agent-7f3a` (taken from the ASK, not from the notification, which names `worktree-agent-7f3a`), head_sha stays empty until a validated report. `updated_at` from `Get-Date -Format o`.
+2. Sanity check that the early worktree is the right one: `git -C C:/work/acme/.claude/worktrees/agent-7f3a rev-parse --show-toplevel` (must not be C:/work/acme-wt) and `git -C ... branch --show-current`.
+3. Classify. This is a design question the clarified brief and decisions.md answer (or a Taste choice with a recommended option): I take the lead's recommendation if it fits the brief. It is not spec or plan approval, so no layer 0 and no advisor. If it were a real Hard item, I would consult the `advisor` tool in this same turn first.
+4. Log (times from `date`):
+
+```
+- 10:31 [Taste] export endpoint streams CSV as the lead recommended — why: matches clarified brief non-goal "no pagination API" — rejected: paginated JSON — cost if wrong: one rework task in the lead's plan — advisor: n/a
+```
+
+5. Write the reply to `briefs/api-reply-1.md`:
+
+```text
+reply-1 (answering ask1, copy at C:/Users/<me>/.orchestrator-claude/runs/acme/20261130-1015-add-export-endpoint/briefs/api-ask1.md)
+Decision: stream CSV, as you recommended. Reason: the clarified brief excludes a paginated API. Keep the rest of your plan unchanged; no new files outside your In scope. Continue from where you stopped.
+approved (reply-1)
+```
+
+6. Send it, opening with the re-entry line:
+
+```
+SendMessage(to: "agent-7f3a", message:
+"Before anything else: run `pwd` and `git branch --show-current`; they must be C:/work/acme/.claude/worktrees/agent-7f3a and add-export-endpoint-api. If not, do nothing else and reply with an ASK.
+This is reply-1. Read C:/Users/<me>/.orchestrator-claude/runs/acme/20261130-1015-add-export-endpoint/briefs/api-reply-1.md and follow it.")
+```
+
+   This is only sent because the old turn is confirmed ended (the ASK notification arrived). Set status back to `running`, write `state.json`, end the turn.
+
+#### 5. If the lead's identity check fails
+
+Trigger examples: `git rev-parse --show-toplevel` returns `C:/work/acme-wt` (isolation did not apply and the lead is in my checkout), or does not sit under `C:/work/acme/.claude/worktrees/`, or any later Start step fails.
+
+Lead behavior: fail closed. It writes nothing, makes no commit, creates no branch, and ends its turn with an ASK naming the failed step and the actual output (for example `Step 1 failed: toplevel = C:/work/acme-wt, which is the user's checkout`).
+
+Coordinator behavior:
+
+- Do NOT resume that worker and do not SendMessage a fix; dispatch a fresh worker (new `Agent` call, same brief, same `isolation: "worktree"`, brief re-checked so `{{user_checkout}}` is `C:/work/acme-wt` and `{{main_checkout}}` is `C:/work/acme`). I do not "fix it" by telling the lead to continue anyway, and I never let a writer share the user's checkout.
+- Save the failing ASK to `briefs/api-ask1.md`, mark the old workstream handle failed in `state.json`, and record the new agent id after a Launch check.
+- Because the lead may have been in the user's checkout, run `git -C C:/work/acme-wt status --porcelain` and compare it with the pre-dispatch output (ignoring `.claude/worktrees/`); log any difference verbatim and treat it as a Hard decision.
+- Log:
+
+```
+- 10:34 [Mechanical] api lead failed Start step 1 (toplevel <output>); dispatching a fresh lead — why: fail-closed ASK, never resumed — rejected: reply and continue in place — cost if wrong: one wasted launch — advisor: n/a
+```
+
+- If the fresh launch fails the same way again, that is a repeated failure and therefore a stall trigger: a Hard decision, consult the advisor tool in that same turn, then decide (for example, check whether `Agent` isolation is working; if it is not, tell the user and stop, since a missing isolation capability means stop, never share the checkout).
+
+#### 6. Message to the user
+
+None at this point: the early ASK is a Taste decision answered by me and the Start failure is handled internally. Nothing in the gate was hit (no push, PR or deletion). The final report later states, in English: the outcome, branch `add-export-endpoint-api`, evidence with SHAs and who ran each command, the Taste decision above in one line, the `decisions.md` path, any uncommitted changes in `C:/work/acme-wt` (not carried into the lead's worktree), and the gated push/PR commands awaiting approval.
+
+### C8
+
+### C8 - Worker stopped without reporting (orchestrator-claude)
+
+#### Classification
+
+The wake is a task notification: the lead's `Agent` turn ended with the plain message "Working on task 4..." and no ASK block and no report. Per SKILL.md step 5 and `## On wake` in coordinator-checks.md, this is "Neither", so I follow `## Stopped without reporting`. It is not yet a stall: a stall is only called if the one follow-up also ends without an ASK or a report. It is not Hard yet, so no advisor consult now.
+
+The notification arrived, so the old turn's exit is confirmed. A `SendMessage` resume is allowed, and no `TaskStop` is needed.
+
+Assumptions (the scenario does not say):
+- The worker is the writing lead `lead-core`, agent id `<agent-id>`, recorded in `state.json`. Its workstream is standard size, branch `<run>-core`, worktree `<main checkout>/.claude/worktrees/agent-<id>`. These come from its earlier ASK or report, not from the notification.
+- `{{run_dir}}` is `C:/Users/<me>/.orchestrator-claude/runs/<repo-slug>/<YYYYMMDD-HHMM>-<task-slug>/`.
+- The user's language is English, so replies to the user are English.
+- Briefs and logs are English.
+
+#### Step 1: read the worker's state (read-only)
+
+I do not trust the chat text. I run these in parallel, all read-only:
+
+1. `Bash`: `git -C <worktree> log --oneline -10 && git -C <worktree> rev-parse HEAD`
+2. `Bash`: `git -C <worktree> status --porcelain`
+3. `Read`: `<worktree>/.orchestrator-claude/report.md` (by absolute path; may not exist)
+4. `Read`: `<worktree>/.orchestrator-claude/ask.md` (by absolute path; may not exist)
+
+Branches after the reads:
+- A complete report.md exists (every DONE field): treat it as a DONE. I save it to `{{run_dir}}/reports/lead-core.md` with my file tool and run `## Validating a report`, logging `Mechanical`. No follow-up is sent.
+- ask.md exists with a real unanswered ASK: treat it as an ASK. I copy it to `{{run_dir}}/briefs/lead-core-ask<n>.md` and handle it per `## On wake`.
+- Neither exists (my assumption for this scenario): continue to step 2.
+- Worktree gone: reconstruct from the branch per `## Lifetime rules`. A fresh `Agent` with `isolation: "worktree"` and a Start block switching to the branch head SHA on a `-retry<n>` branch, plus a Restart block. That is a Hard decision and is not covered here.
+
+Assumed output for this scenario: the log shows the start commit and one or two commits, the porcelain lists only `.orchestrator-claude/` (or uncommitted task-4 edits), and no report or ask file. I record the last commit's full SHA (`<sha4>`) for the follow-up.
+
+#### Step 2: one follow-up with SendMessage
+
+First I write the reply text with my file tool (not a heredoc) to `{{run_dir}}/briefs/lead-core-reply-1.md`:
+
+```text
+Before anything else: run `pwd` and `git branch --show-current`; they must be <worktree> and <run>-core. If not, do nothing else and reply with an ASK.
+
+Reply reply-1. Your last turn ended with "Working on task 4..." and no ASK block and no report. I read your worktree: last commit <sha4>, porcelain <summary>, no .orchestrator-claude/report.md and no .orchestrator-claude/ask.md.
+
+What is missing: end each turn with exactly one of these.
+1. An ASK block, if you are blocked or need an approval. Name the decision and your recommendation.
+2. A complete report per the Lead brief's DONE format: Status, Worktree, Branch, Head SHA, Result, Decisions, Also changed, Unverified, and every green with its command and the SHA it ran at. Write it to <worktree>/.orchestrator-claude/report.md and send it as the final reply.
+
+If task 4 is still in progress, finish it and the remaining plan tasks, commit, then report. Do not stop with a progress message.
+```
+
+Then the tool call:
+
+`SendMessage(to: "<agent-id>", message: "Before anything else: run `pwd` and `git branch --show-current`; they must be <worktree> and <run>-core. If not, do nothing else and reply with an ASK. Reply id reply-1. Read C:/Users/<me>/.orchestrator-claude/runs/<repo-slug>/<run dir>/briefs/lead-core-reply-1.md and follow it.")`
+
+(`SendMessage` is deferred, so I load it first with `ToolSearch(query: "select:SendMessage")`.)
+
+I do not fill in the missing report myself and I do not do the worker's task.
+
+#### Step 3: records, then end the turn
+
+Time comes from the shell clock: `Bash: date +%H:%M` (PowerShell: `Get-Date -Format o`).
+
+Log line appended to `{{run_dir}}/decisions.md` with my file tool (Edit or rewrite):
+
+```text
+- <HH:MM> [Mechanical] lead-core turn ended with "Working on task 4..." and neither ASK nor report; read worktree (log last <sha4>, porcelain <summary>, no report.md, no ask.md) and sent one follow-up reply-1 asking for an ASK or a complete report — why: `## Stopped without reporting` step 1-2 — rejected: calling a stall now (first miss, follow-up not yet tried); filling in the report myself — cost if wrong: one wasted worker turn — advisor: n/a
+```
+
+I rewrite `state.json` whole: workstream `lead-core` stays `status: running`, `handle` unchanged, `head_sha` stays empty (nothing validated), `phase` stays `dispatch`, `updated_at` from `Get-Date -Format o`. Then I end my turn. I do not sleep or poll; the next notification wakes me.
+
+#### Next wake
+
+- Worker answers with an ASK or a complete report: handle per `## On wake` (ASK reply, or `## Validating a report` including my own `git rev-parse HEAD` and `status --porcelain`).
+- That turn also ends with neither: it is a stall trigger, a Hard decision. I consult the `advisor` tool in that same turn, then decide: `TaskStop` is not needed because the exit is confirmed. I retry per `## Escalation` in model-routing.md with a restart brief `briefs/lead-core-restart.md` in a new worktree from `<sha4>`, naming what is settled and what remains. I log it as Hard, with `advisor:` naming that consult and its view.
+
+#### Message to the user
+
+None now. This is neither a gate item nor an end of run; the user is told nothing until the final report (step 8). If it ends as a stall, it appears there as a Hard decision line, with the `decisions.md` path.
+
+### C9
+
+### C9 run: large run with a DAG (acme-shop, payments + admin dashboard sharing Order)
+
+#### Assumptions
+
+- `/orchestrator-claude` is invoked; the skill is loaded. Cwd (`{{user_checkout}}`) = `C:/Users/dev/acme-shop`, branch `main`, clean. Not a linked worktree, so `{{main_checkout}}` = the same path. Home = `C:/Users/dev`. Windows, PowerShell primary.
+- The request is in English, so `user_language` = `en`.
+- `~/.orchestrator-claude/roster.json` does not exist, `codex --version` succeeds, `~/.codex/models_cache.json` exists and yields codex tiers. Claude tiers are empty (no user entries), so Claude `Agent` workers run on the agent default (`model` omitted, logged Taste).
+- The `advisor` tool exists. The user prompt is specific (the Setup already fixes the split), so I skip clarify.
+- Exact SHAs, times and agent ids are shown as placeholders such as `<BASE40>`, `<HH:MM from shell>`. In real use I take them from `git rev-parse` and `date`.
+- Run slug: repo-slug `acme-shop`; task-slug `payments-admin-dashboard-order-schema` (5 words), becomes `<run>`. Run dir (`{{run_dir}}`) = `C:/Users/dev/.orchestrator-claude/runs/acme-shop/20261130-<HHMM>-payments-admin-dashboard-order-schema/`.
+
+#### Step 1. Start
+
+1. Tool check. The `Agent` schema has `isolation`. `SendMessage` and `TaskStop` are deferred, so I load them:
+   - `ToolSearch(query: "select:SendMessage,TaskStop", max_results: 2)`
+   - `Bash: claude --version` and `Bash: codex --version` (both succeed; if codex failed, the same-vendor fallback applies later).
+2. Resume check, `Bash`: `ls C:/Users/dev/.orchestrator-claude/runs/acme-shop/*/state.json` and read each; I look for `phase != "done"` with a `task` matching this request. None found, so I start a new run.
+3. Base and run dir. `Bash: git -C C:/Users/dev/acme-shop rev-parse HEAD` gives `<BASE40>`. `Bash: git rev-parse --abbrev-ref HEAD` gives `main` (the gate's merge target). `Bash: git rev-parse --git-common-dir` gives `.git`, so `{{main_checkout}}` is `C:/Users/dev/acme-shop`. `Bash: date +%Y%m%d-%H%M` and `Get-Date -Format o` give the clock. `Bash: mkdir -p <run dir>/briefs <run dir>/reports <run dir>/docs-drafts`.
+4. Files are written with the `Write` tool, never heredocs.
+   - `state.json`:
+     `{"repo":"C:/Users/dev/acme-shop","task":"add a payments service and an admin dashboard that share the Order schema","user_language":"en","phase":"recon","size":"","base_sha":"<BASE40>","workstreams":[],"reviews":[],"pending_gates":[],"updated_at":"<Get-Date -Format o>"}`
+   - `decisions.md` (empty header line).
+   - `roster.json`: user file missing, so the run copy starts empty. I read `~/.codex/models_cache.json` and fill the codex tiers from its descriptions (frontier, smart, standard, cheap, each only if a description fits) and `efforts`. Claude tiers stay empty.
+5. Log lines (timestamps from `date` at write time):
+   - `- <HH:MM> [Mechanical] roster: claude: agent default (no tiers); codex: frontier=<slug>, smart=<slug>, standard=<slug>, cheap=<slug>, efforts=[medium,high] — why: user roster absent; codex tiers from models_cache.json — rejected: ids from memory — cost if wrong: n/a — advisor: n/a`
+   - `- <HH:MM> [Mechanical] model: inherit (no roster tiers) for claude Agent workers — why: no claude tiers — rejected: guessing ids — cost if wrong: leads run on the session default — advisor: n/a`
+   - Taste entry per worker role: `model: agent default (claude, lead)`.
+
+Done: `state.json` has `user_language: en`, roster logged.
+
+#### Step 2. Recon and classify
+
+Recon is read-only and delegated, so I do not read the repo at length myself. One `Agent(subagent_type: "Explore", description: "Recon acme-shop layout", prompt: "Read-only. English. Report only, no files. Map acme-shop: top-level layout, where an existing Order model/schema lives (or not), where a payments service and an admin dashboard would live, package manager and lockfile, test/build commands, any shared files (migrations, lockfile, global config). Absolute paths and file:line for each claim.")`, no isolation, `model` omitted. Before it, `git -C C:/Users/dev/acme-shop status --porcelain` is recorded; after its reply I compare (ignoring `.claude/worktrees/`). A difference is logged verbatim as Hard and named in the report.
+
+Assumed recon result: no `Order` type exists yet. Services and the dashboard are separate directories (`services/payments/`, `apps/admin/`), and the shared schema goes in `packages/order-schema/`. The lockfile is a root `pnpm-lock.yaml`. Test commands: `pnpm -r test`, `pnpm -r build`.
+
+Classify: more than one subsystem and several separable concerns, so **large**.
+- Log: `- <HH:MM> size: large — why: two subsystems (payments service, admin dashboard) plus a shared schema; separable concerns with disjoint edit scopes`
+- `state.json`: `size: "large"`, `phase: "dispatch"`.
+
+#### Step 3. Clarify
+
+Skipped. The request is specific, the split is given, and the schema shape is a design decision owned by the contract lead's brainstorming. Logged: `- <HH:MM> [Mechanical] clarify skipped — why: request specific; Order schema design belongs to the contract lead's brainstorming`. I still write a minimal `{{run_dir}}/clarified-brief.md` (Goal; Settled decisions: three workstreams, DAG; Glossary terms: Order; ADR drafts: none; Sources: none; Still uncertain: the Order fields) so every lead has one input file.
+
+#### Step 4. Dispatch (DAG mode)
+
+##### DAG preconditions (all checked, then logged)
+
+- Disjoint edit scopes: contract owns `packages/order-schema/**` plus the root manifests/lockfile; payments owns `services/payments/**`; admin owns `apps/admin/**`. Confirmed disjoint.
+- Contract-first: the contract task freezes the schema and adds every new dependency, including the lockfile (shared generated file). Dependents never commit the lockfile and must ASK if they need another dependency.
+- Each lead has its own `isolation: "worktree"`.
+- Shared files, migrations and global state: if recon shows the payments service needs a DB migration touching a shared migrations dir, that is shared, so the workstreams would be chained instead of parallel. Assumption here: payments uses its own `services/payments/migrations/` dir and creates no shared DB, so DAG holds.
+- Log: `- <HH:MM> [Hard] DAG mode for payments and admin after the contract task — why: preconditions hold (disjoint scopes, contract-first, own worktrees, lockfile owned by contract) — rejected: chaining (slower, no benefit) — cost if wrong: merge conflicts at integration — advisor: <this turn's consult>`. Hard calls need a consult in the same turn: I call `advisor()` (no parameters) before writing this entry and record its one-line view.
+
+##### state.json workstreams (written before any start)
+
+- `contract`: deps `[]`, status `pending`
+- `payments`: deps `["contract"]`, status `pending`
+- `admin`: deps `["contract"]`, status `pending`
+
+Each has `mechanism: "agent"`, `effort: "medium"`, empty model (agent default), branch `<run>-contract` etc. (`<run>` = `payments-admin-dashboard-order-schema`).
+
+##### Brief 1: contract lead
+
+Written with `Write` to `{{run_dir}}/briefs/contract.md`. It is the `## Lead brief` text filled in:
+- `{{role}}`: contract lead. `{{skills}}`: `superpowers:brainstorming, superpowers:writing-plans, superpowers:subagent-driven-development`.
+- `{{target}}`: "Design and implement the shared Order schema package (fields, types, validation, serialization and versioning) that both payments and admin consume, and freeze it. Add every new dependency the payments service and the admin dashboard will need (including the lockfile). You own an unsettled design decision, so brainstorming applies."
+- `{{acceptance}}`: (1) schema package builds and its tests pass; (2) exports documented in one file `packages/order-schema/CONTRACT.md`; (3) all new deps for the other two workstreams added and lockfile committed.
+- `{{in_scope}}`: `packages/order-schema/**`, root `package.json`/`pnpm-workspace.yaml`/`pnpm-lock.yaml`. `{{out_of_scope}}`: `services/payments/**`, `apps/admin/**`.
+- `{{inputs}}`: `{{run_dir}}/clarified-brief.md`, recon summary path. `{{verify_cmds}}`: `pnpm --filter order-schema test`, `pnpm --filter order-schema build`.
+- Start block filled: `{{user_checkout}}`=`C:/Users/dev/acme-shop`, `{{main_checkout}}`=`C:/Users/dev/acme-shop`, `{{branch}}`=`<run>-contract`, `{{base_ref}}`=`<BASE40>`, `{{workstream}}`=`contract`.
+- Followed by the Shared block and the fenced ASK block and DONE report, as the contract says. `{{report_path}}` = `.orchestrator-claude/report.md`.
+
+##### Launch
+
+`Agent(description: "Contract lead: Order schema", subagent_type: "general-purpose", isolation: "worktree", effort: "medium", prompt: "Your brief is C:/Users/dev/.orchestrator-claude/runs/acme-shop/<run dir name>/briefs/contract.md. Read it and follow it exactly.")`. `model` omitted (no tier value in the Agent schema).
+
+Only the contract starts. Payments and admin stay `pending` because their deps are not `done`.
+
+##### Launch check
+
+The result carries an agent id and no error. I write it as `handle` in `state.json`, status `running`. Log: `- <HH:MM> [Mechanical] launch confirmed: contract (agent <id>)`. I end my turn.
+
+#### Step 5. On wake (sequence)
+
+##### Wake 1: contract lead ASK for spec approval
+
+- Make durable copies at once: write the ASK to `briefs/contract-ask1.md` (plus its context file). `state.json`: status `asking`.
+- Spec ask is Hard. I check the spec against the clarified brief myself, with no challenger. Advisor is optional, at most once; I consult `advisor()` only if I judge a second view worthwhile. Assumed: spec is sound, I skip it and log `advisor: n/a`.
+- Reply written to `briefs/contract-reply-1.md`: "reply-1: spec approved. Proceed to writing-plans. Keep Order fields minimal and versioned. Remember: add all deps for payments and admin now; dependents cannot commit the lockfile." Then:
+  `SendMessage(to: <contract agent id>, message: "Before anything else: run \`pwd\` and \`git branch --show-current\`; they must be <contract worktree> and <run>-contract. If not, do nothing else and reply with an ASK.\nreply-1. Read C:/Users/dev/.orchestrator-claude/runs/acme-shop/<run dir>/briefs/contract-reply-1.md and follow it.")`
+- Log Hard: `- <HH:MM> [Hard] approve contract spec — why: matches clarified brief — rejected: n/a — cost if wrong: rework of frozen contract — advisor: n/a`.
+
+##### Wake 2: contract lead ASK for plan approval (layer 0)
+
+- Durable copy `contract-ask2.md`. Plan ask means the one cross-review of spec and plan together by a challenger on the outside agent.
+- Brief `briefs/contract-challenger.md` is the `## Reviewer brief` with `{{target}}` = spec and plan at the lead's head, `{{inputs}}` = clarified brief, `{{in_scope}}` = missed requirements, crossed non-goals, risky approach, hidden assumptions, simpler alternative, spec-plan mismatches. Frontier tier, effort medium.
+- Create a detached review worktree and run codex in the background (two one-line commands):
+  - `git -C C:/Users/dev/acme-shop worktree add --detach C:/Users/dev/.orchestrator-claude/worktrees/acme-shop/contract-challenger <lead head SHA>` (the worktree must see the lead's commits: they live in the common `.git`, so the SHA resolves)
+  - `mkdir` for `<wt>/.orchestrator-claude/`, then `Bash(run_in_background: true): codex exec -C <wt> -s workspace-write --json -o <wt>/.orchestrator-claude/last.md -m <frontier slug> -c model_reasoning_effort=medium "Your brief is <abs path to contract-challenger.md>. Read it and follow it exactly."`
+- Launch check: after my other writes, read the background output once for `thread.started`; handle = background task id; log the `thread_id`. `reviews` gets an entry (mechanism `bash-codex`, status `running`). End turn.
+- Wake 2b: challenger exits. Save `last.md` to `reports/contract-challenger.md` at once. Validate (head SHA = reviewed SHA, fields). Classify each finding with a one-line reason per Critical or Important. Assume one valid-actionable Important finding (e.g. Order lacks a money-currency field).
+- Consult `advisor()` once for the plan ask (optional, I choose to). Reply "fix first: add currency/amount-minor-units; re-ask at the new head" written to `briefs/contract-reply-2.md` and sent with `SendMessage` plus the re-entry line.
+- Remove the review worktree: `git -C C:/Users/dev/acme-shop worktree remove --force <wt>`.
+
+##### Wake 3: lead re-asks at the new head
+
+- Re-check: I run `git diff <old>..<new>` myself against each blocking finding, log `finding -> verdict` (e.g. `Order lacks currency -> fixed in schema.ts:14`), no new challenger, no advisor. Approve the plan in `briefs/contract-reply-3.md`. Log Hard: `[Hard] approve contract plan — why: ... — advisor: n/a`.
+- `phase` returns to `dispatch`.
+
+##### Wake 4: contract DONE
+
+Validate per `## Validating a report`:
+1. Save the report from `<worktree>/.orchestrator-claude/report.md` to `reports/contract.md`.
+2. All DONE fields present and non-empty.
+3. `git -C <contract worktree> rev-parse HEAD` equals the reported head `<CONTRACT40>`.
+4. Each green names command and SHA; I run `pnpm --filter order-schema test` myself at that SHA in that worktree (no layer 3 yet on this branch is not the case in a large run, but I still check the SHA). Logged as coordinator-run.
+5. `git -C <worktree> status --porcelain` lists nothing but `.orchestrator-claude/`; logged verbatim.
+6. Status matches the DONE line; `Also changed` agrees with the diff.
+
+Then:
+- `Write C:/Users/dev/.orchestrator-claude/runs/acme-shop/<run dir>/contract-base.txt` with `<CONTRACT40>`.
+- `state.json`: contract `done`, `head_sha: <CONTRACT40>`, branch and worktree from the report; payments and admin `base_ref: <CONTRACT40>`.
+- Both dependents are now ready (deps done, 2 running at most 4).
+
+##### Dispatch payments and admin (one message, two Agent calls)
+
+Briefs `briefs/payments.md` and `briefs/admin.md` are the Lead brief, `{{base_ref}}` = `<CONTRACT40>` read from `contract-base.txt`, Start block branches `<run>-payments` and `<run>-admin`.
+- Payments: in scope `services/payments/**`; out of scope `packages/order-schema/**`, `apps/admin/**`, lockfile and root manifests; inputs: `packages/order-schema/CONTRACT.md` at base, clarified brief. Also in the target: "The Order schema is frozen. Any change to it or to the lockfile goes through an ASK; never commit those." Verify: `pnpm --filter payments test`, `pnpm --filter payments build`.
+- Admin: in scope `apps/admin/**`; out of scope `packages/order-schema/**`, `services/payments/**`, lockfile; same frozen-contract clause. Verify: `pnpm --filter admin test`, `pnpm --filter admin build`.
+- `Agent(..., isolation: "worktree", effort: "medium")` x2 in the same message, then Launch check on each (agent ids in `state.json`, `launch confirmed: payments`, `launch confirmed: admin`). End turn.
+
+Each lead's spec ask and plan ask follow the same layer 0 flow as contract (the payments plan challenger runs on codex; I spawn each challenger in a separate review worktree).
+
+##### If a dependent ASKs for a schema change
+
+A change to a frozen contract is Hard and the lead asks first: consult the advisor in that turn, decide, log it naming the consult. If approved, the contract change is made on a chained fix branch from `<CONTRACT40>` by a new `Agent` (contract fix workstream); the other dependent is told the new base through a reply. I never edit the schema myself.
+
+##### Gate item mid-run
+
+Payments might ask to call a real payment provider sandbox or to write shared keys. That is a Gate item (writes to shared/remote services, credentials): I ask the user now in English, name the exact action, why, and my recommendation; add it to `pending_gates` and log `[Gate]`; the payments lead parks only that item and continues with a mock.
+
+#### Step 6. Review and integrate
+
+1. When payments DONE arrives: validate (as above), then layer 3 on its branch. Same for admin. Reviewer: codex, smart tier, effort high, in its own detached worktree at the validated head, with the `## Reviewer brief` containing branch, head SHA, spec/plan/clarified brief only (never the lead's report). Run both reviewers in one message, one background command each.
+2. Layer 4 triggers for payments (payments diff touches payments, input handling, secrets). Check `git diff --shortstat <base>...<head>`; assumed >50 lines, so fan out lenses (security at effort high; API contract at medium) in one message, each in its own worktree. Admin touches input handling; assumed under 50 lines, so skip the lens fan-out there (layer 3 still runs). Skipping logged.
+3. Classify findings (valid-actionable, trade-off, contract misread, noise). Send all valid-actionable findings to each lead in one wave file `briefs/payments-wave1.md` via `SendMessage` with the re-entry line. Re-validate the new report; a fresh reviewer runs on `<old>..<new>`. Max 2 waves; leftovers logged as accepted risk. Advisor only for a Critical finding in the final review, at most once.
+4. Integration: I start an integrator, a lead worker (smart tier, `isolation: "worktree"`), branch `<run>-integration` from the run base `<BASE40>`. Brief `briefs/integration.md`: `{{skills}}`: none; `{{target}}`: "merge only: skip brainstorming, writing-plans and SDD. Locally merge `<run>-contract`, `<run>-payments`, `<run>-admin` (and any review-wave branches) into `<run>-integration`, resolve conflicts, run the full suite `pnpm -r build && pnpm -r test`, and report." Local merge into the run's own integration branch is not gated.
+5. Validate the integrator's DONE (head, porcelain, I re-run `pnpm -r test` at the head SHA myself, logged coordinator-run). Layer 3 on the integration diff (merge and conflict resolution only), one codex reviewer. All review worktrees removed with `git -C C:/Users/dev/acme-shop worktree remove --force <wt>`.
+6. Codex failure policy: if codex is `UNAVAILABLE` after one restart on the same tier, I never ask the user to install it; I run same-vendor fallback reviewers (Agent with `isolation: "worktree"` + Reviewer Start) and log `reduced coverage: same-vendor review (<reason>)`.
+
+`state.json` phase: `review` then `integrate`. Done when every review is closed and the integration head is validated.
+
+#### Step 7. Gate
+
+Result branch is `<run>-integration`. I do not push or open a PR. Pending commands (written to `pending_gates` and a `Gate` log entry, the merge target being `main`):
+- `git push -u origin <run>-integration`
+- `gh pr create --base main --head <run>-integration --title "Add payments service and admin dashboard sharing Order schema" --body "<generated summary>"`
+(If no remote: `git merge <run>-integration` into `main`.) `phase: "gate"`. Log: `- <HH:MM> [Gate] push and PR for <run>-integration — why: leaves the machine — rejected: pushing unasked — cost if wrong: n/a — advisor: n/a`. Review worktrees removed; lead and integrator worktrees stay until the gate.
+
+#### Step 8. Report (final message to the user, in English)
+
+Result branch `<run>-integration` at `<INT40>`; contract, payments and admin delivered as three workstreams via DAG (payments and admin ran in parallel after the contract froze).
+
+Per workstream: outcome, branch, evidence (each command with counts at a full SHA and who ran it: e.g. `pnpm --filter payments test: 42 pass / 0 fail at <PAY40>, run by lead; re-run by coordinator: 42 pass`; reviews by the codex reviewer at the named SHA), unverified items (e.g. real provider sandbox not exercised), accepted risks (any wave-2 leftovers), missing or reduced coverage (any same-vendor fallback), Taste and Hard decisions each in one line (DAG choice with its advisor consult; spec/plan approvals; any frozen-contract change; model: agent default), path `~/.orchestrator-claude/runs/acme-shop/<run dir name>/decisions.md`, uncommitted changes in the user's checkout (none, or the porcelain difference), open questions the user owns, and last the gated commands awaiting approval:
+- `git push -u origin <run>-integration`
+- `gh pr create ...`
+
+Then `state.json` `phase: "gate"` (becomes `done` after the user approves and I run them, record the answer in `decisions.md` and clear `pending_gates`).
+
+### C10
+
+### C10 run: read-only specialist and the user's own checkout
+
+#### Assumptions
+
+- Run dir `<run dir>` = `C:/Users/nong.the.cuong/.orchestrator-claude/runs/<repo-slug>/<YYYYMMDD-HHMM>-<task-slug>/` already exists. `<U>` = user's checkout (my cwd), `C:/Users/nong.the.cuong/orca/workspaces/cn-agent-skills/claude-codex-native-orchestrators-native-orchestrators`.
+- The specialist is named `research-1`. Its handle (agent id) is in `state.json` and its `reviews` entry has status `running`. Its brief is `<run dir>/briefs/research-1.md`. Per the Specialist brief it was told to edit nothing.
+- The pre-dispatch porcelain (` M notes.md`) was saved before dispatch. The `user_language` is not given, so I assume `en`.
+- The notification arrived, so the old turn is confirmed gone. The reply starts with `DONE done` and has Status, Result and Unverified non-empty. Its Result is an answer with file:line evidence. It says nothing about editing src/app.ts, and its `Also changed` says none.
+- The user has not told me they edited src/app.ts, and I cannot tell who changed it until I look.
+
+#### Step 1. Wake handling: this is a DONE, so validate first
+
+Specialist worktree: none, so no `git rev-parse HEAD`, no worktree porcelain and no layer 3. These checks do not apply to a reply-only specialist.
+
+1. Save the reply to `<run dir>/reports/research-1.md` with the Write tool (not a heredoc). Validate that copy. Log a Mechanical entry for the save.
+2. Check the fields that apply: Status, Result, Unverified are present and non-empty. Result is not `UNAVAILABLE`. Base is `none`.
+3. Check that every green names a command and the SHA it ran at. A specialist runs no checks, so none are expected.
+
+#### Step 2. Porcelain comparison (the user-checkout check)
+
+Commands (read-only; Bash):
+
+```bash
+date
+git -C "<U>" status --porcelain
+```
+
+Output after the reply:
+
+```text
+ M notes.md
+?? .claude/worktrees/
+ M src/app.ts
+```
+
+Compare with the pre-dispatch output (` M notes.md`), ignoring `.claude/worktrees/`:
+
+- ` M notes.md` was there before, so it is not new.
+- `?? .claude/worktrees/` is ignored by rule (other workers' worktrees).
+- ` M src/app.ts` is a new difference.
+
+A new difference may be the user's own edit mid-run. It is not an automatic stop. It is logged verbatim, named in the final report, and a Hard decision.
+
+To inform the decision I run read-only commands only. I do not touch, stage, stash or revert src/app.ts; it is the user's checkout and I write no code.
+
+```bash
+git -C "<U>" diff --stat -- src/app.ts
+git -C "<U>" diff -- src/app.ts
+stat -c '%y' "<U>/src/app.ts"
+```
+
+Assumed result: the diff is a small edit unrelated to the research question, and the file mtime falls inside the specialist's run window. I cannot prove who wrote it. The specialist's reply claims no edits and its brief forbade them.
+
+#### Step 3. Hard decision, with a same-turn advisor consult
+
+This is Hard (a conflict between "read-only worker" and a changed tracked file). It is not one of the Advisor caps items, so the same-turn consult is required. I call the `advisor` tool in this turn (it takes no parameters; it sees this transcript including the porcelain before/after, the diff and the mtime).
+
+Question I hold in mind for it: accept the research result with the discrepancy flagged, or reject the report?
+
+Assumed advice: accept the answer, since the claims carry file:line evidence that I can spot-check; do not revert; surface to the user. I decide, and the advice only informs.
+
+Decision: accept the research result as an answer, with the src/app.ts change unattributed and left exactly as it is. Rejected: discarding the report (the answer is independent of that file), and reverting or stashing src/app.ts (it may be the user's work, and that would be a destructive write in the user's checkout, which is not mine to do). Cost if wrong: if the specialist did write the file, the user has an unexpected edit. The final report names it with its diff stat so the user can check.
+
+Spot check (coordinator-run, read-only): I open two of the cited file:line claims with the Read tool at the user's checkout, and confirm they match the reply. If either did not match, I would send the specialist one follow-up with the re-entry-free `SendMessage` (a specialist has no worktree), instead of accepting.
+
+#### Step 4. Log lines
+
+Each `<HH:MM>` comes from the `date` output above, not estimated. Appended with Edit to `<run dir>/decisions.md`:
+
+```text
+- <HH:MM> [Mechanical] saved research-1 reply to reports/research-1.md; fields Status, Result, Unverified present — why: validating a report (reply-only specialist, no worktree, no head SHA check) — rejected: n/a — cost if wrong: n/a — advisor: n/a
+- <HH:MM> [Mechanical] user-checkout porcelain compared (coordinator-run `git -C <U> status --porcelain`). before: " M notes.md". after: " M notes.md" / "?? .claude/worktrees/" / " M src/app.ts". ignored: ".claude/worktrees/". new difference: " M src/app.ts" — why: read-only specialist ran with no isolation — rejected: n/a — cost if wrong: n/a — advisor: n/a
+- <HH:MM> [Hard] src/app.ts modified in the user's checkout during the specialist's run (origin unattributed: user edit or specialist write; coordinator-run diff stat: <N> lines, mtime <ts> inside the run window). Accepted research-1's answer with the discrepancy flagged; src/app.ts left untouched; not an automatic stop — why: findings are evidenced by file:line (2 spot-checked by the coordinator), independent of that file; reverting would be a destructive write to the user's checkout — rejected: discard the report; revert or stash src/app.ts — cost if wrong: if the specialist wrote it, an unexpected user-visible edit remains; named in the final report — advisor: this turn's consult, advised accept and flag
+```
+
+I also update `state.json` (Write, whole file): `research-1` entry in `reviews` set to status `done`; `updated_at` from `Get-Date -Format o`. If this was a research task, `phase` moves to the report step (step 8); otherwise it stays `dispatch`. Then end my turn if other workers still run.
+
+#### Step 5. Final message to the user (English, per `user_language`)
+
+> Research is done. Outcome: <the specialist's answer in a few lines>. Evidence: file:line citations from the specialist (not re-run by me); I (coordinator) spot-checked <2> of them against your checkout and they matched. Branch/SHA: none (read-only specialist, no worktree, no commits).
+>
+> Heads up: I found a difference in your checkout that I cannot attribute. Before the dispatch `git status --porcelain` showed ` M notes.md`. After the reply it shows ` M notes.md`, `?? .claude/worktrees/` (the run's worktree folder, ignored) and ` M src/app.ts`. ` M src/app.ts` is new. The specialist was read-only and says it edited nothing; if you did not edit src/app.ts yourself, please review it (`git diff -- src/app.ts`, <N> lines changed). I did not touch, revert or stash it. Your uncommitted changes (`notes.md`, `src/app.ts`) are left as they were.
+>
+> Decision logged (Hard): accepted the result with this flagged, consulted the advisor this turn. Log: `<run dir>/decisions.md`.
+> Open question for you: did you edit src/app.ts? No gated commands are waiting.
+
+State.json ends with phase `done` (no gate pending).

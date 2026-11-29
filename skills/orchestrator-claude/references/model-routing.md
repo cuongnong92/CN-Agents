@@ -44,7 +44,7 @@ Rejected value: when the `Agent` tool rejects a `model` value, or a worker fails
 | Plan challenge (at the plan ask, spec and plan together) | frontier | medium |
 | Advisor fallback (no native advisor available) | frontier | medium |
 | Cross-model reviewer, every wave | smart | high |
-| Same-vendor fallback reviewer | above the lead's, if any | high |
+| Same-vendor fallback reviewer | above the lead's, if any | high (frontier: medium) |
 | Security lens | smart | high |
 | Other risk lenses (data-migration, API contract) | smart | medium |
 | Research specialist | standard | medium |
@@ -56,7 +56,7 @@ A missing tier takes the nearest higher one the agent has, else the nearest lowe
 
 Only `medium` and `high`; never `low` or any level above `high` (`xhigh`, `max`, `ultra`).
 
-- Frontier tier: always `medium`, never raised; its depth comes from the model.
+- Frontier tier: always `medium`, never raised.
 - Cheap tier: `high` by default; a small model needs the reasoning.
 - Smart and standard tiers: `high` for reviews (cross-model, security lens, every re-review), `medium` for the rest, per the role table.
 
