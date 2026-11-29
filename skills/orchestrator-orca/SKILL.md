@@ -38,7 +38,7 @@ Ask the user only about:
 | Hard | Architecture, spec or plan approval, changing an approved spec or frozen contract, scope cuts, conflicting sources, a stall | Consult the advisor in the same turn, then decide; log it naming that consult. |
 | Gate | Anything in the gate | Ask the user immediately; only that item waits. |
 
-One consult may cover several decisions of its turn; earlier or conditional advice is not a consult. Spec approval, then plan approval: one consult each; you decide re-asks alone. The advisor is the `advisor` tool, else the `## Advisor-fallback brief` (`references/worker-contracts.md`) on the frontier tier. Advisor agreement informs; you decide.
+One consult may cover several decisions of its turn; earlier or conditional advice is not a consult. Spec ask, plan ask, final review: advisor optional, at most once each (`references/coordinator-checks.md`). The advisor is the `advisor` tool, else the `## Advisor-fallback brief` (`references/worker-contracts.md`) on the frontier tier. Advisor agreement informs; you decide.
 
 ## Log
 

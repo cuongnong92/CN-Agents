@@ -926,3 +926,5 @@ The check was one fresh-context general-purpose subagent. It read SKILL.md and r
 Total for the run: one advisor call. The subagent found one ambiguity: "on the lead's first ask" in SKILL.md could be read as the spec-only ask. The wording was changed to "on the ask for both".
 
 Revised the same day at the user's request. Spec approval and plan approval now get one advisor consult each, and the plan ask gets the one challenger, on spec and plan together. Re-asks still need no consult. The subagent walkthrough above predates this revision. Only `check.sh` was re-run after it.
+
+Revised again the same day. The advisor is now optional, at most one consult each: at the spec ask, at the plan ask, and at the final layer-3 review (only for a Critical finding). The caps are in `## Advisor caps` in `coordinator-checks.md`. Only `check.sh` was re-run.
