@@ -524,6 +524,13 @@ a capability failure; it goes straight to the effort step (`medium` -> `high`), 
 alone, 8.2). "A missing tier takes the nearest higher one" never resolves to the Codex frontier tier. The outside
 agent (`claude -p`) is unaffected: the plan challenge still runs on Claude's frontier tier. The skill's routing text
 carries the rule as "never on the Codex frontier tier".
+orchestrator-claude, Codex frontier tier (user-directed amendment, coordinator msg_5f209c0ea430, 2026-11-30): the
+same ban, so no worker of either skill runs on the Codex frontier tier. The outside agent (`codex exec`) never runs
+on the Codex `frontier` tier; the plan challenge (at the plan ask, spec and plan together) runs on the Codex `smart`
+tier at effort `high` (a review role). The run copy ignores the Codex `frontier` tier and the coordinator logs
+`codex frontier tier: not used` once per run; "nearest higher tier" never resolves to it. Claude's own tiers are
+unchanged (Claude frontier may still serve Claude-side roles, such as the same-vendor fallback reviewer's higher
+tier). Shared wording in both skills' routing text: "never on the Codex frontier tier".
 
 ### 9.6 DAG
 
