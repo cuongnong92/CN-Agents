@@ -8,7 +8,7 @@
 <p align="center">
   <a href="README.md"><img alt="English" src="https://img.shields.io/badge/English-6e7781?style=for-the-badge"></a>
   <a href="README.vi.md"><img alt="Tiếng Việt" src="https://img.shields.io/badge/Tiếng%20Việt-6e7781?style=for-the-badge"></a>
-  <a href="README.zh-CN.md"><img alt="简体中文" src="https://img.shields.io/badge/简体中文-2ea44f?style=for-the-badge"></a>
+  <a href="README.zh-CN.md"><img alt="中文" src="https://img.shields.io/badge/中文-2ea44f?style=for-the-badge"></a>
 </p>
 
 两个 skill，适合希望 AI agent 真正完成工作、而不只是回答问题的人。`orchestrator-orca` 把你的 agent 变成项目协调者：把任务分给其他 agent，检查结果，再向你汇报。`ask-chatgpt` 让 agent 在仓库里找不到答案时去问 ChatGPT。两者都支持 Windows 和 macOS，可配合 Claude Code、Codex CLI 以及任何能加载 `SKILL.md` 文件夹的 agent。
@@ -31,7 +31,7 @@
 
 ## 突出优点
 
-Orchestrator 不是泛泛的"并行跑多个 agent"脚本。它从业内知名的 agent-skill 项目中保留了少数工作方法（[Superpowers](https://github.com/obra/superpowers)、[mattpocock/skills](https://github.com/mattpocock/skills)，并参考了 Everything Claude Code（ECC）、Addy Osmani 的 agent-skills 和 gstack 的思路），其余一概舍弃，因此流程足够简单，非技术用户也能上手。
+Orchestrator 不是泛泛的"并行跑多个 agent"脚本。它从业内知名的 agent-skill 项目中保留了少数工作方法（[Superpowers](https://github.com/obra/superpowers)、[mattpocock/skills](https://github.com/mattpocock/skills)，并参考了 [Everything Claude Code（ECC）](https://github.com/affaan-m/ECC)、[Addy Osmani 的 agent-skills](https://github.com/addyosmani/agent-skills) 和 [gstack](https://github.com/garrytan/gstack) 的思路），其余一概舍弃，因此流程足够简单，非技术用户也能上手。
 
 - **先澄清再动手。** 模糊的需求会经过一轮简短的访谈（`grilling`、`domain-modeling`），由 orchestrator 根据仓库和你的原话自己作答，不会反过来盘问你。
 - **流程与规模相称。** 改一行代码不需要 spec。新功能依次经过设计、spec、计划、逐任务实现和评审（Superpowers 的流程）。多部分项目会拆成多条工作流，互不修改同一文件时并行执行。

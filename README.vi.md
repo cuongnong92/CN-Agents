@@ -8,7 +8,7 @@
 <p align="center">
   <a href="README.md"><img alt="English" src="https://img.shields.io/badge/English-6e7781?style=for-the-badge"></a>
   <a href="README.vi.md"><img alt="Tiếng Việt" src="https://img.shields.io/badge/Tiếng%20Việt-2ea44f?style=for-the-badge"></a>
-  <a href="README.zh-CN.md"><img alt="简体中文" src="https://img.shields.io/badge/简体中文-6e7781?style=for-the-badge"></a>
+  <a href="README.zh-CN.md"><img alt="中文" src="https://img.shields.io/badge/中文-6e7781?style=for-the-badge"></a>
 </p>
 
 Hai skill dành cho người muốn AI agent làm việc thật sự, không chỉ trả lời câu hỏi. `orchestrator-orca` biến agent của bạn thành người điều phối dự án: giao việc cho các agent khác, kiểm tra kết quả rồi báo cáo lại. `ask-chatgpt` cho agent hỏi ChatGPT khi câu trả lời không nằm trong repo. Cả hai chạy trên Windows và macOS, với Claude Code, Codex CLI và mọi agent đọc được thư mục `SKILL.md`.
@@ -31,7 +31,7 @@ Bạn giao cho `orchestrator-orca` một việc, ví dụ "thêm giới hạn t�
 
 ## Điểm vượt trội
 
-Orchestrator không phải một script "chạy nhiều agent" chung chung. Nó giữ lại một số phương pháp làm việc từ các dự án agent-skill nổi tiếng ([Superpowers](https://github.com/obra/superpowers), [mattpocock/skills](https://github.com/mattpocock/skills), cùng ý tưởng tham khảo từ Everything Claude Code (ECC), agent-skills của Addy Osmani và gstack) và bỏ phần còn lại, nên quy trình đủ đơn giản để giao cho người không chuyên.
+Orchestrator không phải một script "chạy nhiều agent" chung chung. Nó giữ lại một số phương pháp làm việc từ các dự án agent-skill nổi tiếng ([Superpowers](https://github.com/obra/superpowers), [mattpocock/skills](https://github.com/mattpocock/skills), cùng ý tưởng tham khảo từ [Everything Claude Code (ECC)](https://github.com/affaan-m/ECC), [agent-skills của Addy Osmani](https://github.com/addyosmani/agent-skills) và [gstack](https://github.com/garrytan/gstack)) và bỏ phần còn lại, nên quy trình đủ đơn giản để giao cho người không chuyên.
 
 - **Làm rõ trước khi làm.** Yêu cầu mơ hồ đi qua một vòng phỏng vấn ngắn (`grilling`, `domain-modeling`) do chính orchestrator trả lời dựa trên repo và lời bạn nói. Bạn không bị hỏi ngược.
 - **Quy trình vừa với quy mô.** Sửa một dòng thì không cần spec. Tính năng mới đi qua thiết kế, spec, kế hoạch, làm từng task và review (quy trình của Superpowers). Dự án nhiều phần được chia thành các luồng chạy song song khi không sửa chung file.

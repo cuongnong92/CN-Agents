@@ -8,7 +8,7 @@
 <p align="center">
   <a href="README.md"><img alt="English" src="https://img.shields.io/badge/English-2ea44f?style=for-the-badge"></a>
   <a href="README.vi.md"><img alt="Tiếng Việt" src="https://img.shields.io/badge/Tiếng%20Việt-6e7781?style=for-the-badge"></a>
-  <a href="README.zh-CN.md"><img alt="简体中文" src="https://img.shields.io/badge/简体中文-6e7781?style=for-the-badge"></a>
+  <a href="README.zh-CN.md"><img alt="中文" src="https://img.shields.io/badge/中文-6e7781?style=for-the-badge"></a>
 </p>
 
 Two skills for people who want AI agents to do the work, not just answer questions. `orchestrator-orca` turns your agent into a project coordinator that hands work to other agents, checks the results and reports back. `ask-chatgpt` lets your agent consult ChatGPT when the answer is not in your repo. Both run on Windows and macOS, with Claude Code, Codex CLI and any agent that loads `SKILL.md` folders.
@@ -31,7 +31,7 @@ You give `orchestrator-orca` a task such as "add rate limiting to the public API
 
 ## What sets it apart
 
-The orchestrator is not a generic "run many agents" script. It keeps a small set of working methods from the best-known agent-skill projects ([Superpowers](https://github.com/obra/superpowers), [mattpocock/skills](https://github.com/mattpocock/skills), and ideas studied from Everything Claude Code (ECC), Addy Osmani's agent-skills and gstack) and leaves out the rest, so the process stays simple enough to hand to a non-technical user.
+The orchestrator is not a generic "run many agents" script. It keeps a small set of working methods from the best-known agent-skill projects ([Superpowers](https://github.com/obra/superpowers), [mattpocock/skills](https://github.com/mattpocock/skills), and ideas studied from [Everything Claude Code (ECC)](https://github.com/affaan-m/ECC), [Addy Osmani's agent-skills](https://github.com/addyosmani/agent-skills) and [gstack](https://github.com/garrytan/gstack)) and leaves out the rest, so the process stays simple enough to hand to a non-technical user.
 
 - **Clarify before building.** Fuzzy requests go through a short interview (`grilling`, `domain-modeling`) that the coordinator answers itself from the repo and your words. You are not quizzed.
 - **Right-sized process.** A one-line fix gets no spec. A feature gets design, spec, plan, task-by-task build and review (the Superpowers flow). A multi-part project is split into workstreams that run in parallel when they do not touch the same files.
