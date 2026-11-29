@@ -1,6 +1,6 @@
 # Design: `orchestrator-claude` and `orchestrator-codex` (native coordinators)
 
-Date: 2026-11-30. Author: lead worker `native-orchestrators`. Status: for coordinator approval.
+Date: 2026-11-30. Author: lead worker `native-orchestrators`. Status: for coordinator approval (after layer-0 wave 1 fixes).
 Binding input: the run's clarified brief, `frontier.md`, `decisions.md` and the coordinator's ruling on approaches
 (reply to `msg_800070c7d65a`, file `briefs/lead-native-orchestrators-ruling-approaches.md` in the coordinator's run dir).
 Ported design: `skills/orchestrator-orca/` at `d99e306`.
@@ -136,8 +136,11 @@ coordinator-created worktrees if an early ASK can lose the worktree. Probe A sho
 coordinator-created alternative is worse on Claude (a non-isolated subagent's `cd` never persists, so one bare command
 lands in the user's checkout); probe D showed a start commit keeps the isolation worktree. **Design: Claude writers
 keep `isolation: "worktree"` and their Start block makes the branch and an empty start commit before any other action,
-including an early ASK.** This replaces the ruling's fallback with an equivalent guarantee; it is flagged for the
-coordinator in the spec-approval ask. Codex: the coordinator creates every worker worktree at the exact base.
+including an early ASK.** The coordinator accepted this deviation (layer-0 wave-1 ruling, reply to msg_dbdd5048793d)
+with two conditions, both in the Start block (7.3): an identity check before `git switch` (the toplevel is not the
+user's checkout and is under the isolation-worktree location) and fail closed (any failed Start step: write nothing
+else, end with an ASK naming the failure; the coordinator dispatches a fresh worker and never resumes that one).
+Codex: the coordinator creates every worker worktree at the exact base.
 
 Decision 4, roster (approved with condition 5): section 9.5. Decision 5, names: 7.7 and 8.8. Decision 6, Codex
 waiting (approved with condition 3): 8.5 and 9.4.
@@ -152,16 +155,16 @@ the clarified brief; headless `claude -p` appears only as the Codex skill's outs
 | `skills get orchestration` (live guide) | Removed. Start checks the native tools: Agent with `isolation`, SendMessage, TaskStop, Bash with background runs. | Removed. Start preflight (8.3) checks the collaboration tools, `exec_command` escalation, and runs a real escalated no-op launch. |
 | `agent installed --json` | `claude --version` (self), `codex --version` (outside agent). | `codex.cmd --version` on Windows, `codex --version` elsewhere (self); `claude --version`. |
 | `run-create`, `run_id` | Removed; the run dir is the run. | Same. |
-| `worker-start` writer (`--worktree new-child --base-branch`) | `Agent` with `isolation: "worktree"`, `model`, `effort`, prompt naming the brief path; the worker's Start block: `git switch -c <run>-<workstream> <base_sha>`, `git commit --allow-empty -m "start <workstream>"`, checks. | Coordinator: escalated `git worktree add -b <run>-<workstream> <wt> <base_sha>`, then escalated `codex.cmd exec -C <wt> -s workspace-write --json -o <wt>/.orchestrator-codex/last.md -m <id> -c model_reasoning_effort=<lvl> "<read brief at path>"`. |
-| `worker-start` read-only, no checks (specialist, research, advisor fallback) | `Agent` without isolation (read-only brief; reads by absolute path). | `spawn_agent` with `fork_turns: "none"`, `task_name`, `model`, `reasoning_effort`. |
-| Reviewer, challenger, lens (outside vendor) | Coordinator: `git worktree add --detach <wt> <head_sha>`, then background Bash `codex exec -C <wt> -s workspace-write --json -o <wt>/.orchestrator-claude/last.md ...`. | Coordinator: escalated `git worktree add --detach <wt> <head_sha>`, then escalated `claude -p ...` with `workdir` = `<wt>`. |
-| Same-vendor fallback reviewer | `Agent` with `isolation: "worktree"`; Start block `git switch -c <run>-review<n> <head_sha>` + start commit. | Headless `codex exec` in a coordinator-created detached review worktree. |
+| `worker-start` writer (`--worktree new-child --base-branch`) | `Agent` with `isolation: "worktree"`, `model`, `effort`, prompt naming the brief path; the worker's Start block: identity check, `git switch -c <run>-<workstream> <base_sha>`, `git commit --allow-empty -m "start <workstream>"`, checks; fail closed (7.3). | Coordinator: escalated `git worktree add -b <run>-<workstream> <wt> <base_sha>`, then escalated `codex.cmd exec -C <wt> -s workspace-write --json -o <wt>/.orchestrator-codex/last.md -m <id> -c model_reasoning_effort=<lvl> "<read brief at path>"`. |
+| `worker-start` read-only, no checks (specialist, research, advisor fallback) | `Agent` without isolation (read-only brief; reads by absolute path; reply-only finish; porcelain of the user's checkout checked before and after, 7.3). | `spawn_agent` with `fork_turns: "none"`, a normalized unique `task_name` (8.4), `model`, `reasoning_effort`; reply-only finish. |
+| Reviewer, challenger, lens (outside vendor) | Coordinator: `git worktree add --detach <wt> <head_sha>`, then background Bash `codex exec -C <wt> -s workspace-write --json -o <wt>/.orchestrator-claude/last.md ...` (writes confined to `<wt>`; the event stream is the background command's stdout). | Coordinator: escalated `git worktree add --detach <wt> <head_sha>`, then escalated `claude -p ...` with read tools only and `workdir` = `<wt>`; the coordinator runs the brief's checks itself in its sandbox at the reviewed SHA (8.7). |
+| Same-vendor fallback reviewer | `Agent` with `isolation: "worktree"`; Start block: identity check, `git switch --detach <head_sha>`, no start commit; the report is its final reply (7.5). | Headless `codex exec` in a coordinator-created detached review worktree. |
 | `ask` | Worker commits unblocked work, then ends its turn with the `ASK` block; the completion notification wakes the coordinator. | Headless: the `ASK` block is the last message (`-o` file) when the exec session exits. Spawned: the child's final reply (`wait_agent`). |
 | `reply` / `send --to dispatch:` | `SendMessage(to: <agent id>)` opening with the re-entry line. | Escalated `codex.cmd exec resume <thread_id> --json -o <wt>/.orchestrator-codex/last.md "<read reply at path>"`; spawned: `followup_task`. |
 | `worker_done` | Worker ends its turn with the `DONE` block and a complete report file. | Same, via the exec session exit or `wait_agent`. |
 | Orca escalation "stopped without reporting" | A turn that ends with neither an `ASK` block nor a complete report (9.3). | Same. |
 | Wake | Task notifications (Agent completion, background Bash exit). The coordinator ends its turn. | No wake: the coordinator stays in its turn, polling exec sessions with empty `write_stdin` and `wait_agent` (8.5). |
-| Launch check (`worker-read`, `terminal send --enter`) | The spawn returned an agent id without error; a background outside review shows `thread.started` in its output file when read once after other writes. No Enter exception (no terminal input exists). | First poll of the exec session shows `thread.started`; a spawned child is listed by `list_agents`. No Enter exception. |
+| Launch check (`worker-read`, `terminal send --enter`) | The spawn returned an agent id without error; a background outside review shows `thread.started` in the background command's output (its stdout) when read once after other writes. No Enter exception (no terminal input exists). | The launch call's own returned output (the yield) shows `thread.started`, else the first poll; a spawned child is listed by `list_agents`. No Enter exception. |
 | `worker-show` / `worker-list` (liveness) | Notification state; worktree `git log -1`, report file, `ask.md`. | Exec session running or exited; `list_agents`; worktree `git log -1`, report file, `last.md`. |
 | `worker-stop` | `TaskStop(task_id: <agent id>)`. | Spawned: `interrupt_agent`. Headless: Ctrl-C through `write_stdin` on a `tty: true` session (unverified, 11). |
 | `worker-release` | Nothing to stop for finished agents. The coordinator removes its own detached review worktrees (`git worktree remove`) when the review closes; lead worktrees stay until the gate. | Same, for every coordinator-created worktree. |
@@ -198,19 +201,29 @@ worktree starts where I am" (it starts at the default branch; the worker switche
 
 - Every worker is a background `Agent`. Prompt: "Your brief is `<absolute brief path>`. Read it and follow it
   exactly." Briefs live in the run dir; workers never write there.
-- Writers (lead, integrator) and same-vendor fallback reviewers use `isolation: "worktree"`. Their Start block, before
-  anything else (an early ASK included): (1) `git switch -c <branch> <base_sha>`; (2) `git commit --allow-empty -m
-  "start <workstream>"` (keeps the worktree alive, C5); (3) `git merge-base HEAD <base_sha>` equals `git rev-parse
-  <base_sha>` (the start commit's parent is the base); (4) record `pwd` and the branch as the report's `Worktree` and
-  `Branch` fields. The start commit counts as the lead's own commit; reviewers ignore empty commits.
+- Writers (lead, integrator) use `isolation: "worktree"`. Their Start block runs before anything else (an early ASK
+  included), each step checked:
+  1. Identity check: `git rev-parse --show-toplevel` is not the user's checkout (the brief names that path) and is under
+     `<user's checkout>/.claude/worktrees/` (C4).
+  2. `git switch -c <branch> <base_sha>`.
+  3. `git commit --allow-empty -m "start <workstream>"` (keeps the worktree alive, C5).
+  4. `git merge-base HEAD <base_sha>` equals `git rev-parse <base_sha>`.
+  5. Record `pwd` and the branch as the report's `Worktree` and `Branch` fields.
+
+  Fail closed: if any step fails, the worker writes nothing else and ends its turn with an ASK naming the failed step
+  and its output. The coordinator dispatches a fresh worker and never resumes that one. The start commit is the lead's
+  own commit; reviewers ignore empty commits.
 - Every SendMessage to a worker opens with the re-entry line: "Before anything else: run `pwd` and `git branch
   --show-current`; they must be `<worktree>` and `<branch>`. If not, do nothing else and reply with an ASK." (C6.)
 - Leads paste the worktree path, the re-entry check and the Rules block into every implementer prompt (C9 not probed).
 - Lead skill line: "You are a subagent dispatched as a lead. Invoke these skills by name: {{skills}}. This brief is your
   instruction to use them, whatever a subagent clause in using-superpowers says. You are not a coordinator: never invoke
   orchestrator-claude or orchestrator-codex."
-- Read-only workers that run no checks (specialist, research, advisor fallback): no isolation; they read by absolute path
-  and write nothing but their reply. Workers that run checks get a worktree (7.5).
+- Read-only workers that run no checks (specialist, research, advisor fallback): no isolation, so they start in the
+  user's checkout (C7). They read by absolute path and finish with a reply only (no report file); the coordinator saves
+  the reply to `reports/<name>.md`. The coordinator runs `git -C <user's checkout> status --porcelain` before the
+  dispatch and after the reply; any difference is an incident: stop dispatching, log it verbatim, report it to the user.
+  Workers that run checks get a worktree (7.5).
 - The coordinator takes the branch from the worker's report, not from the notification (which names the original
   `worktree-agent-<id>` branch, C2).
 
@@ -218,24 +231,33 @@ worktree starts where I am" (it starts at the default branch; the worker switche
 
 ### 7.5 Reviews and outside agent
 
+Reviewers (outside or fallback) work detached at the exact reviewed SHA, make no start commit and write no file in the
+repo; their report is their final reply (fallback) or their `-o` file (outside), which the coordinator saves into
+`reports/` the moment the worker exits. Validation checks that every green result names the reviewed SHA.
+
 Outside agent: the `codex` CLI. For layer 0 (challenger), layer 3 (reviewer) and layer 4 (lenses) the coordinator
 creates a detached review worktree at the reviewed head under `~/.orchestrator-claude/worktrees/<repo-slug>/<name>` and
 runs, as a background Bash command, `codex exec -C <wt> -s workspace-write --json -o <wt>/.orchestrator-claude/last.md
--m <id> -c model_reasoning_effort=<lvl> "Your brief is <path>. Read it and follow it exactly."`; the exit notification
-wakes the coordinator, which copies the report into the run dir. The review worktree's report path is in info/exclude.
+-m <id> -c model_reasoning_effort=<lvl> "Your brief is <path>. Read it and follow it exactly."`. `-s workspace-write`
+with `-C <wt>` confines the reviewer's writes to the review worktree (tool caches from its checks land there). The
+event stream (`thread.started`, the `thread_id`) is that background command's stdout; `last.md` holds only the final
+message. The exit notification wakes the coordinator, which saves `last.md` into `reports/`.
 
-Outside CLI missing (`codex --version` fails), refused, or failing after one restart: a fresh same-vendor reviewer
-(Agent, worktree isolation, a different and higher tier when the roster has one) runs the layer; logged and reported
-as `reduced coverage: same-vendor review (<reason>)`, never as a cross-model pass.
+Outside CLI missing (`codex --version` fails), refused, or failing after one restart: a fresh same-vendor reviewer runs
+the layer: an Agent with `isolation: "worktree"`, a different and higher tier when the roster has one, whose Start block
+is the identity check and `git switch --detach <head_sha>` (no start commit). Its worktree is cleaned up after it
+finishes (clean, no commits: C5); that is fine, because its report is its reply, already saved, and its checks name the
+SHA. Logged and reported as `reduced coverage: same-vendor review (<reason>)`, never as a cross-model pass.
 
 ### 7.6 Waiting, launch check, stall, stop
 
-- After dispatch the coordinator writes `state.json` (with each agent id) and ends its turn; notifications wake it.
-  Never sleep or poll in a loop.
-- Launch check: the Agent result carries an agent id and no error. An outside review: after other writes, read its
-  output file once for the `thread.started` line. Missing or errored: restart once on the same tier.
+- After dispatch the coordinator writes `state.json` (with each agent id, and each outside review's background task id)
+  and ends its turn; notifications wake it. Never sleep or poll in a loop.
+- Launch check: the Agent result carries an agent id and no error. An outside review: after other writes, read the
+  background command's output once for the `thread.started` line and store the `thread_id`. Missing or errored: restart
+  once on the same tier, never while the first launch's state is unknown (check the task is gone first).
 - Stall: as orca; before calling it, check the worktree (`git -C <wt> log -1`, report, `ask.md`). Stop a live stalled
-  agent with `TaskStop`, then retry from its last commit.
+  agent with `TaskStop`, confirm it stopped, then retry from its last commit in a new worktree.
 
 ### 7.7 Names
 
@@ -243,7 +265,7 @@ as `reduced coverage: same-vendor review (<reason>)`, never as a cross-model pas
 - Roster `~/.orchestrator-claude/roster.json`.
 - Coordinator-created (review) worktrees `~/.orchestrator-claude/worktrees/<repo-slug>/<name>`; never under `%TEMP%`.
 - Worker files `.orchestrator-claude/report.md` and `.orchestrator-claude/ask.md` in the worker's worktree
-  (info/exclude); outside reviews also `last.md`.
+  (info/exclude); outside reviews also `last.md`. These are working copies; the durable copies are in the run dir (9.4).
 
 ## 8. Design: orchestrator-codex
 
@@ -269,49 +291,62 @@ session in a worktree you create at its base."
    -s workspace-write --json -o <wt>/.orchestrator-codex/last.md "Reply with the word READY."`; pass = `thread.started`
    and `READY`. Then remove that worktree. Refused or failing: stop and tell the user why the skill needs it; never fall
    back to writers in the shared workspace.
-5. Escalation rules (condition 4): the coordinator requests each escalated command with a `justification`. It may
-   offer a `prefix_rule` only for the narrowest stable prefixes (`["git","worktree","add"]`, `["codex.cmd","exec","-C"]`
-   or `["codex","exec","-C"]`, `["claude","-p"]`); the launched command always fixes `-s workspace-write` (outside
-   reviews: `--permission-mode dontAsk` with an explicit `--allowedTools`). Never `--dangerously-bypass-approvals-and-sandbox`,
-   `danger-full-access`, `--approve-for-me` or `--dangerously-skip-permissions`. Persisting a rule beyond the session is
-   the user's choice: the coordinator asks (Gate class: global config).
+5. Escalation (condition 4 and wave-1 finding 2): every escalated command (worktree creation, launch, resume, outside
+   review) is a one-shot approval requested with a `justification`. The skill never offers a `prefix_rule`: a reusable
+   prefix would match any target or policy. The launched command always fixes `-s workspace-write`; outside reviews
+   get read tools only (8.7). Never `--dangerously-bypass-approvals-and-sandbox`, `danger-full-access`,
+   `--approve-for-me` or `--dangerously-skip-permissions`. Persisting any rule is the user's own choice (global config,
+   Gate class); the skill never proposes one.
 
 ### 8.4 Workers
 
 - Writers (lead, integrator) and every worker that runs checks: the coordinator creates the worktree at the exact base
-  (`git worktree add -b <run>-<workstream> <wt> <base_sha>`; reviewers `--detach <wt> <head_sha>`) and launches
-  `codex.cmd exec -C <wt> -s workspace-write --json -o <wt>/.orchestrator-codex/last.md -m <id> -c
-  model_reasoning_effort=<lvl> "Your brief is <path>. Read it and follow it exactly."` escalated. Never `--ephemeral`
-  (resume needs the session file). Record the `thread_id` from the first JSON line in `state.json` before the first poll.
+  (`git worktree add -b <run>-<workstream> <wt> <base_sha>`; same-vendor reviewers `--detach <wt> <head_sha>`) and
+  launches `codex.cmd exec -C <wt> -s workspace-write --json -o <wt>/.orchestrator-codex/last.md -m <id> -c
+  model_reasoning_effort=<lvl> "Your brief is <path>. Read it and follow it exactly."` escalated, `yield_time_ms` 30000.
+  Never `--ephemeral` (resume needs the session file).
+- Handles: the launch call's own returned output (its yield) carries the first JSON line, `thread.started` with the
+  `thread_id`; if the launch returned before printing it, the first poll does. The coordinator writes the `thread_id`
+  and the exec session id to `state.json` before any wait. It never relaunches while the first launch's state is
+  unknown (session still open, or no `thread_id` seen and the session not confirmed exited).
 - A headless lead is a top-level Codex session: SDD's `spawn_agent` children inherit its worktree cwd and sandbox (X3).
 - Replies and follow-ups: write the text to `<run_dir>/briefs/<name>-reply<n>.md`, then escalated `codex.cmd exec
-  resume <thread_id> --json -o <wt>/.orchestrator-codex/last.md "Read <reply path> and follow it."`; cwd is kept (X11),
-  but the reply still opens with the re-entry line.
-- Read-only workers that run no checks: `spawn_agent` (`fork_turns: "none"`, `task_name` `<run>_<role>`, `model`,
-  `reasoning_effort`), message = the brief path line; replies via `followup_task`.
-- The brief's Start block has no base switch (the coordinator set the base); it still checks merge-base and `pwd`.
+  resume <thread_id> --json -o <wt>/.orchestrator-codex/last.md "Read <reply path> and follow it."`, only after the
+  previous exec session for that thread has exited; cwd is kept (X11), but the reply still opens with the re-entry line.
+- Read-only workers that run no checks: `spawn_agent` (`fork_turns: "none"`, `model`, `reasoning_effort`), message =
+  the brief path line; replies via `followup_task`. `task_name` is normalized to lowercase letters, digits and
+  underscores (X2), made unique per run (`<run>_<role>_<n>`, the run slug normalized the same way), and the handle the
+  spawn returns is written to `state.json`. Finish is a reply only; the coordinator saves it to `reports/<name>.md`.
+- The brief's Start block has no base switch (the coordinator set the base); it checks the toplevel is the worktree it
+  was given, merge-base and `pwd`, and fails closed with an ASK as in 7.3.
 - The Codex writer path (escalated launch from an interactive coordinator) is unverified until an interactive Codex
   run exists; README, scenarios and the final report say so.
 
 ### 8.5 Waiting
 
-Codex has no wake, so the coordinator stays in its turn while workers run. After each launch (`yield_time_ms` 30000) it
-polls every running exec session with an empty `write_stdin` (`yield_time_ms` up to 300000) and waits on spawned
-children with `wait_agent` (up to 3600000), doing its log and state writes between polls. On exit it reads the `-o`
-file. No wrapper scripts and no shell `sleep` loops. If its turn must end (user interrupt, compaction), 9.4 applies.
+Codex has no wake, so the coordinator stays in its turn while workers run. After each launch it polls every running
+exec session with an empty `write_stdin` (`yield_time_ms` up to 300000) and waits on spawned children with
+`wait_agent` (up to 3600000), doing its log and state writes between polls. On exit it reads the `-o` file and saves it
+(9.4). No wrapper scripts and no shell `sleep` loops. A headless worker dies with the coordinator session that launched
+it (X14), so the coordinator does not end its session while one runs; if it ends anyway (crash, interrupt), 9.4 applies.
 
 ### 8.6 Launch check, stall, stop
 
-- Launch check: the first poll shows `thread.started`; else restart once.
+- Launch check: `thread.started` in the launch output or the first poll; else confirm the session exited, then restart
+  once.
 - Stop a headless worker: launch it with `tty: true` and send Ctrl-C (`\u0003`) through `write_stdin`, then confirm the
   session exited (unverified, section 11). Spawned children: `interrupt_agent`.
 
 ### 8.7 Outside agent
 
-`claude -p --model <roster value> --effort <lvl> --permission-mode dontAsk --allowedTools Read Grep Glob Bash
+`claude -p --model <roster value> --effort <lvl> --permission-mode dontAsk --allowedTools Read Grep Glob
 --output-format json "Your brief is <path>. Read it and follow it exactly."` with `workdir` = the review worktree,
-escalated (X13: unverified escalated). Missing, refused or failing after one restart: a same-vendor fallback reviewer
-(headless `codex exec` in a review worktree, a different and higher tier when the roster has one), logged and reported
+escalated (X13: escalated form not run). Read tools only: no Bash, Edit or Write, because an escalated process could
+otherwise write into the user's checkout by absolute path. The reviewer reviews by reading; the coordinator runs the
+brief's `Verify with:` commands itself, inside its own sandbox, in the review worktree at the reviewed SHA, and logs
+them coordinator-run next to the review. The reviewer's report is the JSON result's text, which the coordinator saves
+into `reports/`. Missing, refused or failing after one restart: a same-vendor fallback reviewer (headless `codex exec`
+in a detached review worktree, a different and higher tier when the roster has one), logged and reported
 `reduced coverage: same-vendor review (<reason>)`.
 
 ### 8.8 Names
@@ -350,6 +385,11 @@ Orca's `## Validating a report`, with the report path `.orchestrator-<vendor>/re
 <worktree> rev-parse HEAD`, porcelain listing only `.orchestrator-<vendor>/`, and "send back" = SendMessage or
 `codex exec resume` with a fix-up file. No layer 3: the coordinator re-runs `Verify with:` in the worker's worktree.
 
+Reviewers, challengers and lenses (both skills) run detached at the exact reviewed SHA with no start commit; their
+report is their final reply or `-o` file, saved into `reports/` as soon as they exit; their head SHA is the reviewed
+SHA and every green result must name it. Specialists, research and advisor workers finish with a reply only (no report
+file, `Base: none`); the saved reply is validated for the Finish fields that apply (Status, Result, Unverified).
+
 A worker turn that ends with neither an `ASK` block nor a complete report is "stopped without reporting": read the
 worktree (`git log`, status, report and ask files), send one follow-up (re-entry line, what is missing); if that also
 ends without either, apply the stall triggers.
@@ -359,16 +399,23 @@ ends without either, apply the stall triggers.
 Lifetime rules (condition 3):
 - Write each worker's handle (Claude agent id; Codex `thread_id` or task name), mechanism, worktree and branch into
   `state.json` before ending the turn (Claude) or before the first poll (Codex).
-- Durable state is the branch, the worktree, the report and ask files, and a Restart block; handles are conveniences.
+- Durable state lives in the run dir, not in ignored worktree files: at every handoff (each ASK, each report, each
+  reviewer exit) the coordinator copies the ASK text and its context file to `briefs/<name>-ask<n>.md`, every report to
+  `reports/<name>.md`, and the branch and head SHA to `state.json`. Handles are conveniences.
+- Missing worktree (swept, deleted, or a crash): reconstruct it from the branch, never from memory: a new worktree at
+  the branch head (Claude: a fresh Agent with `isolation: "worktree"` whose Start block switches to `<branch head SHA>`
+  on a new `-retry<n>` branch; Codex: `git worktree add -b <branch>-retry<n> <wt> <branch head SHA>`), plus a Restart
+  block built from the run dir copies.
 - Claude: agent ids work for SendMessage within the coordinator session (C6); assume none survive into a new session.
 - Codex: a `thread_id` is resumable with `codex exec resume` from any later session (session files persist; never
   `--ephemeral`); exec session ids and spawned children do not survive the coordinator's session. A headless worker
-  dies with the coordinator session that launched it (X14): the coordinator never ends its session while one runs;
-  after a crash it resumes the worker with `codex exec resume <thread_id>` and the re-entry line, from the worktree state.
-- Liveness unverifiable (no notification or exec session to read, no report, worktree changing or unknown): never start
-  a second agent on the same worktree. Wait one wake or poll round; check `git -C <wt> log -1` twice a few minutes apart;
-  only when it is unchanged and no session can be reached, treat it as lost (Hard): start a new worker in a new
-  worktree from its last commit with a Restart block.
+  dies with the coordinator session that launched it (X14): the coordinator never ends its session while one runs.
+- Same-worktree resume only after confirmed exit: the coordinator resumes a thread in its worktree (`codex exec resume`,
+  or SendMessage on Claude) only when the old process is confirmed gone (the exec session reported exit, `TaskStop`
+  succeeded, or the notification arrived). After a crash with no such confirmation, liveness is unverifiable.
+- Liveness unverifiable (no notification or exec session to read, exit not confirmed): leave that worktree untouched,
+  never start or resume a second agent in it, log and report it. Recovery is the Restart procedure in a NEW worktree
+  from the branch's last commit (Hard decision, logged), never in the old one.
 
 `state.json`:
 
@@ -386,7 +433,7 @@ Lifetime rules (condition 3):
 `mechanism`: `agent` or `bash-codex` (Claude); `codex-exec`, `spawn` or `claude-p` (Codex). Resume (`resume`, a new
 session, or after compaction): find runs with `phase != "done"` under the skill's run root; per workstream read the
 worktree; a report present means validate it; reachable (Claude: same-session agent id; Codex: `codex exec resume`)
-means ask for status with the re-entry line; otherwise apply the liveness rule above.
+(exit confirmed) means resume with the re-entry line; otherwise apply the liveness rule above.
 
 ### 9.5 Model routing
 
@@ -395,9 +442,11 @@ orca. One roster per skill, same schema; agents `claude` and `codex`. Fill rule:
 `~/.codex/models_cache.json` (orca's rule); Claude has no checkable cache, so without user entries its tiers stay empty.
 Condition 5: on the Agent path a tier value must be one the session's own Agent schema lists for `model` (today an
 enum of aliases, C3); other values are passed only to `claude -p --model`. A value the Agent tool rejects is dropped
-from the roster, logged, and the worker restarts on `inherit`. Empty tiers put every role on `inherit` (Agent) or omit
-`--model` (`claude -p`, `codex exec`); the coordinator logs `model: inherit (no roster tiers)` once per run and the
-README says so. The skills write no ids, no alias-to-tier mapping and no model family.
+for the Agent path only: the coordinator records the rejection (`roster.json` field `rejected`, per mechanism), keeps
+the user's entry (it may be valid for `claude -p`), logs it, and restarts the worker with the `model` parameter omitted
+(the agent default; `inherit` is passed only if the live schema lists it). This amends condition 5 (wave-1 finding 10).
+Empty tiers put every role on the agent default (Agent: `model` omitted; `claude -p` and `codex exec`: `--model`/`-m`
+omitted); the coordinator logs `model: inherit (no roster tiers)` once per run and the README says so. The skills write no ids, no alias-to-tier mapping and no model family.
 
 ### 9.6 DAG
 
@@ -414,8 +463,9 @@ As orca. Repo-answerable questions go to read-only workers (Claude: an Explore o
 - `tests/orchestrator-claude/check.sh`, `tests/orchestrator-codex/check.sh`: orca's checks adapted (exists, frontmatter,
   links, budget, english, no_heredoc, gate, routing, portable, contracts, research, review, records, skill_body,
   coordinator, audit_rules); `orca_live` replaced by `native` (platform required strings from sections 7-9); plus
-  `zero_orca` (case-insensitive `orca` anywhere in the skill files; `orchestration skill`, `worker-start`, `dispatch_id`,
-  `dispatch:`, `task-create`, `run-create`), `self_contained` (no path into another skill folder, no `../`), `safety`
+  `zero_orca` (case-insensitive `orca` anywhere in the skill files; `orchestration skill`, `orchestration worker-`,
+  `orchestration send`, `orchestration ask`, `worker-start`, `dispatch_id`, `dispatch:`, `task-create`, `run-create`,
+  `--spec-file`), each pattern proven by planting it in a temp copy, `self_contained` (no path into another skill folder, no `../`), `safety`
   (no bypass flag named except inside a "never" sentence), and `readme` (both skills documented in all three READMEs).
 - `tests/orchestrator-<vendor>/mutation.sh`: copies the skill and README set to a temp dir, plants each forbidden string
   and removes each new required string one at a time, asserts `check.sh` fails each time; output saved as
@@ -429,9 +479,13 @@ As orca. Repo-answerable questions go to read-only workers (Claude: an Explore o
 
 ## 11. Unverified and open risks
 
-- Interactive Codex coordinator: the escalated launch prompts the user; one approval per `prefix_rule` not exercised
-  (X8 covers exec mode only). The Codex writer path stays unverified until an interactive run.
-- `claude -p` launched escalated from Codex (X13): not run.
+- Interactive Codex coordinator: each escalated launch, resume and review prompts the user once (no `prefix_rule`); not
+  exercised (X8 covers exec mode only). The Codex writer path stays unverified until an interactive run.
+- `claude -p` launched escalated from Codex (X13): not run; nor `--allowedTools Read Grep Glob` with no Bash in a review.
+- Codex coordinator running the brief's checks itself in its sandbox at the reviewed SHA: tool caches and network
+  needs of real test suites under `workspace-write` not exercised.
+- Identity check and fail-closed Start block: designed from probes A-D; the failure path itself not run.
+- Agent tool rejecting a roster value and the restart with `model` omitted: not run.
 - Stopping a headless `codex exec` with Ctrl-C through `write_stdin` on a `tty: true` session: not run.
 - Nested Claude subagents' cwd (C9): mitigated by the re-entry check in implementer prompts.
 - Claude Code's sweep (C5) may remove a lead's worktree after `cleanupPeriodDays`; branches live in the common `.git`,
