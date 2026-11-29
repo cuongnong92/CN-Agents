@@ -206,7 +206,7 @@ check_coordinator() {
            'status --porcelain' "re-run the brief's \`Verify with:\`" 'names who ran the command' \
            'claim, not evidence' 'At most 2 layer-0 waves per document' 'one fresh challenger on `<old>..<new>`' \
            'finding -> verdict' 'one-line reason per Critical or Important finding' 'Consult the advisor in this turn' \
-           "never rely on Orca's auto-release" 'This ruling overrides any decision'; do
+           "never rely on Orca's auto-release" 'This ruling overrides any decision' 'must re-ask at its new head' \n           'one sanctioned exception'; do
     grep -qF -- "$t" "$f" || fail coordinator "coordinator-checks.md missing '$t'"
   done
 }
@@ -234,7 +234,7 @@ check_audit_rules() {
     grep -qF -- "$t" "$f" || fail audit_rules "review-and-parallel.md missing '$t'"
   done
   f="$SKILL_DIR/references/run-records.md"
-  for t in '"fixed_by"' 'each approval reply' 'from the shell clock at write time'; do
+  for t in '"fixed_by"' 'each approval reply' 'from the shell clock at write time' 'never with a heredoc'; do
     grep -qF -- "$t" "$f" || fail audit_rules "run-records.md missing '$t'"
   done
 }

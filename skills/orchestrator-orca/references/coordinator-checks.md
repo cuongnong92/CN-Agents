@@ -17,10 +17,10 @@ After every `worker-start`, in any step (leads, challengers, reviewers, lenses, 
 
 1. Do your other writes first (`state.json`, the log), so about a minute passes. Then read once: `ORCA orchestration worker-read --dispatch <dispatch_id> --source terminal`.
 2. Stage `input_accepted` alone is no proof either way; the terminal tail shows whether the agent is working.
-3. Brief still sitting unsubmitted in the input: send Enter once, `ORCA terminal send --terminal <handle> --enter` (handle from `worker-show`), log it `Mechanical`, and read again.
+3. Brief still sitting unsubmitted in the input: send Enter once, `ORCA terminal send --terminal <handle> --enter` (the worker's terminal handle, from `worker-show --json`), log it `Mechanical`, and read again. This single Enter is the one sanctioned exception to never typing into another agent's input; everything else goes through `orchestration send`.
 4. Still idle: restart once on the same tier (`## Escalation` in `references/model-routing.md`).
 
-Log `launch confirmed: <name>`. A worker that started but shows no activity is a stall trigger (`references/review-and-parallel.md`).
+Log `launch confirmed: <name>`. A worker still idle after the Enter and the restart is a stall trigger (`references/review-and-parallel.md`).
 
 ## Validating a report
 
@@ -32,7 +32,7 @@ Do this before acting on any `worker_done`:
 4. Every green names its command and the SHA it ran at, and that SHA is the head SHA.
 5. Status matches the `--outcome`, and `Also changed` agrees with the diff.
 6. Writing workers: `git -C <worktree> status --porcelain` lists nothing but `.orchestrator-orca/`; log its output verbatim.
-7. Runs without layer 3 (trivial, small): re-run the brief's `Verify with:` yourself at the head SHA, in the worker's worktree, before accepting; log the counts as coordinator-run.
+7. No layer 3 on this branch (trivial and small runs, or an outside review skipped or `UNAVAILABLE`): re-run the brief's `Verify with:` yourself at the head SHA, in the worker's worktree, before accepting; log the counts as coordinator-run.
 
 On any gap, send the worker back and list the missing items. Never fill them in yourself.
 
@@ -47,9 +47,9 @@ Who ran it: every count you log or report names who ran the command (lead, revie
 Standard and large leads ask you to approve their spec, then their plan; each document gets layer 0. Standard and large runs: first start one read-only challenger (agent, tier, effort: `references/model-routing.md`) in its own `new-child` worktree on the lead's head, with the `## Reviewer brief` (`references/worker-contracts.md`): the document as `{{target}}`, the clarified brief as `{{inputs}}`, and in `{{in_scope}}` missed requirements, crossed non-goals, risky approach, hidden assumptions, simpler alternative. Log it in `reviews` with the ask's message id; end your turn. On its report:
 
 1. Validate it, then classify each finding as in layer 3 (`references/review-and-parallel.md`), with a one-line reason per Critical or Important finding in the log or reply; never a blanket "all valid".
-2. Consult the advisor in this turn, then reply: approve (citing the ask's message id), or the findings to fix first, blocking ones marked.
+2. Consult the advisor in this turn, then reply: approve (citing the ask's message id), or the findings to fix first, blocking ones marked, and that the lead must re-ask at its new head before continuing past that document.
 
-Re-check after "fix first": the lead re-asks at a new head. If any Critical finding needed a redesign, start one fresh challenger on `<old>..<new>`, as above. Otherwise read `git diff <old>..<new>` against each blocking finding yourself and log `finding -> verdict` per finding. A self-reported fix table is a claim, not evidence. At most 2 layer-0 waves per document; anything still open after that is a Hard decision (rule the fix, or approve with logged accepted risks).
+Re-check after "fix first": never let the lead proceed without that re-ask. If any Critical finding needed a redesign, start one fresh challenger on `<old>..<new>`, as above. Otherwise read `git diff <old>..<new>` against each blocking finding yourself and log `finding -> verdict` per finding. A self-reported fix table is a claim, not evidence. At most 2 layer-0 waves per document; anything still open after that is a Hard decision (rule the fix, or approve with logged accepted risks).
 
 A later change to an approved spec or frozen contract is Hard: the lead asks first; check its diff as above.
 

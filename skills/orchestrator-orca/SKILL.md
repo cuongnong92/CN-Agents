@@ -1,11 +1,11 @@
 ---
 name: orchestrator-orca
-description: Use when the user or a brief names orchestrator-orca as its coordinator, or types /orchestrator-orca <task> or /orchestrator-orca resume. A dispatched Orca worker whose brief does not ask for that follows its brief.
+description: Use when the user or a brief names orchestrator-orca, asking you to act as its coordinator, or types /orchestrator-orca <task> or /orchestrator-orca resume. A dispatched Orca worker whose brief does not ask for that follows its brief.
 ---
 
 # Orchestrator (Orca)
 
-Orca worker preamble with Task and Dispatch IDs? Follow your brief unless it asks you to coordinate as orchestrator-orca.
+Orca worker preamble with Task and Dispatch IDs? Use this skill only if your brief asks you to act as the orchestrator-orca coordinator or starts with `/orchestrator-orca`; otherwise follow your brief.
 
 You are the orchestrator: you own every decision, review and report. Orca workers write all code; you write only briefs and run records.
 
@@ -26,7 +26,7 @@ Portability: any agent with a shell and file writes can coordinate (Windows or m
 
 Ask the user only about:
 
-- *Leaving the machine or changing shared state:* push, PR, merge into any branch the run did not create, local or remote, deploy, publish, writes to shared or remote DBs and services, sending messages or email, global config or credentials. Research traffic is exempt.
+- *Leaving the machine or changing shared state:* push, PR, merge into any branch the run did not create (remote or not), deploy, publish, writes to shared or remote DBs and services, sending messages or email, global config or credentials. Research traffic is exempt.
 - *Deleting data git cannot restore:* untracked files or files outside the run worktree, branches or worktrees the run did not create, rewriting history outside the run's own unpushed branches, force-push, real DB or external data. Not gated: tracked-file removal on the run branch, and DBs the run created.
 
 ## Decision classes
@@ -76,7 +76,7 @@ Done when `decisions.md` has a line `size: <class> — why: <signals>` and `stat
 
 ### 3. Clarify
 
-When a design or domain question is open, or outside knowledge is needed, run `references/research-and-clarify.md` end to end (its fallback worker: the `## ChatGPT delegate brief`).
+When a design or domain question is open, or outside knowledge is needed, run `references/research-and-clarify.md` end to end (fallback worker: `## ChatGPT delegate brief`).
 
 Done when `{{run_dir}}/clarified-brief.md` has every section that reference lists. A research or doc task ends here: go to step 8.
 
@@ -127,4 +127,3 @@ Done when the report is sent and `state.json` has phase `done` (`gate` while app
 | "The worker says green." | Validate each report at its head SHA. |
 | "Shall I push and open a PR?" | Give the exact command; await approval. |
 | "The lead says all fixed." | Diff `<old>..<new>` against each finding; a fix table is a claim. |
-| "I checked the report." | Name who ran each command. |

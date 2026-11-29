@@ -21,11 +21,11 @@ Contents:
 | `frontier.md` | Every self-grill frontier round, with each question's route (`references/research-and-clarify.md`). |
 | `clarified-brief.md` | The research and clarify outcome. |
 
-Create the directory, `decisions.md` and `state.json` at step 1 (Start), before any dispatch. In the same step, for every run of every size, run `ORCA orchestration run-create --environment local --objective "<task>"` and put its id in `run_id`. Every later `worker-start`, `task-create`, `task-list` and `worker-list` passes `--environment local --run <run_id>`.
+Create the directory, `decisions.md` and `state.json` at step 1 (Start), before any dispatch. In the same step, for every run of every size, run `ORCA orchestration run-create --environment local --objective "<task>"` and put its id in `run_id`. Every later `worker-start`, `task-create`, `task-list` and `worker-list` passes `--environment local --run <run_id>`. Write every run record and brief (`decisions.md`, `state.json`, briefs, saved reports) with your file-writing tool, never with a heredoc or a script fed by one.
 
 ## decisions.md
 
-One line per entry, appended in time order, in the template under `## Log` in SKILL.md: shell-clock times, written with your file tool (rewrite or Edit), never a heredoc. Re-read that template after a compaction or resume.
+One line per entry, appended in time order, in the template under `## Log` in SKILL.md: shell-clock times, written with your file tool (rewrite or Edit). Re-read that template after a compaction or resume.
 
 - Mechanical entries are optional; Taste, Hard and Gate entries are required.
 - Hard entries name the advisor consult made in the same turn (or the advisor-fallback worker's report) and its view; earlier or conditional advice does not count.
