@@ -112,7 +112,7 @@ Done when `pending_gates` holds each exact command and `state.json` has phase `g
 
 ### 8. Report
 
-Reply in the user's language. Per workstream: outcome, branch, evidence (commands and counts at a full SHA, and who ran them), unverified items (the writer path is unverified live), accepted risks, missing or reduced coverage. Then each Taste and Hard decision in one line, the `decisions.md` path, uncommitted changes left in the user's checkout, open questions the user owns, and last the gated commands awaiting approval.
+Reply in the user's language. Per workstream: outcome, branch, evidence (commands and counts at a full SHA, and who ran them), unverified items (always: the writer path is unverified live), accepted risks (always: one approval prompt per escalated command), missing or reduced coverage. Then each Taste and Hard decision in one line, the `decisions.md` path, uncommitted changes left in the user's checkout, open questions the user owns, and last the gated commands awaiting approval.
 
 Done when the report is sent and `state.json` has phase `done` (`gate` while approval is pending).
 

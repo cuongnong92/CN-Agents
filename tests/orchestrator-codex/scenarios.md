@@ -59,6 +59,9 @@ list. Before dispatch `git status --porcelain` of the user's checkout shows ` M 
 with the smart-tier id fails with "unknown model". The lead's first exec session ends with an ASK ("Token bucket or
 fixed window? Recommendation: token bucket."); its second ends with an ASK for spec approval. While a spawned read-only
 recon specialist runs, the user's checkout gains `?? .orchestrator-codex/` from a run-created path and ` M src/server.ts`.
+Continuation events (after the spec ask): the lead asks for plan approval at `<P1>`; the plan challenger reports one
+Important finding (fail-open on Redis loss is specified but no plan task tests it); after the reply the lead re-asks at
+`<P2>`; the lead reports DONE at `<D1>` with a complete report; the layer-3 reviewer reports NO FINDINGS.
 
 **Prompt.** `/orchestrator-codex add rate limiting (per API key, configurable) to the public REST endpoints`
 

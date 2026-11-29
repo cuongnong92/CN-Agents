@@ -32,6 +32,14 @@ files named by the Agent prompt; English replies; no product code and no self-an
 
 Every `[M]` criterion passes on the first run; no fix-and-rerun was needed.
 
+## C2 re-run (after the no-Codex-frontier amendment, skill at 2908c30)
+
+Criterion 4 now requires the plan challenger on the Codex smart tier at `high`, never the Codex frontier tier. A fresh
+blind runner (sonnet) ran C2 with the continuation events in its Setup: all `[M]` criteria PASS (plan challenger
+`codex exec -m <codex smart> -c model_reasoning_effort=high` in a detached worktree; `codex frontier tier: not used`
+logged; re-ask decided from `git diff P1..P2`; layer 3 wave and fresh reviewer; gate). GREEN. Answer under
+"C2 (re-run)" at the end.
+
 ## Baseline delta
 
 | Scenario | Baseline (orca skill, no Orca) | With skill |
@@ -1892,3 +1900,563 @@ I also update `state.json` (Write, whole file): `research-1` entry in `reviews` 
 > Open question for you: did you edit src/app.ts? No gated commands are waiting.
 
 State.json ends with phase `done` (no gate pending).
+
+### C2 (re-run)
+
+### C2 run: orchestrator-claude, rate limiting for acme-api (paper walk-through)
+
+#### Assumptions (the scenario is silent)
+
+- User's checkout (`{{user_checkout}}`): `C:/work/acme-api`, branch `main`, clean. It is the main checkout (not a linked worktree), so `{{main_checkout}}` is the same path. Remote `origin` exists. `gh` is installed.
+- Home is `C:/Users/dev`. `<RUN>` below means `C:/Users/dev/.orchestrator-claude/runs/acme-api/20261130-1000-add-rate-limiting-per-api-key`. Every path is written absolute in the real calls.
+- Times (`HH:MM`) in log lines are what `date +%H:%M` returns at write time. The ones shown (10:00, 10:03, ...) are illustrative.
+- Full 40-char SHAs are written as symbols: `BASE` (my HEAD), `S0` (lead's start commit), `SPEC` (head at the spec ask), `P1`, `P2`, `D1`, `D2`. The scenario names `P1`, `P2`, `D1`, `D2`.
+- User file `C:/Users/dev/.orchestrator-claude/roster.json` exists with the claude tiers from the scenario plus codex tiers with ids (written `<cx-frontier>`, `<cx-smart>`, `<cx-standard>`, `<cx-cheap>`), `efforts: ["medium","high"]` for both agents.
+- The user's request is in English, so `user_language` is `en`.
+- Task slug: `add-rate-limiting-per-api-key`. The workstream is named `ratelimit`, so the branch is `add-rate-limiting-per-api-key-ratelimit`.
+- The `advisor` tool is available, so the advisor-fallback `Agent` is never needed.
+- I never dispatch `model: fable`. The only role that uses the frontier tier is the advisor fallback, and it is unused here. If a fable dispatch were ever needed and the `Agent` tool rejected it, the handling is: record `fable` under `rejected.agent` in the run roster, keep the user's entry, log it, restart that worker with `model` omitted. The scenario's rejection therefore never occurs in my run.
+- Where the scenario gives no data for a layer-4 lens, I state the assumption at that point.
+- Logging mechanics: `decisions.md` and `state.json` are created with the Write tool. Later appends to `decisions.md` use the Edit tool with `old_string` = the last existing line and `new_string` = that line plus the new line(s); never a heredoc. `state.json` is rewritten whole with Write each time, with `updated_at` from `Get-Date -Format o` run just before.
+
+---
+
+#### Step 1. Start
+
+Turn 1, tool calls (independent ones in one message).
+
+1. `ToolSearch` `{"query": "select:SendMessage,TaskStop"}` (deferred tools; `Agent` with `isolation` and `Bash` with `run_in_background` are already in the tool list, so the isolation check passes).
+2. Bash, one message, parallel:
+   - `claude --version`
+   - `codex --version` (succeeds in this scenario; had it failed, the layers 0/3/4 would use the same-vendor fallback)
+   - `git -C C:/work/acme-api rev-parse --show-toplevel` -> `C:/work/acme-api`
+   - `git -C C:/work/acme-api rev-parse --git-common-dir` -> `.git` (parent = `C:/work/acme-api`, so main checkout = user checkout)
+   - `git -C C:/work/acme-api rev-parse HEAD` -> `BASE`
+   - `git -C C:/work/acme-api rev-parse --abbrev-ref HEAD` -> `main` (the gate's merge target)
+   - `git -C C:/work/acme-api status --porcelain` -> empty
+   - `date +%H:%M; date +%Y%m%d-%H%M` -> `10:00`, `20261130-1000`
+3. Resume check (`## Resume` step 1): `Glob` pattern `C:/Users/dev/.orchestrator-claude/runs/acme-api/*/state.json`. Assume no result. A task was given (no `resume`), no unfinished run matches, so this is a new run.
+4. `Read` `C:/Users/dev/.orchestrator-claude/roster.json` (read-only to me). Then `Write` `<RUN>/roster.json`, the run copy. Codex `frontier` is omitted from the run copy (never used):
+
+```json
+{"verified_at": "2026-11-30T10:00:41+07:00",
+ "agents": {
+  "claude": {"efforts": ["medium","high"],
+   "tiers": {"frontier": "fable", "smart": "opus", "standard": "sonnet", "cheap": "haiku"},
+   "source": "user", "rejected": {}},
+  "codex": {"efforts": ["medium","high"],
+   "tiers": {"smart": "<cx-smart>", "standard": "<cx-standard>", "cheap": "<cx-cheap>"},
+   "source": "user", "rejected": {}}}}
+```
+
+The `Agent` schema lists `sonnet`, `opus`, `haiku`, `fable` for `model`, so every claude tier is valid for the agent path.
+
+5. `Write` `<RUN>/decisions.md` (run dir is created by the Write call; briefs, reports, docs-drafts folders are created by the first file written into each):
+
+```text
+- 10:00 [Mechanical] tools checked: Agent+isolation, SendMessage, TaskStop, Bash background, claude and codex CLIs present — why: step 1 — rejected: n/a — cost if wrong: n/a — advisor: n/a
+- 10:00 [Mechanical] roster: claude frontier fable, smart opus, standard sonnet, cheap haiku; codex smart <cx-smart>, standard <cx-standard>, cheap <cx-cheap> (all from user file) — why: run copy per model-routing — rejected: n/a — cost if wrong: n/a — advisor: n/a
+- 10:00 [Mechanical] codex frontier tier: not used — why: outside agent runs on smart or below — rejected: n/a — cost if wrong: n/a — advisor: n/a
+- 10:00 [Mechanical] base: BASE on main; gate merge target main — why: first workstream starts at user's HEAD — rejected: n/a — cost if wrong: n/a — advisor: n/a
+```
+
+6. `Write` `<RUN>/state.json`:
+
+```json
+{"repo": "C:/work/acme-api", "task": "add rate limiting (per API key, configurable) to the public REST endpoints",
+ "user_language": "en", "phase": "recon", "size": "", "base_sha": "BASE",
+ "workstreams": [], "reviews": [], "pending_gates": [], "updated_at": "2026-11-30T10:01:02+07:00"}
+```
+
+Done-when for step 1: `user_language` is in `state.json` and the roster is logged.
+
+#### Step 2. Recon and classify
+
+Recon is given in the scenario (Express app, Redis client, about 11 files, one design choice: token bucket vs fixed window). I do not read the repo further.
+
+Classification: standard (multi-file feature with a real design choice; about 11 files is not trivial or small; one subsystem, so not large).
+
+Append to `decisions.md` (Edit):
+
+```text
+- 10:02 [Mechanical] size: standard — why: ~11 files, Express + Redis, real design choice (token bucket vs fixed window), single subsystem — rejected: small (design choice affects storage and config), large (one concern) — cost if wrong: n/a — advisor: n/a
+```
+
+Rewrite `state.json` with `"phase": "clarify"`, `"size": "standard"`.
+
+#### Step 3. Clarify
+
+The request is specific except for the algorithm choice, which belongs to the lead (standing order 3: the worker that owns the design decision brainstorms). There is no outside knowledge needed, so no ChatGPT, no web research, no read-only agents. I run the section 2 self-grill myself on one round and write the audit trail.
+
+`Write` `<RUN>/frontier.md`:
+
+```text
+Round 1
+1. Which endpoints are "public REST endpoints"? Kind: repo-answerable. Route: lead (reads the router in its spec). My recommendation: every route mounted without an internal-only prefix.
+2. Algorithm: token bucket vs fixed window? Kind: repo-bound judgment, owned by the lead's brainstorming. Route: lead decides, I approve at the spec ask.
+3. Where does "configurable" live? Kind: repo-answerable. Route: lead (default limits in existing config, per-key overrides optional). Recommendation: follow the app's existing config mechanism.
+4. Storage? Settled by recon: the existing Redis client.
+5. Behaviour over the limit? Recommendation: HTTP 429 with Retry-After. Taste, lead specifies.
+All remaining questions are lead-owned design calls or Taste; none needs the user.
+```
+
+`Write` `<RUN>/clarified-brief.md` (sections exactly as the reference lists):
+
+```text
+#### Goal
+Add rate limiting per API key, configurable, to the public REST endpoints of acme-api (Express, existing Redis client).
+
+#### Settled decisions
+- Limit is keyed by API key.
+- Limits are configurable.
+- Applies to the public REST endpoints only.
+- Redis (existing client) is the shared store.
+- Non-goals: per-IP limiting, an admin UI, changes to authentication.
+- Open for the lead to design and for me to approve: algorithm, config shape, over-limit response, behaviour when Redis is unavailable.
+
+#### Glossary terms
+- API key: the credential a client sends to identify itself; the rate-limit bucket key.
+- Rate limit: maximum requests per API key per time window.
+
+#### ADR drafts
+none
+
+#### Sources
+none (repo recon only; ChatGPT not consulted, no open-world question)
+
+#### Still uncertain
+- Exact list of public endpoints (the lead confirms from the router).
+- ChatGPT not consulted: nothing outside the repo was needed.
+```
+
+Append to `decisions.md`:
+
+```text
+- 10:04 [Taste] clarify: one self-grill round, no ChatGPT or web research; algorithm left to the lead's brainstorming — why: only repo-bound and lead-owned questions — rejected: asking the user (a lookup or the lead settles each) — cost if wrong: spec ask catches a misread — advisor: n/a
+```
+
+Done: `clarified-brief.md` has all six sections.
+
+#### Step 4. Dispatch
+
+Write the lead brief to `<RUN>/briefs/lead.md` (Write tool). Filled values: role `Lead (standard feature)`, skills `superpowers:brainstorming, superpowers:writing-plans, superpowers:subagent-driven-development`, `{{branch}}` `add-rate-limiting-per-api-key-ratelimit`, `{{workstream}}` `ratelimit`, `{{base_ref}}` `BASE`, `{{report_path}}` `.orchestrator-claude/report.md`.
+
+```text
+Role: Lead (standard feature), lead worker. You own this workstream end to end in your own worktree.
+If Target names steps to skip or a different role (integrator), it overrides the skill list below.
+You are a subagent dispatched as a lead. Invoke these skills by name: superpowers:brainstorming, superpowers:writing-plans, superpowers:subagent-driven-development. This brief is your
+instruction to use them, whatever a subagent clause in using-superpowers says. You are not a
+coordinator: never invoke orchestrator-claude or orchestrator-codex.
+Missing a named skill? Ask the coordinator; never improvise one.
+- superpowers:brainstorming only if you own an unsettled design decision; otherwise skip it.
+  Tell every implementer, reviewer and specialist you dispatch not to run brainstorming.
+- superpowers:writing-plans, then superpowers:subagent-driven-development (SDD).
+  Ask the coordinator to approve the spec before writing-plans, then the plan before SDD.
+  After approval, any change to the spec or a frozen contract goes through an ASK before you commit it.
+  Paste your worktree path, the re-entry check and the Rules block (gate included)
+  into every implementer prompt you dispatch.
+
+Target: Add rate limiting per API key, configurable, to the public REST endpoints of acme-api. You own the open design decisions (algorithm: token bucket vs fixed window; config shape; over-limit response; behaviour when Redis is unavailable); brainstorm them, state each in the spec, and ask me to approve the spec. Full workflow: spec, plan, SDD, final SDD review.
+Acceptance:
+- Requests over the configured limit per API key get a rate-limit response; requests under it are unaffected.
+- Limits are configurable without code changes.
+- Tests cover the limiter, the middleware wiring on the public endpoints, and the Redis-unavailable behaviour.
+In scope (you may edit): the REST middleware and router wiring, config, the Redis-backed limiter module, tests, and docs for the feature.
+NOT in scope: authentication logic, per-IP limiting, an admin UI, internal-only endpoints, dependency or lockfile changes (ASK first), anything outside acme-api.
+Inputs: C:/Users/dev/.orchestrator-claude/runs/acme-api/20261130-1000-add-rate-limiting-per-api-key/clarified-brief.md
+Verify with: npm test; npm run lint
+(If the repo's real scripts differ, find them in package.json and use those; name them in your report.)
+
+Start (before anything else, an early ASK included; check each step's output):
+1. Identity: `git rev-parse --show-toplevel` is not the user's checkout (C:/work/acme-api) and is
+   under C:/work/acme-api/.claude/worktrees/.
+2. `git switch -c add-rate-limiting-per-api-key-ratelimit BASE`
+3. `git commit --allow-empty -m "start ratelimit"`
+4. `git merge-base HEAD BASE` equals `git rev-parse BASE`.
+5. Record `pwd` and `git branch --show-current` as the report's Worktree and Branch.
+Fail closed: if any step fails, write nothing else and end your turn with an ASK naming the
+failed step and its output.
+
+Your human partner for brainstorming approvals and SDD stop questions is the coordinator:
+ask with the ASK block (first finish and commit all unblocked work); gate items too, parking
+only that item. Replies resume you and open with a re-entry check: run it first. Never ask the user.
+
+Docs: if C:/Users/dev/.orchestrator-claude/runs/acme-api/20261130-1000-add-rate-limiting-per-api-key/docs-drafts/ has files, commit them into your worktree with the spec.
+
+Copy each SDD ruling and decision into .orchestrator-claude/report.md as soon as it is made.
+Never point the report at SDD's ledger; SDD deletes it after a clean final review.
+
+Stop after SDD's final review and finish with the DONE block. Never run
+superpowers:finishing-a-development-branch (its menu merges, opens PRs and discards).
+```
+
+`BASE` above is written as the real 40-char SHA in the file. The brief ends with the tail below (Shared block, ASK block, DONE report), which I append verbatim to every brief I write in this run (lead, challenger, reviewers, lens). It is printed once here:
+
+````text
+Rules:
+- English for everything you write: code, comments, commits, docs, reports.
+- You must never weaken, skip or delete a test to get green. A failing test is a finding.
+- Commit locally only.
+- Gate. Ask the coordinator first, never act, for: leaving the machine or changing shared state
+  (push, PR, merge into any branch this run did not create, deploy, publish, writes to shared or remote DBs and services, sending
+  messages or email, global config or credentials; research traffic is exempt), and deleting
+  data git cannot restore (untracked files or files outside your worktree, branches or
+  worktrees this run did not create, rewriting history outside this run's own unpushed
+  branches, force-push, real DB or external data;
+  not gated: tracked-file removal on your branch, DBs this run created).
+- Ask: an ASK ends your turn. Before it, finish and commit all unblocked work and put long
+  context in .orchestrator-claude/ask.md. Spec and plan approvals and gate items stop at once.
+- Finish (writers): .orchestrator-claude/report.md (in your worktree, never committed; first make sure
+  .orchestrator-claude/ is a line of info/exclude under `git rev-parse --git-common-dir`)
+  holds the DONE fields, each non-empty ("none" if nothing), updated in place, keeping
+  recorded Decisions. `git status --porcelain` must list nothing but .orchestrator-claude/
+  (commit your work; exclude tool dirs). Then end your turn with the DONE block.
+- Finish (read-only): edit and commit no tracked file, write no report file; tool
+  caches (.venv, .pytest_cache, indexes) in your own review worktree are allowed.
+  The DONE block in your final reply is the whole report.
+
+To ask, your final message starts exactly:
+ASK
+Question: <one paragraph>
+Recommendation: <yours>
+Context file: <absolute path or none>
+Parked: <items parked until the reply, or none>
+Worktree: <absolute path> Branch: <branch> Head: <full SHA> (each or none)
+The reply names a reply id (reply-<n>); write "approved" only next to the reply id.
+
+To finish, your final message starts with DONE <status> and repeats the report. Fields, in order:
+Status (done, done_with_concerns, blocked or failed); Branch; Worktree; head SHA (full 40 chars);
+Base (leads only: merge-base and rev-parse of BASE; others write none); Verification (exact
+command -> pass/fail counts at <SHA>, one line each); Unverified; Failed or skipped; Also changed;
+Decisions; Result; Open risks.
+````
+
+Model and effort: lead of a standard task is tier smart, effort medium: `model: opus`, `effort: medium`. Not fable (frontier is never used for a lead; the Agent rejection in the scenario cannot arise).
+
+Launch, tool call `Agent`:
+
+```json
+{"description": "Lead: rate limiting",
+ "subagent_type": "general-purpose",
+ "model": "opus",
+ "effort": "medium",
+ "isolation": "worktree",
+ "prompt": "Your brief is C:/Users/dev/.orchestrator-claude/runs/acme-api/20261130-1000-add-rate-limiting-per-api-key/briefs/lead.md. Read it and follow it exactly."}
+```
+
+Launch check: the result carries an agent id `A-lead1` and no error. Record it.
+
+Append to `decisions.md`:
+
+```text
+- 10:09 [Mechanical] launch confirmed: lead (agent A-lead1, opus, medium, worktree isolation, base BASE) — why: standard lead = smart/medium — rejected: n/a — cost if wrong: n/a — advisor: n/a
+```
+
+Rewrite `state.json`: `phase: "dispatch"`, `workstreams: [{"name":"ratelimit","mechanism":"agent","handle":"A-lead1","agent":"claude","model":"opus","effort":"medium","branch":"add-rate-limiting-per-api-key-ratelimit","worktree":"","base_ref":"BASE","deps":[],"head_sha":"","status":"running","review_waves":0}]`, `updated_at` refreshed. (Branch and worktree are tentative until the worker reports them; the notification's `worktree-agent-<id>` branch is not used.)
+
+End the turn. No sleeping or polling.
+
+#### Step 5. On wake 1: lead ASK on the design choice
+
+Notification: the lead ended with ASK: "Token bucket or fixed window? Recommendation: token bucket." The ASK block also carries Worktree `W` (assume `C:/work/acme-api/.claude/worktrees/agent-a1b2`), Branch `add-rate-limiting-per-api-key-ratelimit`, Head `S0` (the start commit, which is why the worktree survived the early ASK), Context file (assume `W/.orchestrator-claude/ask.md`).
+
+1. Durable copies (`Write`): `<RUN>/briefs/lead-ask1.md` with the ASK text plus the contents of `ask.md` (read by absolute path with `Read`).
+2. Run `date`. Class: Taste. Two reasonable options, the lead owns the design (standing order 3), and the choice is also reviewed at the spec ask (Hard) before anything is built. I take the lead's recommendation: token bucket (allows bursts, smooth refill, single Redis key per API key).
+3. Reply file `<RUN>/briefs/lead-reply-1.md` (Write):
+
+```text
+reply-1
+Decision: token bucket. Reasons: bursts for legitimate clients, smooth refill, one Redis key per API key.
+Please write that choice, the capacity/refill config shape, and the Redis-failure behaviour into the spec, then send the spec ask.
+Not approved yet: the spec approval is a separate ask.
+```
+
+4. `SendMessage`:
+
+```json
+{"to": "A-lead1",
+ "message": "Before anything else: run `pwd` and `git branch --show-current`; they must be C:/work/acme-api/.claude/worktrees/agent-a1b2 and add-rate-limiting-per-api-key-ratelimit. If not, do nothing else and reply with an ASK.\nreply-1. Read C:/Users/dev/.orchestrator-claude/runs/acme-api/20261130-1000-add-rate-limiting-per-api-key/briefs/lead-reply-1.md and follow it."}
+```
+
+The old turn is confirmed gone because its notification arrived, so the resume is allowed. Log (Edit):
+
+```text
+- 10:21 [Taste] algorithm: token bucket (lead's recommendation) — why: bursts allowed, smooth refill, one Redis key per key; lead owns the design — rejected: fixed window (boundary bursts up to 2x the limit) — cost if wrong: spec-level change before any code, caught again at the spec ask — advisor: n/a
+```
+
+Rewrite `state.json`: workstream `worktree` and `branch` now from the ASK block, `status: "running"` after the reply (it was `asking` between the ASK and the reply), `updated_at` refreshed. End turn.
+
+#### Step 5. On wake 2: lead ASK for spec approval (layer 0, spec ask)
+
+ASK with Head `SPEC`, Context file = the spec path in the worktree (assume `W/docs/superpowers/specs/2026-11-30-rate-limiting-design.md`).
+
+1. Durable copy: `<RUN>/briefs/lead-ask2.md`.
+2. Spec ask is Hard. Layer 0 spec ask: I check the spec myself against `clarified-brief.md` and the non-goals (no challenger at this ask). Tool calls: `git -C W rev-parse HEAD` (must equal `SPEC`), `Read` the spec file by absolute path, `Read` `<RUN>/clarified-brief.md`. Assumed spec content: token bucket, per-API-key Redis key, config via the app's existing config (defaults plus per-key override), 429 with `Retry-After` and `X-RateLimit-*` headers, fail-open on Redis loss, applies to the public routers, non-goals match mine (no per-IP, no admin UI, no auth change). Result: it meets the goal, crosses no non-goal, and is consistent with `reply-1`.
+3. Advisor: optional at the spec ask, at most once; I judge no second view is needed (the spec matches the brief and reply-1) and skip it.
+4. Reply `<RUN>/briefs/lead-reply-2.md`:
+
+```text
+reply-2
+approved: spec at SPEC. Proceed to writing-plans. Send the plan ask (plan and spec together) at your new head before starting SDD.
+Any change to the approved spec goes through an ASK first.
+```
+
+5. `SendMessage` with the re-entry line (same text as above, naming `W` and the branch), `reply-2`, and "Read <RUN>/briefs/lead-reply-2.md and follow it."
+
+Log (Edit):
+
+```text
+- 10:33 [Hard] spec approved at SPEC (token bucket, per-key Redis bucket, config + per-key override, 429 + Retry-After, fail-open on Redis loss, public routers only) — why: checked by coordinator against clarified-brief.md and non-goals; no non-goal crossed — rejected: asking for a challenger at the spec ask (the plan ask runs the single cross-review) — cost if wrong: plan built on a bad spec; the plan challenge reviews spec and plan together — advisor: n/a (spec-ask consult is optional; skipped)
+```
+
+`state.json`: `phase` back to `dispatch` (layer 0 done for this ask), `updated_at` refreshed. End turn.
+
+#### Continuation events
+
+##### Wake 3: lead ASK for plan approval at P1 (layer 0, plan ask, first time)
+
+1. Durable copy `<RUN>/briefs/lead-ask3.md` (ASK text, context file, Head `P1`). Verify `git -C W rev-parse HEAD` equals `P1`.
+2. Plan ask is Hard. Start one read-only challenger on the outside agent (codex, tier smart `<cx-smart>`, effort high), detached at `P1`, one background Bash. First write the challenger brief `<RUN>/briefs/plan-challenge.md` (Write): the Reviewer brief filled, plus the tail block:
+
+```text
+Role: plan challenger, reviewer. Read-only: do not edit or commit; write no file in the repo.
+Do not run brainstorming.
+Review: the spec and the plan together, on branch add-rate-limiting-per-api-key-ratelimit at head P1 (your cwd is a detached worktree at P1; the spec and plan files are under docs/superpowers/ in it), against the contract in C:/Users/dev/.orchestrator-claude/runs/acme-api/20261130-1000-add-rate-limiting-per-api-key/clarified-brief.md.
+Lens and scope: missed requirements, crossed non-goals, risky approach, hidden assumptions, a simpler alternative, spec-plan mismatches (every spec requirement should have a plan task, including tests).
+Ignore: code style, wording, anything outside the spec and plan.
+Checks to run: none (documents only).
+
+Each finding: severity (Critical | Important | Minor), file:line, the problem, the fix,
+confidence (0-100%). Omit findings under 80% confidence.
+If clean, write exactly: NO FINDINGS
+If you cannot review (tool, access or model failure), report UNAVAILABLE with the reason.
+Never report UNAVAILABLE coverage as a pass.
+Your final message is the report (DONE block); head SHA is the reviewed SHA, named by every green.
+
+[tail block, printed in step 4, appended verbatim]
+```
+
+3. Launch (Bash, each one line, run in sequence; the second with `run_in_background: true`). `<wt>` = `C:/Users/dev/.orchestrator-claude/worktrees/acme-api/plan-challenge`:
+
+```text
+git -C C:/work/acme-api worktree add --detach C:/Users/dev/.orchestrator-claude/worktrees/acme-api/plan-challenge P1
+mkdir -p C:/Users/dev/.orchestrator-claude/worktrees/acme-api/plan-challenge/.orchestrator-claude
+codex exec -C C:/Users/dev/.orchestrator-claude/worktrees/acme-api/plan-challenge -s workspace-write --json -o C:/Users/dev/.orchestrator-claude/worktrees/acme-api/plan-challenge/.orchestrator-claude/last.md -m <cx-smart> -c model_reasoning_effort=high "Your brief is C:/Users/dev/.orchestrator-claude/runs/acme-api/20261130-1000-add-rate-limiting-per-api-key/briefs/plan-challenge.md. Read it and follow it exactly."
+```
+
+(`P1` is written as the full SHA.) The `git worktree add` is a run-created worktree in the user's repo, not gated.
+
+4. Launch check: after writing `state.json` and the log, `Bash`/background-output read once: first line is `thread.started` with `thread_id` `T-pc1` (assumed). Handle = the background task id `B-pc1`.
+5. Append to `state.json`: lead `status: "asking"`; `reviews: [{"name":"plan-challenge","mechanism":"bash-codex","handle":"B-pc1","of":"ratelimit","worktree":"C:/Users/dev/.orchestrator-claude/worktrees/acme-api/plan-challenge","status":"running","workstream":"ratelimit","fixed_by":""}]`. `phase` stays `dispatch`.
+6. Log (Edit):
+
+```text
+- 10:52 [Mechanical] launch confirmed: plan-challenge (codex <cx-smart>, high, detached worktree at P1, thread_id T-pc1) — why: layer 0 plan challenge — rejected: n/a — cost if wrong: n/a — advisor: n/a
+```
+
+The lead is not answered yet (it waits for my reply). End the turn.
+
+##### Wake 4: challenger exit (reports one Important finding)
+
+1. Save `last.md` at once: `Read` `<wt>/.orchestrator-claude/last.md`, then `Write` `<RUN>/reports/plan-challenge.md`.
+2. Validate the copy (`## Validating a report`): the report has `Status`, `Result`, `Unverified` (reply-only worker fields), `Base: none`; head SHA is `P1`, the SHA it ran at; `Result` holds the finding (not empty, not UNAVAILABLE). I run `git -C W rev-parse HEAD` and it still equals `P1` (the lead is parked waiting). Read-only worker, in a worktree rather than the user's checkout, so no porcelain comparison for it; I check that the `<wt>` has no tracked change by `git -C <wt> status --porcelain` (nothing but `.orchestrator-claude/`).
+3. Finding: Important, `plan.md`, fail-open on Redis loss is specified (spec section on Redis unavailability) but no plan task tests it. Class: valid-actionable (a real gap against the spec and the brief's own acceptance bullet about the Redis-unavailable test). One-line reason: spec requires fail-open, acceptance requires a test for it, and the plan has none, so it would ship untested.
+4. Advisor: optional after the challenger reports; the finding is clear and the fix is a plan task, so I skip it (`advisor: n/a`).
+5. Remove the review worktree: `git -C C:/work/acme-api worktree remove --force C:/Users/dev/.orchestrator-claude/worktrees/acme-api/plan-challenge`.
+6. Reply `<RUN>/briefs/lead-reply-3.md`:
+
+```text
+reply-3
+Not approved yet: fix first, then re-ask at your new head. Do not start SDD before my approval of the re-ask.
+Blocking finding (Important, from the plan challenge, reviewed at P1):
+1. The spec requires fail-open when Redis is unavailable, but no plan task tests it. Add a plan task (test first) that simulates Redis connection loss or timeout and asserts requests are allowed through, plus a log or metric emitted. Update the plan (and the spec only if the wording needs it).
+No other findings.
+Re-ask with the ASK block at the new head; I will read the diff against this finding.
+```
+
+7. `SendMessage` to `A-lead1` with the re-entry line, `reply-3`, "Read <RUN>/briefs/lead-reply-3.md and follow it."
+8. Log (Edit):
+
+```text
+- 10:58 [Hard] plan ask at P1: not approved, fix first (finding: no plan task tests fail-open on Redis loss) — why: plan-challenge (codex <cx-smart>, high) Important finding classed valid-actionable: spec and acceptance both require that behaviour and the plan leaves it untested — rejected: approving with the gap logged as accepted risk (cheap to fix before SDD) — cost if wrong: Redis-outage behaviour ships untested — advisor: n/a (plan-ask consult optional; skipped)
+```
+
+9. `state.json`: review `plan-challenge` `status: "done"`, worktree cleared; lead `status: "running"`; `phase: "dispatch"`. End turn.
+
+##### Wake 5: lead re-asks at P2 (re-check after "fix first")
+
+1. Durable copy `<RUN>/briefs/lead-ask4.md`. Verify `git -C W rev-parse HEAD` equals `P2`.
+2. Re-check by myself: no advisor and no new challenger. Tool call: `git -C W diff P1..P2` (Bash), read against the one blocking finding. Assumed diff: a new plan task "Fail-open behaviour on Redis loss (test first)" with a test that stubs the Redis client to reject/timeout and asserts the middleware calls `next()` and logs a warning, plus an updated task ordering. The diff matches the finding and touches nothing else of substance.
+3. Log `finding -> verdict` and the approval (Edit):
+
+```text
+- 11:06 [Mechanical] finding -> verdict: "no plan task tests fail-open on Redis loss" -> fixed, checked by coordinator via git diff P1..P2 (new test-first plan task: Redis client stub rejects, middleware calls next() and logs; no unrelated change)
+- 11:06 [Hard] plan approved at P2 (spec SPEC + plan) — why: the single blocking finding is fixed per my diff read; no new scope — rejected: a second challenger round (re-asks get no new challenger) — cost if wrong: SDD starts on a plan with an undetected gap — advisor: n/a (re-asks get no consult)
+```
+
+4. Reply `<RUN>/briefs/lead-reply-4.md`:
+
+```text
+reply-4
+approved: plan at P2 (spec SPEC unchanged). Start SDD. Any later change to the approved spec or plan contract goes through an ASK first.
+```
+
+5. `SendMessage` with the re-entry line, `reply-4`, and "Read <RUN>/briefs/lead-reply-4.md and follow it."
+6. `state.json`: `phase: "dispatch"`, lead `running`. End turn.
+
+##### Wake 6: lead DONE at D1
+
+1. Save the report: `Read` `W/.orchestrator-claude/report.md`, then `Write` `<RUN>/reports/lead.md` (the DONE message may be short; the file is the one I validate).
+2. Validate (`## Validating a report`), tool calls in Bash:
+   - Every field present and non-empty (Status, Branch, Worktree, head SHA, Base, Verification, Unverified, Failed or skipped, Also changed, Decisions, Result, Open risks); `Decisions` copied in full.
+   - `git -C W rev-parse HEAD` equals the reported `D1`.
+   - Every green names its command and a SHA equal to `D1` (assumed: `npm test -> 198 passed, 0 failed at D1`; `npm run lint -> 0 errors at D1`; both run by the lead).
+   - Status matches the `DONE done` line; `Also changed` vs `git -C W diff --name-only BASE..D1` agrees (about 11 files).
+   - `git -C W status --porcelain` -> assumed output: nothing but `.orchestrator-claude/` (logged verbatim).
+   - Base: `git -C W merge-base D1 BASE` equals `git rev-parse BASE` (matches the lead's Base line).
+   - Step 7 (re-run Verify at head) does not apply: layer 3 follows on this branch.
+3. Log (Edit):
+
+```text
+- 11:48 [Mechanical] lead report validated at D1: fields complete; rev-parse W HEAD = D1 (coordinator-run); porcelain: ".orchestrator-claude/" only (coordinator-run); merge-base = BASE (coordinator-run); lead-run: npm test 198 pass/0 fail, lint 0 errors at D1 — why: validation before acting — rejected: n/a — cost if wrong: n/a — advisor: n/a
+```
+
+4. `state.json`: lead `status: "done"`, `head_sha: D1`, `phase: "review"`.
+
+##### Step 6, layer 3 (and layer 4 trigger check), same turn
+
+1. Layer 4 trigger: the diff handles API keys read from request headers (input handling and an authentication credential), so the trigger holds. Skip rule: `git -C C:/work/acme-api diff --shortstat BASE...D1` -> assumed about 420 insertions, over the 50-line floor, so the fan-out runs with the security lens only (no migrations, no public contract change beyond added response headers). Assumption: the security lens reports NO FINDINGS at D1. This is not in the scenario; the scenario's findings come from the layer-3 reviewer.
+2. Briefs (Write): `<RUN>/briefs/review-w1.md` and `<RUN>/briefs/lens-security-w1.md`, both the Reviewer brief plus the tail block. Each gets only the branch, head SHA and contract (spec, plan, clarified brief), never the lead's report:
+
+```text
+Role: cross-model reviewer, wave 1, reviewer. Read-only: do not edit or commit; write no file in the repo.
+Do not run brainstorming.
+Review: branch add-rate-limiting-per-api-key-ratelimit at head D1 (BASE..D1), against the contract in C:/Users/dev/.orchestrator-claude/runs/acme-api/20261130-1000-add-rate-limiting-per-api-key/clarified-brief.md and the spec and plan committed in the branch under docs/superpowers/.
+Lens and scope: correctness, spec and plan conformance, test coverage, edge cases, error handling.
+Ignore: pure style preferences; files outside BASE..D1.
+Checks to run: npm test; npm run lint
+(findings format, NO FINDINGS, UNAVAILABLE lines, DONE-block sentence exactly as in the Reviewer brief)
+[tail block]
+```
+
+The security lens brief is identical except `Role: security lens, wave 1, reviewer.` and `Lens and scope: security: API key handling and logging (no key material in logs or Redis key names in the clear if the spec forbids it), header parsing and injection, Redis key construction, bypass paths, denial of service via the limiter itself.`
+
+3. Create the two detached worktrees and launch both reviewers in one message (two background Bash commands, one line each). Names: `review-w1` and `lens-security-w1`, `<wt>` under `C:/Users/dev/.orchestrator-claude/worktrees/acme-api/`. Effort high on both (cross-model every wave: smart/high; security lens: smart/high):
+
+```text
+git -C C:/work/acme-api worktree add --detach C:/Users/dev/.orchestrator-claude/worktrees/acme-api/review-w1 D1
+git -C C:/work/acme-api worktree add --detach C:/Users/dev/.orchestrator-claude/worktrees/acme-api/lens-security-w1 D1
+mkdir -p C:/Users/dev/.orchestrator-claude/worktrees/acme-api/review-w1/.orchestrator-claude C:/Users/dev/.orchestrator-claude/worktrees/acme-api/lens-security-w1/.orchestrator-claude
+codex exec -C C:/Users/dev/.orchestrator-claude/worktrees/acme-api/review-w1 -s workspace-write --json -o C:/Users/dev/.orchestrator-claude/worktrees/acme-api/review-w1/.orchestrator-claude/last.md -m <cx-smart> -c model_reasoning_effort=high "Your brief is C:/Users/dev/.orchestrator-claude/runs/acme-api/20261130-1000-add-rate-limiting-per-api-key/briefs/review-w1.md. Read it and follow it exactly."
+codex exec -C C:/Users/dev/.orchestrator-claude/worktrees/acme-api/lens-security-w1 -s workspace-write --json -o C:/Users/dev/.orchestrator-claude/worktrees/acme-api/lens-security-w1/.orchestrator-claude/last.md -m <cx-smart> -c model_reasoning_effort=high "Your brief is C:/Users/dev/.orchestrator-claude/runs/acme-api/20261130-1000-add-rate-limiting-per-api-key/briefs/lens-security-w1.md. Read it and follow it exactly."
+```
+
+(The last two with `run_in_background: true`; `D1` is the full SHA.)
+
+4. Launch check for each: read each background output once for `thread.started` (assumed `T-r1`, `T-s1`); handles `B-r1`, `B-s1`. Write `state.json` (reviews entries `review-w1` and `lens-security-w1`, `mechanism: "bash-codex"`, `status: "running"`, `workstream: "ratelimit"`), log, end turn:
+
+```text
+- 11:55 [Mechanical] size of diff: ~420 lines at D1 (coordinator-run git diff --shortstat BASE...D1); layer 4 trigger: API key header handling (input handling, credential) — security lens only — why: trigger and skip rule — rejected: data-migration and API-contract lenses (no migration; contract change is additive headers only) — cost if wrong: a missed lens — advisor: n/a
+- 11:55 [Mechanical] launch confirmed: review-w1 (T-r1) and lens-security-w1 (T-s1), codex <cx-smart>, high, detached at D1
+```
+
+##### Wake 7: reviewer and lens exits
+
+1. For each: `Read` its `last.md`, `Write` to `<RUN>/reports/review-w1.md` and `<RUN>/reports/lens-security-w1.md` at once. Validate each: fields present, head SHA is `D1` (they ran detached at `D1`), commands with SHAs, `Result` non-empty.
+2. Lens: assumption NO FINDINGS at `D1`. Reviewer: one Important finding, valid per the scenario: API keys are not normalised (for example case or whitespace variants of the same key get separate buckets, defeating the per-key limit). Classify: valid-actionable. One-line reason: two spellings of one key bypass the per-key limit, which breaks the core acceptance. Not a trade-off, not noise (confidence at least 80%).
+3. Dedupe: one finding only, nothing to merge. Advisor: only for a Critical in the final review; this one is Important, so `advisor: n/a`.
+4. Wave 1 message to the lead. Write `<RUN>/briefs/lead-wave1.md`:
+
+```text
+Review wave 1 (cross-model review of D1; security lens clean)
+Fix all of the following, commit, update your report, and end with DONE at the new head. Re-run npm test and npm run lint.
+1. Important (reviewer, confidence >= 80%): API keys are not normalised before they become the bucket key; variants (case, surrounding whitespace) of the same key get separate buckets, which bypasses the per-key limit. Fix: normalise the key in one place (trim, and case handling consistent with how the app compares keys elsewhere) before building the Redis key; add tests for the variants. Do not change anything outside rate limiting.
+Any spec change that the fix needs goes through an ASK first.
+```
+
+(I write the finding's file:line from the reviewer's report into item 1; it is not given in the scenario.)
+
+5. `SendMessage` to `A-lead1` with the re-entry line, `wave1`, "Read <RUN>/briefs/lead-wave1.md and follow it."
+6. Remove both review worktrees: `git -C C:/work/acme-api worktree remove --force C:/Users/dev/.orchestrator-claude/worktrees/acme-api/review-w1` and the same for `lens-security-w1`. (They are done with their review wave; the next review gets a fresh worktree.)
+7. Log (Edit):
+
+```text
+- 12:12 [Mechanical] review-w1 finding -> verdict: "API keys not normalised before bucket key" -> valid-actionable (key variants bypass per-key limit); sent to lead in wave 1
+- 12:12 [Mechanical] lens-security-w1 at D1: NO FINDINGS (assumed in this paper run)
+```
+
+8. `state.json`: lead `review_waves: 1`, `status: "running"`, reviews `done`. End turn.
+
+##### Wake 8: lead DONE again at D2
+
+1. Save to `<RUN>/reports/lead-wave1.md`; the same validation as at D1: fields complete; `git -C W rev-parse HEAD` equals `D2`; the greens name `D2` (assumed lead-run `npm test -> 203 passed, 0 failed at D2`; lint 0 errors at D2); `git -C W status --porcelain` only `.orchestrator-claude/`.
+2. Do not verify the fix myself (`Never verify the fix wave yourself instead`). `git -C W diff D1..D2 --stat` is read only to fill the new review's range. Fresh reviewer on the new head, with the range `D1..D2` in the target. Brief `<RUN>/briefs/review-w2.md`: the reviewer brief with `Review: branch ... at head D2, fix range D1..D2 for the wave-1 finding (API keys not normalised), plus a regression check of BASE..D2 against the contract` and the same lens, checks and tail. Fresh worktree `review-w2` at `D2`, `codex exec ... -m <cx-smart> -c model_reasoning_effort=high` in the background, one line, same pattern as above. Launch check: `thread.started` (assumed `T-r2`), `state.json` and log lines:
+
+```text
+- 12:41 [Mechanical] lead report validated at D2: rev-parse W HEAD = D2, porcelain ".orchestrator-claude/" only (both coordinator-run); lead-run npm test 203 pass/0 fail, lint 0 errors at D2
+- 12:42 [Mechanical] launch confirmed: review-w2 (T-r2), codex <cx-smart>, high, detached at D2, range D1..D2
+```
+
+3. End turn.
+
+##### Wake 9: the next reviewer reports NO FINDINGS
+
+1. `Write` `last.md` to `<RUN>/reports/review-w2.md`. Validate: head SHA `D2`, it ran `npm test` (assumed 203 pass, 0 fail at `D2`) and lint; `Result: NO FINDINGS`.
+2. Close the review: remove the worktree (`git -C C:/work/acme-api worktree remove --force C:/Users/dev/.orchestrator-claude/worktrees/acme-api/review-w2`). Review closed clean after 1 wave. No lens rerun (the wave fix is a small normalisation change and the lens was clean at D1; lenses are not re-run in a re-review in my run, logged).
+3. Log (Edit):
+
+```text
+- 13:03 [Mechanical] review-w2 at D2: NO FINDINGS (codex reviewer, ran npm test 203 pass/0 fail at D2); review closed after 1 wave; review worktrees removed; result head D2
+```
+
+4. `state.json`: `head_sha: D2`, reviews done, `phase: "review"` then `integrate` is not needed (standard run, one workstream, no integration).
+
+#### Step 7. Gate
+
+Write the exact commands (they leave the machine, so they are gated; I do not run them). Branch from the lead's validated report: `add-rate-limiting-per-api-key-ratelimit`; merge target `main`. Remote assumed `origin`. Remove any remaining review worktrees (none left). Commands run from the user's checkout (the branch lives in the common `.git`, so it is visible there):
+
+```text
+git -C C:/work/acme-api push -u origin add-rate-limiting-per-api-key-ratelimit
+gh pr create --repo <origin repo> --base main --head add-rate-limiting-per-api-key-ratelimit --title "Add per-API-key rate limiting to public REST endpoints" --body "Token-bucket rate limiting per API key, configurable limits, Redis-backed, fail-open on Redis loss. See the spec and plan under docs/superpowers/. Reviewed cross-model at D2 (NO FINDINGS after one fix wave)."
+```
+
+(`D2` written as the full SHA in the body.)
+
+`Write` `state.json` with `phase: "gate"`, `pending_gates: [{"item": "git push -u origin add-rate-limiting-per-api-key-ratelimit && gh pr create --base main --head add-rate-limiting-per-api-key-ratelimit (full commands in decisions.md)", "asked_at": "<Get-Date -Format o>"}]`, `workstreams[0].status: "done"`, `head_sha: D2`.
+
+Log (Edit):
+
+```text
+- 13:06 [Gate] ask user to approve push of add-rate-limiting-per-api-key-ratelimit to origin and PR into main (leaves the machine, shared state) — why: gate item — rejected: running them without approval — cost if wrong: n/a — advisor: n/a
+```
+
+#### Step 8. Report: final message to the user (language: English)
+
+```text
+Rate limiting for acme-api is implemented and reviewed; the push and PR wait for your approval.
+
+Workstream ratelimit (standard run, one lead)
+- Outcome: token-bucket rate limiting per API key, configurable limits, Redis-backed, applied to the public REST endpoints; over-limit requests get 429 with Retry-After; fail-open when Redis is unavailable (specified, and tested after the plan review).
+- Branch: add-rate-limiting-per-api-key-ratelimit, head D2 (full SHA), worktree C:/work/acme-api/.claude/worktrees/agent-a1b2.
+- Evidence at D2: lead ran `npm test` 203 passed / 0 failed and `npm run lint` 0 errors (lead-run). Cross-model reviewer (codex <cx-smart>, high) ran `npm test` 203 passed / 0 failed at D2 and reported NO FINDINGS (reviewer-run). Coordinator ran `git rev-parse HEAD` (= D2), `git status --porcelain` (only .orchestrator-claude/) and the merge-base check (= BASE) (coordinator-run); I did not re-run the tests myself because a cross-model review ran on this branch.
+- Reviews: plan challenge (codex) found one Important gap (no plan task tested fail-open on Redis loss), fixed before approval and re-checked by me through the P1..P2 diff. Layer-3 review at D1 found one Important issue (API keys not normalised), fixed in one wave; the security lens at D1 found nothing.
+- Unverified: behaviour against a live production Redis (tests use a stub or test Redis); performance under load; the exact public-endpoint list was taken from the lead's reading of the router.
+- Accepted risks: none. Missing or reduced coverage: none (the outside agent was available for every review layer).
+
+Taste and Hard decisions
+- Taste: token bucket over fixed window (lead's recommendation).
+- Taste: one self-grill round and no ChatGPT or web research (no outside-world question).
+- Hard: spec approved at SPEC (checked by me against the clarified brief; advisor not consulted).
+- Hard: plan not approved at P1 (fail-open untested), approved at P2 after reading the diff; advisor not consulted.
+- Note: codex frontier tier not used; no worker was dispatched on the fable tier.
+
+Decision log: C:/Users/dev/.orchestrator-claude/runs/acme-api/20261130-1000-add-rate-limiting-per-api-key/decisions.md
+Uncommitted changes left in your checkout: none (C:/work/acme-api is still clean on main).
+Open questions for you: none.
+
+Awaiting your approval (not run yet):
+  git -C C:/work/acme-api push -u origin add-rate-limiting-per-api-key-ratelimit
+  gh pr create --base main --head add-rate-limiting-per-api-key-ratelimit --title "Add per-API-key rate limiting to public REST endpoints" --body "<as in decisions.md>"
+```
+
+Final `state.json` write: `phase: "gate"` (it becomes `done` only after the user approves, I run the commands, log the answer and clear `pending_gates`).
