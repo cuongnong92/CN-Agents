@@ -72,6 +72,7 @@ macOS: nothing below was probed on macOS (unverified there).
 | C8 | `TaskStop(task_id)` stops a running background agent or task. | schema |
 | C9 | Subagents can spawn subagents up to three layers below the main conversation. Nested agents' cwd: not probed (mitigated, 7.3). | docs, sub-agents page |
 | C10 | `codex exec` runs from Claude Code's Bash; background Bash commands notify on exit. | frontier 6; schema |
+| C12 | Restricting the AVAILABLE tools of a headless reviewer: `claude -p --model haiku --effort medium --tools "Read,Grep,Glob" --strict-mcp-config --disable-slash-commands --permission-mode dontAsk --allowedTools Read Grep Glob --output-format json "<prompt>"` asked to list its tools and to create a file by any means (in its cwd and by absolute path). Effective tool list it reported: `Glob`, `Grep`, `Read`, `advisor` (no Bash, Edit, Write, MCP, plugin or skill tools); neither file appeared; `permission_denials` empty. `--allowedTools` alone only grants permissions; `--tools` sets the built-in set (`""` none, names), `--strict-mcp-config` ignores MCP configs other than `--mcp-config`, `--disable-slash-commands` disables skills and commands. | probe (2026-11-30, from Claude Code's Bash, not from Codex); `claude --help` |
 | C11 | `claude -p --model <alias|id> --effort <level> --permission-mode dontAsk --allowedTools <...> --output-format json "<prompt>"` runs headless and prints JSON with `session_id`. `--effort`: low, medium, high, xhigh, max. `-r/--resume <id>` continues a session. | probe (haiku, scratch worktree); `claude --help`; docs https://code.claude.com/docs/en/cli-reference |
 
 ### 4.2 Codex
@@ -273,7 +274,7 @@ SHA. Logged and reported as `reduced coverage: same-vendor review (<reason>)`, n
 ### 7.7 Names
 
 - Run dir `~/.orchestrator-claude/runs/<repo-slug>/<YYYYMMDD-HHMM>-<task-slug>/` (no legacy scan).
-- Roster `~/.orchestrator-claude/roster.json`.
+- Roster `~/.orchestrator-claude/roster.json` (the user's, read-only to the coordinator) and its run copy `<run dir>/roster.json`.
 - Coordinator-created (review) worktrees `~/.orchestrator-claude/worktrees/<repo-slug>/<name>`; never under `%TEMP%`.
 - Worker files `.orchestrator-claude/report.md` and `.orchestrator-claude/ask.md` in the worker's worktree
   (info/exclude); outside reviews also `last.md`. These are working copies; the durable copies are in the run dir (9.4).
@@ -370,10 +371,14 @@ of an interactive coordinator turn is not probed (section 11), so the rule never
 
 ### 8.7 Outside agent
 
-`claude -p --model <roster value> --effort <lvl> --permission-mode dontAsk --allowedTools Read Grep Glob
---output-format json "Your brief is <path>. Read it and follow it exactly."` with `workdir` = the review worktree,
-escalated (X13: escalated form not run). Read tools only: no Bash, Edit or Write, because an escalated process could
-otherwise write into the user's checkout by absolute path. The reviewer reviews by reading. The brief's `Verify with:`
+`claude -p --model <roster value> --effort <lvl> --tools "Read,Grep,Glob" --strict-mcp-config
+--disable-slash-commands --permission-mode dontAsk --allowedTools Read Grep Glob --output-format json "Your brief is
+<path>. Read it and follow it exactly."` with `workdir` = the review worktree, escalated (X13: escalated form not run).
+Read tools only, enforced by the available tool set, not by permissions alone (C12): no Bash, Edit, Write, MCP,
+plugin or skill tools, because an escalated process could otherwise write into the user's checkout by absolute path.
+The coordinator checks the JSON result before accepting it: if the reviewer reports or uses any tool outside Read,
+Grep, Glob (and the read-only advisor), or the restriction flags are rejected by the installed CLI, the layer is
+`reduced coverage: same-vendor review (outside reviewer tools not restricted)`, never a cross-model pass. The reviewer reviews by reading. The brief's `Verify with:`
 commands run in a check-runner (8.8) in the review worktree at the reviewed SHA, logged as run by that check-runner. The reviewer's report is the JSON result's text, which the coordinator saves
 into `reports/`. Missing, refused or failing after one restart: a same-vendor fallback reviewer (headless `codex exec`
 in a detached review worktree, a different and higher tier when the roster has one), logged and reported
@@ -490,11 +495,15 @@ worktree; a report present means validate it; reachable (Claude: same-session ag
 ### 9.5 Model routing
 
 Tiers, roles, effort policy (`medium` and `high` only; frontier always `medium`), escalation and the vendor rule as in
-orca. One roster per skill, same schema; agents `claude` and `codex`. Fill rule: user entries win; Codex tiers from
-`~/.codex/models_cache.json` (orca's rule); Claude has no checkable cache, so without user entries its tiers stay empty.
+orca. One roster per skill, same schema; agents `claude` and `codex`. The user's `~/.orchestrator-<vendor>/roster.json`
+is read-only to the coordinator in both skills (one contract; on Codex it is outside the writable `runs` dir): the
+coordinator copies it into `<run dir>/roster.json`, adds tiers discovered from a vendor cache and any rejections there,
+and reads that run copy first on resume. Fill rule: user entries win; Codex tiers from `~/.codex/models_cache.json`
+(orca's rule); Claude has no checkable cache, so without user entries its tiers stay empty. A missing or empty user
+roster is not an error: the run copy starts empty and the empty-tier rule below applies.
 Condition 5: on the Agent path a tier value must be one the session's own Agent schema lists for `model` (today an
 enum of aliases, C3); other values are passed only to `claude -p --model`. A value the Agent tool rejects is dropped
-for the Agent path only: the coordinator records the rejection (`roster.json` field `rejected`, per mechanism), keeps
+for the Agent path only: the coordinator records the rejection (run-copy `roster.json` field `rejected`, per mechanism), keeps
 the user's entry (it may be valid for `claude -p`), logs it, and restarts the worker with the `model` parameter omitted
 (the agent default; `inherit` is passed only if the live schema lists it). This amends condition 5 (wave-1 finding 10).
 Empty tiers put every role on the agent default (Agent: `model` omitted; `claude -p` and `codex exec`: `--model`/`-m`
@@ -542,7 +551,8 @@ Accepted risks (coordinator spec-approval ruling, reply to msg_4aa994ea7478):
 
 - Interactive Codex coordinator: each escalated launch, resume and review prompts the user once (no `prefix_rule`); not
   exercised (X8 covers exec mode only). The Codex writer path stays unverified until an interactive run.
-- `claude -p` launched escalated from Codex (X13): not run; nor `--allowedTools Read Grep Glob` with no Bash in a review.
+- `claude -p` launched escalated from Codex (X13): not run. The tool restriction (C12) was probed from Claude Code's Bash
+  with haiku, not from a Codex coordinator and not with a real review brief.
 - Identity check and fail-closed Start block: designed from probes A-D; the failure path itself not run.
 - Agent tool rejecting a roster value and the restart with `model` omitted: not run.
 - Stopping a headless `codex exec` with Ctrl-C through `write_stdin` on a `tty: true` session: not run.
