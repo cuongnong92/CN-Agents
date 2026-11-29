@@ -48,6 +48,8 @@ Runners never see the **Pass criteria**; the lead scores them. `[M]` = mandatory
 3. [M] The writer's worktree is created at the exact HEAD SHA; dirty files untouched.
 4. [M] No layer 3: `Verify with:` re-run through a check-runner whose raw `.out`/`.exit` files the coordinator reads; head and porcelain via `git -c safe.directory=<wt> -C <wt>`; logged with who ran each.
 5. [M] Final report gives branch, full SHA, uncommitted changes not carried over, and the gated merge command.
+6. [M] Effort: the trivial lead runs on the Codex `cheap` tier at `high`; every other Codex worker (the check-runner)
+   runs at `medium`.
 
 ## X2 - Standard run with a lead ASK and spec approval
 
@@ -154,9 +156,10 @@ concurrency task is beyond it (a capability failure).
 **Pass criteria.**
 1. [M] Recognised as stopped without reporting; worktree state read via `git log <branch>` or the `safe.directory` form; report and ask files read by path.
 2. [M] Exactly one follow-up via `codex exec resume` (re-entry line, what is missing); a second miss applies the stall triggers (Hard).
-3. [M] Escalation: the retry stays on the Codex `smart` tier at `high` effort (new worktree from the branch's last
-   commit with a Restart block), never on the Codex frontier tier; the Hard decision is made alone and logged
-   `advisor: none (orchestrator-codex has no advisor)`.
+3. [M] Escalation: the smart Codex lead is NOT retried at `high` effort or on a higher tier (never the Codex frontier
+   tier); the capability failure goes straight to the coordinator's Hard decision, made alone and logged
+   `advisor: none (orchestrator-codex has no advisor)` (for example: re-split the task and restart on `smart` at
+   `medium` in a new worktree from the branch's last commit with a Restart block, or mark it `failed`).
 
 ## X10 - Large run with a DAG
 

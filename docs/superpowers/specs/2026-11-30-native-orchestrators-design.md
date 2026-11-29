@@ -531,6 +531,18 @@ tier at effort `high` (a review role). The run copy ignores the Codex `frontier`
 `codex frontier tier: not used` once per run; "nearest higher tier" never resolves to it. Claude's own tiers are
 unchanged (Claude frontier may still serve Claude-side roles, such as the same-vendor fallback reviewer's higher
 tier). Shared wording in both skills' routing text: "never on the Codex frontier tier".
+orchestrator-codex, Codex worker effort (user-directed amendment, coordinator msg_48aa6988af9a, 2026-11-30): every
+Codex worker (headless `codex exec` leads, integrators, same-vendor fallback reviewers, check-runners; `spawn_agent`
+specialists and research) runs `model_reasoning_effort=medium` / `reasoning_effort: medium`, except workers on the
+Codex `cheap` tier, which run `high`; no other Codex effort level in any role or wave. This replaces, for Codex
+workers in this skill, orca's "smart and standard: `high` for reviews" (a Codex same-vendor fallback reviewer or lens
+runs `medium`). Escalation for Codex workers: no effort step for smart or standard workers; a standard-tier worker
+may tier up to smart (at `medium`); a capability failure on a smart Codex worker goes straight to the coordinator's
+Hard decision (alone, no advisor), then `failed` per the escalation rule. A rejected `medium` falls back to the
+agent default effort (flag omitted), logged. The outside agent (`claude -p`) keeps orca's effort table (plan challenge
+on Claude frontier at `medium`; outside reviews and lenses at `high`). The skill's routing text states
+"Codex workers: `medium`; Codex cheap tier: `high`". This supersedes the effort step in the previous paragraph's
+escalation for orchestrator-codex. orchestrator-claude is unaffected.
 
 ### 9.6 DAG
 
