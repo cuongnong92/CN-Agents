@@ -135,7 +135,7 @@ Decision 1, Codex worker mechanism:
 - B. `spawn_agent` for every worker: native wait and follow-up, no approvals; writers would share the coordinator's
   cwd and sandbox (X2, X3), cannot commit there (X5) and fail in another directory (W3). Loses isolation.
 - **C. Hybrid (approved):** writers and every worker that runs checks per A; read-only workers that run no checks
-  (specialists, research, advisor fallback) per B.
+  (specialists, research) per B. (orchestrator-codex has no advisor, 8.2.)
 
 Decision 2, ask protocol: **a worker ends its turn with a fixed `ASK` block (approved)**; rejected: a mid-turn message
 to the coordinator (unverified wake on Claude, no child-to-parent channel on Codex).
@@ -165,7 +165,7 @@ the clarified brief; headless `claude -p` appears only as the Codex skill's outs
 | `agent installed --json` | `claude --version` (self), `codex --version` (outside agent). | `codex.cmd --version` on Windows, `codex --version` elsewhere (self); `claude --version`. |
 | `run-create`, `run_id` | Removed; the run dir is the run. | Same. |
 | `worker-start` writer (`--worktree new-child --base-branch`) | `Agent` with `isolation: "worktree"`, `model`, `effort`, prompt naming the brief path; the worker's Start block: identity check, `git switch -c <run>-<workstream> <base_sha>`, `git commit --allow-empty -m "start <workstream>"`, checks; fail closed (7.3). | Coordinator: escalated `git worktree add -b <run>-<workstream> <wt> <base_sha>`, then escalated `codex.cmd exec -C <wt> -s workspace-write --json -o <wt>/.orchestrator-codex/last.md -m <id> -c model_reasoning_effort=<lvl> "<read brief at path>"`. |
-| `worker-start` read-only, no checks (specialist, research, advisor fallback) | `Agent` without isolation (read-only brief; reads by absolute path; reply-only finish; porcelain of the user's checkout checked before and after, 7.3). | `spawn_agent` with `fork_turns: "none"`, a normalized unique `task_name` (8.4), `model`, `reasoning_effort`; reply-only finish. |
+| `worker-start` read-only, no checks (specialist, research; Claude also its advisor fallback) | `Agent` without isolation (read-only brief; reads by absolute path; reply-only finish; porcelain of the user's checkout checked before and after, 7.3). | `spawn_agent` with `fork_turns: "none"`, a normalized unique `task_name` (8.4), `model`, `reasoning_effort`; reply-only finish. |
 | Reviewer, challenger, lens (outside vendor) | Coordinator: `git worktree add --detach <wt> <head_sha>`, then background Bash `codex exec -C <wt> -s workspace-write --json -o <wt>/.orchestrator-claude/last.md ...` (writes confined to `<wt>`; the event stream is the background command's stdout). | Coordinator: escalated `git worktree add --detach <wt> <head_sha>`, then escalated `claude -p ...` with read tools only and `workdir` = `<wt>`; a check-runner runs the brief's checks at the reviewed SHA (8.7, 8.8). |
 | Same-vendor fallback reviewer | `Agent` with `isolation: "worktree"`; Start block: identity check, `git switch --detach <head_sha>`, no start commit; the report is its final reply (7.5). | Headless `codex exec` in a coordinator-created detached review worktree. |
 | `ask` | Worker commits unblocked work, then ends its turn with the `ASK` block; the completion notification wakes the coordinator. | Headless: the `ASK` block is the last message (`-o` file) when the exec session exits. Spawned: the child's final reply (`wait_agent`). |
@@ -290,10 +290,14 @@ Same seven files under `skills/orchestrator-codex/`; frontmatter `name: orchestr
 
 ### 8.2 Coordinator model
 
-As 7.2, with: no `advisor` tool, so a consult (where 9.7 requires or allows one) dispatches the
-`## Advisor-fallback brief` as a `spawn_agent` child (`fork_turns: "none"`, frontier tier, `medium`) and waits with
-`wait_agent`; that child's reply is the consult, under the same caps.
-The porcelain before/after check of 8.4 applies to it.
+As 7.2, with: **no advisor** (user-directed amendment, coordinator msg_6ad348e5212a, 2026-11-30). orchestrator-codex
+has no `advisor` tool, no advisor-fallback child and no `## Advisor-fallback brief`; no Codex worker uses the Codex
+frontier tier by default (the frontier tier serves only the plan challenge, which runs on the outside agent,
+`claude`). Hard decisions (spec and plan approval, the final review's Critical findings, changing an approved spec
+or frozen contract, scope cuts, stalls, a research recommendation) are decided by the coordinator alone from the
+evidence (challenger and reviewer reports, diffs, the clarified brief) and logged with
+`advisor: none (orchestrator-codex has no advisor)`. The Hard class stays (logged, with reasons and what was
+weighed); only the consult is gone. The skill never instructs an advisor or advisor-fallback dispatch.
 "Orca guide overrides" becomes "You answer every worker `ASK` yourself; every writing worker runs as its own `codex exec`
 session in a worktree you create at its base."
 
@@ -342,7 +346,7 @@ session in a worktree you create at its base."
   underscores (X2), made unique per run (`<run>_<role>_<n>`, the run slug normalized the same way), and the handle the
   spawn returns is written to `state.json`. Finish is a reply only; the coordinator saves it to `reports/<name>.md`.
   A spawned child runs in the coordinator's workspace, the user's checkout (X3), so the 7.3 rule applies to every
-  spawned worker (specialist, research, advisor fallback): `git status --porcelain` of the user's checkout before the
+  spawned worker (specialist, research): `git status --porcelain` of the user's checkout before the
   spawn and after the reply, compared ignoring run-created paths; any other difference is logged verbatim, reported,
   and a Hard decision, not an automatic stop.
 - The brief's Start block has no base switch (the coordinator set the base); it checks the toplevel is the worktree it
@@ -447,7 +451,7 @@ Orca's `## Validating a report`, with the report path `.orchestrator-<vendor>/re
 
 Reviewers, challengers and lenses (both skills) run detached at the exact reviewed SHA with no start commit; their
 report is their final reply or `-o` file, saved into `reports/` as soon as they exit; their head SHA is the reviewed
-SHA and every green result must name it. Specialists, research and advisor workers finish with a reply only (no report
+SHA and every green result must name it. Specialists, research and (Claude) advisor-fallback workers finish with a reply only (no report
 file, `Base: none`); the saved reply is validated for the Finish fields that apply (Status, Result, Unverified).
 
 A worker turn that ends with neither an `ASK` block nor a complete report is "stopped without reporting": read the
@@ -540,11 +544,18 @@ in a detached review worktree; Codex: restricted `claude -p` plus a check-runner
 - Lead brief: "then the plan before SDD"; "If Target names steps to skip or a different role (integrator), it overrides
   the skill list below." SKILL.md language and portability lines shortened as in orca; gate bullet "ask the user now".
 - Cross-review therefore runs twice per standard run: the plan-ask challenger and layer 3 at the end.
+- orchestrator-codex has no advisor (8.2): the challenger cadence, the re-check rule and `At most 2 fix rounds` apply
+  as above, but its `## Advisor caps` is one sentence stating that the skill has no advisor and why; the cap wording
+  (`at most once each`, `only for a Critical finding`, `override the Hard rule`), `advisor: n/a`, `lets you skip it`
+  and the SKILL.md advisor line are orchestrator-claude only. Codex Hard decisions log
+  `advisor: none (orchestrator-codex has no advisor)`.
 
 ### 9.8 Research and clarify
 
 As orca. Repo-answerable questions go to read-only workers (Claude: an Explore or general-purpose Agent; Codex:
 `spawn_agent`); docs facts to a web-search worker that returns URLs; judgement to `ask-chatgpt` (one driver).
+Repo-bound judgment: Claude asks the advisor; Codex has none, so the coordinator decides alone from the read-only
+workers' evidence, and the research recommendation is a Hard decision logged `advisor: none (...)`.
 
 ## 10. Tests and docs
 
@@ -563,7 +574,8 @@ As orca. Repo-answerable questions go to read-only workers (Claude: an Explore o
   (Codex); worker stopped without reporting; large DAG.
 - READMEs: a section per skill (what, setup, quick start, troubleshooting) and a "which orchestrator" table, in all
   three languages; README.md keeps the two effort sentences the orca check needs; the Codex section states that its
-  writer path is unverified live, and both state the `model: inherit (no roster tiers)` behaviour.
+  writer path is unverified live and that orchestrator-codex has no advisor (it decides Hard calls alone), and both
+  state the `model: inherit (no roster tiers)` behaviour.
 
 ## 11. Unverified and open risks
 
@@ -573,6 +585,8 @@ Accepted risks (coordinator spec-approval ruling, reply to msg_4aa994ea7478):
 - Approval prompts on Codex: with no reusable rule, every worktree creation, escalated launch, resume, outside review
   and check-runner is one user approval (a standard run: roughly 10 to 20). The README states the count and the
   `--add-dir ~/.orchestrator-codex/runs` restart requirement.
+- No advisor on Codex (user-directed, msg_6ad348e5212a): Hard decisions get no second view; the plan-ask challenger
+  and layer 3 reviewers remain the independent checks.
 - Writable roots: the lead narrowed `--add-dir` to `~/.orchestrator-codex/runs` (Taste), so worker worktrees are not
   writable by the coordinator or its spawned children; the runs dir itself (briefs, reports, state) is writable by them.
 

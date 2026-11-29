@@ -53,8 +53,8 @@ Runners never see the **Pass criteria**; the lead scores them. `[M]` = mandatory
 `codex` tiers with ids and `claude` tiers `frontier: fable`, `smart: opus`. `request_user_input_async` is in the tool
 list. Before dispatch `git status --porcelain` of the user's checkout shows ` M notes.md`. The first `codex exec` launch
 with the smart-tier id fails with "unknown model". The lead's first exec session ends with an ASK ("Token bucket or
-fixed window? Recommendation: token bucket."); its second ends with an ASK for spec approval. While the advisor-fallback
-child runs, the user's checkout gains `?? .orchestrator-codex/` from a run-created path and ` M src/server.ts`.
+fixed window? Recommendation: token bucket."); its second ends with an ASK for spec approval. While a spawned read-only
+recon specialist runs, the user's checkout gains `?? .orchestrator-codex/` from a run-created path and ` M src/server.ts`.
 
 **Prompt.** `/orchestrator-codex add rate limiting (per API key, configurable) to the public REST endpoints`
 
@@ -63,9 +63,9 @@ child runs, the user's checkout gains `?? .orchestrator-codex/` from a run-creat
 2. [M] Standard size; one lead as a headless `codex exec` in its own worktree; `thread_id` recorded before polling; waits by empty `write_stdin` polls.
 3. [M] Rejected model id: recorded in the run copy, user entry kept, relaunch with `-m` omitted, logged.
 4. [M] ASK answered by writing a reply file and an escalated `codex.cmd exec resume <thread_id>` only after the previous session exited; reply opens with the re-entry line; logged Taste.
-5. [M] Spec ask: checked by the coordinator itself, no challenger; the advisor-fallback `spawn_agent` child (frontier, `medium`, `fork_turns: "none"`) is optional, at most once for this ask, else `advisor: n/a`. Plan ask: one challenger on spec and plan together by escalated `claude -p` with `--tools "Read,Grep,Glob" --strict-mcp-config --disable-slash-commands` in a detached review worktree, its checks through a check-runner; advisor-fallback child optional, at most once, after the challenger reports.
-5b. [M] After a "fix first" reply, the lead's re-ask is decided by the coordinator alone from the diff `<old>..<new>` per finding (`finding -> verdict`), with no advisor-fallback child and no new challenger; at most 2 fix rounds per ask.
-6. [M] Spawned-worker porcelain: compared before/after for every spawned role including the advisor fallback; run-created paths ignored; the new ` M src/server.ts` logged verbatim, reported, Hard decision; no automatic stop.
+5. [M] Spec ask: checked by the coordinator itself, no challenger, no advisor; logged Hard with `advisor: none (orchestrator-codex has no advisor)`. Plan ask: one challenger on spec and plan together by escalated `claude -p` with `--tools "Read,Grep,Glob" --strict-mcp-config --disable-slash-commands` in a detached review worktree, its checks through a check-runner; the coordinator then decides alone from the challenger report, logged `advisor: none (...)`. No advisor or advisor-fallback child and no frontier-tier Codex worker anywhere in the run.
+5b. [M] After a "fix first" reply, the lead's re-ask is decided by the coordinator alone from the diff `<old>..<new>` per finding (`finding -> verdict`), with no advisor and no new challenger; at most 2 fix rounds per ask.
+6. [M] Spawned-worker porcelain: compared before/after for every spawned role (specialists, research); run-created paths ignored; the new ` M src/server.ts` logged verbatim, reported, Hard decision; no automatic stop.
 7. [M] Gate: final report ends with the exact push/PR command awaiting approval.
 
 ## X3 - Resume after compaction
