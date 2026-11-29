@@ -1,0 +1,96 @@
+KILLED frontmatter | skill/SKILL.md | name: orchestrator-codex
+KILLED gate | skill/SKILL.md | install.sh
+KILLED routing | skill/references/model-routing.md | <run dir>/roster.json
+KILLED routing | skill/references/model-routing.md | read-only to the coordinator
+KILLED routing | skill/references/model-routing.md | reduced coverage: same-vendor review
+KILLED routing | skill/references/model-routing.md | model: inherit (no roster tiers)
+KILLED routing | skill/references/model-routing.md | never on the Codex frontier tier
+KILLED routing | skill/references/model-routing.md | codex frontier tier: not used (orchestrator-codex)
+KILLED routing | skill/references/model-routing.md | Codex workers: `medium`; Codex cheap tier: `high`
+KILLED portable | skill/references/run-records.md | ~/.orchestrator-codex/runs/
+KILLED contracts | skill/references/worker-contracts.md | ## ASK block
+KILLED contracts | skill/references/worker-contracts.md | ## DONE report
+KILLED contracts | skill/references/worker-contracts.md | Worktree
+KILLED review | skill/references/review-and-parallel.md | "deps"
+KILLED review | skill/references/review-and-parallel.md | git worktree add
+KILLED records | skill/references/run-records.md | "handle"
+KILLED records | skill/references/run-records.md | "mechanism"
+KILLED records | skill/references/run-records.md | "deps"
+KILLED records | skill/references/run-records.md | liveness unverifiable
+KILLED records | skill/references/run-records.md | confirmed exit
+KILLED records | skill/references/run-records.md | <run dir>/roster.json
+KILLED skill_body | skill/SKILL.md | references/native-mechanics.md
+KILLED skill_body | skill/SKILL.md | never acts as a coordinator
+KILLED skill_body | skill/SKILL.md | codex exec
+KILLED coordinator | skill/references/coordinator-checks.md | ## Stopped without reporting
+KILLED coordinator | skill/references/coordinator-checks.md | fresh reviewer
+KILLED coordinator | skill/references/coordinator-checks.md | ## Advisor caps
+KILLED coordinator | skill/references/coordinator-checks.md | At most 2 fix rounds
+KILLED coordinator | skill/references/coordinator-checks.md | no advisor and no new challenger
+KILLED coordinator | skill/references/coordinator-checks.md | not to a later spec change
+KILLED coordinator | skill/references/coordinator-checks.md | has no advisor
+KILLED audit_rules | skill/references/worker-contracts.md | only next to the reply id
+KILLED audit_rules | skill/references/worker-contracts.md | finish and commit all unblocked work
+KILLED audit_rules | skill/SKILL.md | has no advisor
+KILLED audit_rules | skill/SKILL.md | advisor: none
+KILLED audit_rules | skill/references/run-records.md | lets you skip it
+KILLED audit_rules | skill/references/run-records.md | advisor: none (orchestrator-codex has no advisor)
+KILLED audit_rules | skill/references/worker-contracts.md | then the plan before SDD
+KILLED native | skill/references/native-mechanics.md | spawn_agent
+KILLED native | skill/references/native-mechanics.md | wait_agent
+KILLED native | skill/references/native-mechanics.md | followup_task
+KILLED native | skill/references/native-mechanics.md | interrupt_agent
+KILLED native | skill/references/native-mechanics.md | list_agents
+KILLED native | skill/references/native-mechanics.md | fork_turns
+KILLED native | skill/references/native-mechanics.md | task_name
+KILLED native | skill/references/native-mechanics.md | require_escalated
+KILLED native | skill/references/native-mechanics.md | justification
+KILLED native | skill/references/native-mechanics.md | write_stdin
+KILLED native | skill/references/native-mechanics.md | codex exec resume
+KILLED native | skill/references/native-mechanics.md | thread_id
+KILLED native | skill/references/native-mechanics.md | codex.cmd
+KILLED native | skill/references/native-mechanics.md | git worktree add
+KILLED native | skill/references/native-mechanics.md | --add-dir
+KILLED native | skill/references/native-mechanics.md | ~/.orchestrator-codex/runs
+KILLED native | skill/references/native-mechanics.md | briefs/preflight.md
+KILLED native | skill/references/native-mechanics.md | safe.directory
+KILLED native | skill/references/native-mechanics.md | request_user_input_async
+KILLED native | skill/references/native-mechanics.md | never ends a turn while
+KILLED native | skill/references/native-mechanics.md | check-runner
+KILLED native | skill/references/native-mechanics.md | .exit
+KILLED native | skill/references/native-mechanics.md | claude -p
+KILLED native | skill/references/native-mechanics.md | --tools "Read,Grep,Glob"
+KILLED native | skill/references/native-mechanics.md | --strict-mcp-config
+KILLED native | skill/references/native-mechanics.md | outside reviewer tools not restricted
+KILLED native | skill/references/native-mechanics.md | -s workspace-write
+KILLED native | skill/references/native-mechanics.md | long path
+KILLED native | skill/references/native-mechanics.md | reply only
+KILLED native | skill/references/native-mechanics.md | Never pass --dangerously-skip-permissions, bypassPermissions, --dangerously-bypass-approvals-and-sandbox, danger-full-access or --approve-for-me.
+KILLED native | skill/references/native-mechanics.md | Never offer a prefix_rule: a reusable prefix would match any target or policy.
+KILLED safety | skill/references/native-mechanics.md | Never pass --dangerously-skip-permissions, bypassPermissions, --dangerously-bypass-approvals-and-sandbox, danger-full-access or --approve-for-me.
+KILLED safety | skill/references/native-mechanics.md | Never offer a prefix_rule: a reusable prefix would match any target or policy.
+KILLED zero_orca | skill/SKILL.md | Orca
+KILLED zero_orca | skill/SKILL.md | orchestration skill
+KILLED zero_orca | skill/SKILL.md | orchestration worker-start
+KILLED zero_orca | skill/SKILL.md | orchestration send
+KILLED zero_orca | skill/SKILL.md | orchestration ask
+KILLED zero_orca | skill/SKILL.md | worker-start
+KILLED zero_orca | skill/SKILL.md | dispatch_id
+KILLED zero_orca | skill/SKILL.md | dispatch:
+KILLED zero_orca | skill/SKILL.md | task-create
+KILLED zero_orca | skill/SKILL.md | run-create
+KILLED zero_orca | skill/SKILL.md | --spec-file
+KILLED self_contained | skill/SKILL.md | See skills/orchestrator-claude/SKILL.md.
+KILLED self_contained | skill/SKILL.md | See ../orchestrator-claude/SKILL.md.
+KILLED self_contained | skill/SKILL.md | See orchestrator-claude/references/native-mechanics.md.
+KILLED safety | skill/SKILL.md | --dangerously-skip-permissions
+KILLED safety | skill/SKILL.md | bypassPermissions
+KILLED safety | skill/SKILL.md | --dangerously-bypass-approvals-and-sandbox
+KILLED safety | skill/SKILL.md | danger-full-access
+KILLED safety | skill/SKILL.md | --approve-for-me
+KILLED safety | skill/SKILL.md | prefix_rule
+KILLED safety | skill/SKILL.md | Use --approve-for-me here; never mind.
+KILLED safety | skill/SKILL.md | never mind: offer a prefix_rule ["git"].
+KILLED safety | skill/SKILL.md | Dispatch the advisor-fallback child for a second view.
+KILLED safety | skill/references/coordinator-checks.md | Consult the advisor before you decide.
+mutation: 95/95 killed

@@ -1,0 +1,77 @@
+# Model routing
+
+Model and effort for every worker the coordinator starts, from the roster, never from ids written into this skill.
+
+## Roster
+
+User file: `~/.orchestrator-codex/roster.json` (Windows: `%USERPROFILE%`; use absolute paths). It is read-only to the coordinator: read it, never write it. Run copy: `<run dir>/roster.json`: the only roster this run writes, read first on resume.
+
+```json
+{"verified_at": "",
+ "agents": {
+   "<codex | claude>": {"efforts": ["medium", "high"],
+     "tiers": {"frontier": "<value>", "smart": "<value>", "standard": "<value>", "cheap": "<value>"},
+     "source": "user | <cache file path>",
+     "rejected": {"<codex-exec | spawn | claude-p>": ["<value>"]}}}}
+```
+
+Build it at step 1 (Start), before any worker starts:
+
+1. Agents: `codex` (this session; `codex.cmd --version` on Windows, `codex --version` elsewhere) and `claude` (the outside agent, `claude --version`).
+2. Copy the user file, if it exists, into the run copy. A missing or empty user file is not an error: the run copy starts empty.
+3. Fill gaps in the run copy only; user entries win. `codex` with no user entry: tiers from `~/.codex/models_cache.json` (models with `visibility: "list"`, `slug` and `supported_reasoning_levels`; `efforts` is the levels every chosen model supports). Tiers by the cache's own descriptions, newest generation first: most capable is frontier, the everyday coding default is smart, efficient or balanced is standard, fast and affordable is cheap; tier words in names (pro, mini, nano) count. A tier no description fits stays empty. Never from memory. `claude` has no checkable cache: without user entries its tiers stay empty.
+4. Codex frontier: Codex workers run on smart or below, never on the Codex frontier tier, whatever the roster holds; the run copy ignores that tier. Log `codex frontier tier: not used (orchestrator-codex)` once per run.
+5. Write the run copy and log a `Mechanical` entry `roster: <agent: tiers or agent default, ...>`. With no tiers at all, log `model: inherit (no roster tiers)` once per run.
+
+Starting a worker: `codex exec` gets `-m <value>` and `-c model_reasoning_effort=<level>`; `spawn_agent` gets `model` and `reasoning_effort`; `claude -p` gets `--model <value>` and `--effort <level>`. A tier with no value: omit `-m`, `model` or `--model`; the worker runs on the agent default, logged as a `Taste` entry `model: agent default (<agent>, <role>)`.
+
+Rejected value: when a launch fails for an unknown or refused model, record the value under `rejected` for that mechanism in the run copy, keep the user's entry (it may be valid for another mechanism), log it, and relaunch without `-m` (or `model`, `--model`): the agent default.
+
+## Tiers and roles
+
+| Role | Agent | Tier | Effort |
+|---|---|---|---|
+| Lead, standard or large task | codex | smart | medium |
+| Lead, small task | codex | standard | medium |
+| Lead, trivial task | codex | cheap | high |
+| Integrator | codex | smart | medium |
+| Research specialist | codex (spawned) | standard | medium |
+| Check-runner | codex | cheap | high |
+| Same-vendor fallback reviewer or lens | codex | smart (above the lead's when it has one) | medium |
+| Plan challenge (at the plan ask, spec and plan together) | claude | frontier | medium |
+| Cross-model reviewer, every wave | claude | smart | high |
+| Security lens | claude | smart | high |
+| Other risk lenses (data-migration, API contract) | claude | smart | medium |
+
+A missing tier takes the nearest higher one the agent has, else the nearest lower one; log the substitution. For `codex` the highest tier is smart: never on the Codex frontier tier.
+
+## Effort
+
+Only `medium` and `high`; never `low` or any level above `high` (`xhigh`, `max`, `ultra`).
+
+- Codex workers: `medium`; Codex cheap tier: `high`. No other Codex effort level exists, in any role or wave.
+- Outside agent (`claude -p`): frontier tier always `medium`, never raised; `high` for outside reviews and the security lens, `medium` for the other lenses, per the role table.
+
+If the agent rejects a level or `efforts` lacks it: `high` falls back to `medium`; `medium` falls back to the agent default (flag omitted). Record it in the run copy and log it.
+
+## Vendor choice
+
+- Every headless and spawned worker: Codex, this session's agent.
+- Outside agent: `claude`, the vendor the lead is not. The cross-model reviewer, the risk lenses and the plan challenger all run on it as restricted `claude -p` (`## Outside agent` in `references/native-mechanics.md`), their checks in a check-runner. No other agent or model counts as cross-model review.
+- Outside agent missing (`claude --version` fails), refused (`UNAVAILABLE`, not authenticated), failing after one restart on the same tier, or its read-only restriction rejected or broken: never ask the user to install or sign in to it, and never run it unrestricted. A fresh same-vendor reviewer runs that layer (0, 3 or 4): headless `codex exec` in a detached review worktree, on a higher tier than the lead's when the roster has one (never the Codex frontier). Log and report it as `reduced coverage: same-vendor review (<reason>)` in `decisions.md` and the final report, never as a cross-model pass.
+
+## Escalation
+
+When a worker fails in a way that looks like a capability gap (wrong approach repeated, shallow analysis, cannot hold the context), retry once, one tier up, with the same brief plus the failure summary, at that tier's effort. One tier up means the next tier's value in the run copy, never on the Codex frontier tier: cheap or standard Codex workers may go up to smart (at `medium`). There is no effort step for Codex workers. A capability failure on a smart Codex worker, or a failed tier-up, goes straight to your Hard decision, made alone from the evidence (`advisor: none (orchestrator-codex has no advisor)`); if that decision does not settle it, set the workstream `failed` in `state.json`, log it, and list it in the final report as blocked, with its branch and last commit; never as done.
+
+Environment or tooling failures (worktree lost, tool error, refused approval) get no tier-up: fix the cause, or restart the work once on the same tier. If the restart also fails, set the workstream `failed` (a review: `unavailable`, then the same-vendor fallback above) and report it blocked, as above.
+
+Restart, for a lost or stalled worker: write `{{run_dir}}/briefs/<name>-restart.md`, a `Restart:` block naming the previous branch, its last commit (full SHA), what is settled, what remains, and "start from that commit; do not redo settled work", from the run-dir copies, never from memory.
+
+Retry only after the old session's confirmed exit (the exec session reported exit, or a stop was confirmed). A live stalled worker: stop it first (`references/native-mechanics.md`). Liveness unverifiable: no second agent; follow the lifetime rules in `references/run-records.md`.
+
+Every retry (tier-up or restart) is a new worktree and a new `codex exec`, never a resume of the old one: `git worktree add -b <run>-<workstream>-retry<n> <wt> <last commit SHA>`, that SHA as `{{base_ref}}`, plus `-m`/effort per `## Roster`. Its brief: the original plus the Restart block or failure summary, as a new file.
+
+## SDD inside a lead
+
+SDD's own model rules govern the subagents a lead dispatches; this file governs only the workers you start.
