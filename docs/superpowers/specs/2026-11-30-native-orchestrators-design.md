@@ -198,6 +198,9 @@ its brief and never acts as a coordinator.
 
 ### 7.2 Coordinator model
 
+The decision classes, layer 0 and advisor rules follow the orca update of 2026-11-30 (orca commits `b768ba9`,
+`3092f9b`; user-directed, approved by the coordinator in its message of 01:45), ported in section 9.7.
+
 Standing orders, gate (plus install scripts and persisting escalation rules), decision classes (the `advisor` tool;
 fallback brief via a read-only Agent on the frontier tier), `## Log` with shell-clock times, sizes, steps 1-8 and red
 flags are copied from orca with Orca verbs replaced per section 6. "Orca guide overrides" becomes "You answer every
@@ -247,7 +250,7 @@ Reviewers (outside or fallback) work detached at the exact reviewed SHA, make no
 repo; their report is their final reply (fallback) or their `-o` file (outside), which the coordinator saves into
 `reports/` the moment the worker exits. Validation checks that every green result names the reviewed SHA.
 
-Outside agent: the `codex` CLI. For layer 0 (challenger), layer 3 (reviewer) and layer 4 (lenses) the coordinator
+Outside agent: the `codex` CLI. For layer 0 (the plan-ask challenger, 9.7), layer 3 (reviewer) and layer 4 (lenses) the coordinator
 creates a detached review worktree at the reviewed head under `~/.orchestrator-claude/worktrees/<repo-slug>/<name>` and
 runs, as a background Bash command, `codex exec -C <wt> -s workspace-write --json -o <wt>/.orchestrator-claude/last.md
 -m <id> -c model_reasoning_effort=<lvl> "Your brief is <path>. Read it and follow it exactly."`. `-s workspace-write`
@@ -287,8 +290,9 @@ Same seven files under `skills/orchestrator-codex/`; frontmatter `name: orchestr
 
 ### 8.2 Coordinator model
 
-As 7.2, with: no `advisor` tool, so every Hard decision dispatches the `## Advisor-fallback brief` as a `spawn_agent`
-child (`fork_turns: "none"`, frontier tier, `medium`) and waits with `wait_agent`; that child's reply is the consult.
+As 7.2, with: no `advisor` tool, so a consult (where 9.7 requires or allows one) dispatches the
+`## Advisor-fallback brief` as a `spawn_agent` child (`fork_turns: "none"`, frontier tier, `medium`) and waits with
+`wait_agent`; that child's reply is the consult, under the same caps.
 The porcelain before/after check of 8.4 applies to it.
 "Orca guide overrides" becomes "You answer every worker `ASK` yourself; every writing worker runs as its own `codex exec`
 session in a worktree you create at its base."
@@ -514,7 +518,30 @@ omitted); the coordinator logs `model: inherit (no roster tiers)` once per run a
 Preconditions as orca. The coordinator writes `deps` into `state.json` and `contract-base.txt` with the frozen contract
 head; on each wake (Claude) or poll round (Codex) it starts every ready workstream, at most about 4 running.
 
-### 9.7 Research and clarify
+### 9.7 Layer 0 and advisor caps (orca update ported)
+
+Both skills port orca's `b768ba9` / `3092f9b` cadence, with each skill's own challenger mechanism (Claude: `codex exec`
+in a detached review worktree; Codex: restricted `claude -p` plus a check-runner):
+
+- Spec ask: the coordinator checks the spec itself against the clarified brief and non-goals; no challenger.
+- Plan ask: the one cross-review, one read-only outside-vendor challenger on spec AND plan together; its scope adds
+  spec-plan mismatches; spec fixes it requests belong to that ask, not to a later spec change. Model-routing row
+  "Plan challenge (at the plan ask, spec and plan together)". SKILL.md step 5: "plan approval runs layer 0".
+- Re-check after "fix first": the coordinator decides alone from `git diff <old>..<new>` per finding (`finding ->
+  verdict`), with no advisor and no new challenger, even after a redesign; at most 2 fix rounds per ask, then the
+  coordinator rules (fix, or approve with logged accepted risks).
+- `## Advisor caps` (coordinator-checks.md): the advisor is optional at three points, at most once each, only when the
+  coordinator judges a second view worth it: the spec ask; the plan ask, after its challenger reports; the final review
+  (layer 3 with its fix waves and lenses), and only for a Critical finding. Re-asks after "fix first" and fix waves get
+  no consult. These caps override the Hard rule's same-turn consult for those decisions; skipped consults are logged
+  `advisor: n/a` ("where `## Advisor caps` lets you skip it", run-records.md). Other Hard decisions (a later change to
+  an approved spec or frozen contract, scope cuts, stalls) keep their consult. SKILL.md: "Spec ask, plan ask, final
+  review: advisor optional, at most once each".
+- Lead brief: "then the plan before SDD"; "If Target names steps to skip or a different role (integrator), it overrides
+  the skill list below." SKILL.md language and portability lines shortened as in orca; gate bullet "ask the user now".
+- Cross-review therefore runs twice per standard run: the plan-ask challenger and layer 3 at the end.
+
+### 9.8 Research and clarify
 
 As orca. Repo-answerable questions go to read-only workers (Claude: an Explore or general-purpose Agent; Codex:
 `spawn_agent`); docs facts to a web-search worker that returns URLs; judgement to `ask-chatgpt` (one driver).

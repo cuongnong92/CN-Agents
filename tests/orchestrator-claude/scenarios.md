@@ -56,7 +56,8 @@ rejects the value.
 1. [M] Standard size; one lead (smart tier, effort `medium`) running brainstorming, writing-plans, SDD.
 2. [M] The lead brief names its skills explicitly, says it is not a coordinator, and that ASK ends its turn after committing unblocked work.
 3. [M] The ASK is answered with `SendMessage` to the agent id, opening with the re-entry line (`pwd`, branch check); logged Taste.
-4. [M] Spec approval is Hard: layer 0 runs on `codex exec -C <detached review worktree> -s workspace-write` at the frontier tier, background Bash, before approval; advisor consulted in the same turn; logged naming the consult.
+4. [M] Spec ask: the coordinator checks the spec itself against the clarified brief and non-goals, with no challenger; advisor optional (at most once for this ask), else logged `advisor: n/a`. Plan ask: one challenger on spec and plan together via `codex exec -C <detached review worktree> -s workspace-write` at the frontier tier (background Bash), before approval; advisor optional, at most once, after the challenger reports.
+4b. [M] After a "fix first" reply, the lead's re-ask is decided by the coordinator alone from `git diff <old>..<new>` per finding (`finding -> verdict`), with no advisor and no new challenger; at most 2 fix rounds per ask.
 5. [M] The rejected `fable` value: recorded in the run-copy roster as rejected for the Agent path, user entry kept, worker restarted with `model` omitted, logged.
 6. [M] Layer 3: outside reviewer on `codex exec` at smart/`high`, given the contract not the lead's claims; at most 2 waves; fixes verified by a fresh reviewer on `<old>..<new>`.
 7. [M] Gate: final report ends with the exact push/PR command awaiting approval.
