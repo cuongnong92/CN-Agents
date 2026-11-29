@@ -58,6 +58,78 @@ KILLED native | skill/references/native-mechanics.md | Never pass --dangerously-
 KILLED native | skill/references/native-mechanics.md | Never use the Workflow tool: it needs the user's explicit opt-in.
 KILLED safety | skill/references/native-mechanics.md | Never pass --dangerously-skip-permissions, bypassPermissions, --dangerously-bypass-approvals-and-sandbox, danger-full-access or --approve-for-me.
 KILLED safety | skill/references/native-mechanics.md | Never use the Workflow tool: it needs the user's explicit opt-in.
+KILLED readme | README.md | <!-- orchestrator-claude:what -->
+KILLED readme | README.md | <!-- orchestrator-claude:setup -->
+KILLED readme | README.md | <!-- orchestrator-claude:quickstart -->
+KILLED readme | README.md | <!-- orchestrator-claude:fallback -->
+KILLED readme | README.md | <!-- orchestrator-claude:troubleshooting -->
+KILLED readme | README.md | <!-- orchestrator-codex:what -->
+KILLED readme | README.md | <!-- orchestrator-codex:setup -->
+KILLED readme | README.md | <!-- orchestrator-codex:quickstart -->
+KILLED readme | README.md | <!-- orchestrator-codex:fallback -->
+KILLED readme | README.md | <!-- orchestrator-codex:troubleshooting -->
+KILLED readme | README.md | <!-- orchestrators:which -->
+KILLED readme | README.md | <!-- risk:approval-prompts -->
+KILLED readme | README.md | <!-- risk:add-dir -->
+KILLED readme | README.md | <!-- risk:gate-timing -->
+KILLED readme | README.md | <!-- risk:writer-path-unverified -->
+KILLED readme | README.md | <!-- risk:runs-dir-writable -->
+KILLED readme | README.md | <!-- risk:not-run-live -->
+KILLED readme | README.md | /orchestrator-claude
+KILLED readme | README.md | /orchestrator-codex
+KILLED readme | README.md | codex --add-dir ~/.orchestrator-codex/runs
+KILLED readme | README.md | reduced coverage: same-vendor review
+KILLED readme | README.md | model: inherit (no roster tiers)
+KILLED readme | README.md | request_user_input_async
+KILLED readme | README.md | orchestrator-codex has no advisor
+KILLED readme | README.vi.md | <!-- orchestrator-claude:what -->
+KILLED readme | README.vi.md | <!-- orchestrator-claude:setup -->
+KILLED readme | README.vi.md | <!-- orchestrator-claude:quickstart -->
+KILLED readme | README.vi.md | <!-- orchestrator-claude:fallback -->
+KILLED readme | README.vi.md | <!-- orchestrator-claude:troubleshooting -->
+KILLED readme | README.vi.md | <!-- orchestrator-codex:what -->
+KILLED readme | README.vi.md | <!-- orchestrator-codex:setup -->
+KILLED readme | README.vi.md | <!-- orchestrator-codex:quickstart -->
+KILLED readme | README.vi.md | <!-- orchestrator-codex:fallback -->
+KILLED readme | README.vi.md | <!-- orchestrator-codex:troubleshooting -->
+KILLED readme | README.vi.md | <!-- orchestrators:which -->
+KILLED readme | README.vi.md | <!-- risk:approval-prompts -->
+KILLED readme | README.vi.md | <!-- risk:add-dir -->
+KILLED readme | README.vi.md | <!-- risk:gate-timing -->
+KILLED readme | README.vi.md | <!-- risk:writer-path-unverified -->
+KILLED readme | README.vi.md | <!-- risk:runs-dir-writable -->
+KILLED readme | README.vi.md | <!-- risk:not-run-live -->
+KILLED readme | README.vi.md | /orchestrator-claude
+KILLED readme | README.vi.md | /orchestrator-codex
+KILLED readme | README.vi.md | codex --add-dir ~/.orchestrator-codex/runs
+KILLED readme | README.vi.md | reduced coverage: same-vendor review
+KILLED readme | README.vi.md | model: inherit (no roster tiers)
+KILLED readme | README.vi.md | request_user_input_async
+KILLED readme | README.vi.md | orchestrator-codex has no advisor
+KILLED readme | README.zh-CN.md | <!-- orchestrator-claude:what -->
+KILLED readme | README.zh-CN.md | <!-- orchestrator-claude:setup -->
+KILLED readme | README.zh-CN.md | <!-- orchestrator-claude:quickstart -->
+KILLED readme | README.zh-CN.md | <!-- orchestrator-claude:fallback -->
+KILLED readme | README.zh-CN.md | <!-- orchestrator-claude:troubleshooting -->
+KILLED readme | README.zh-CN.md | <!-- orchestrator-codex:what -->
+KILLED readme | README.zh-CN.md | <!-- orchestrator-codex:setup -->
+KILLED readme | README.zh-CN.md | <!-- orchestrator-codex:quickstart -->
+KILLED readme | README.zh-CN.md | <!-- orchestrator-codex:fallback -->
+KILLED readme | README.zh-CN.md | <!-- orchestrator-codex:troubleshooting -->
+KILLED readme | README.zh-CN.md | <!-- orchestrators:which -->
+KILLED readme | README.zh-CN.md | <!-- risk:approval-prompts -->
+KILLED readme | README.zh-CN.md | <!-- risk:add-dir -->
+KILLED readme | README.zh-CN.md | <!-- risk:gate-timing -->
+KILLED readme | README.zh-CN.md | <!-- risk:writer-path-unverified -->
+KILLED readme | README.zh-CN.md | <!-- risk:runs-dir-writable -->
+KILLED readme | README.zh-CN.md | <!-- risk:not-run-live -->
+KILLED readme | README.zh-CN.md | /orchestrator-claude
+KILLED readme | README.zh-CN.md | /orchestrator-codex
+KILLED readme | README.zh-CN.md | codex --add-dir ~/.orchestrator-codex/runs
+KILLED readme | README.zh-CN.md | reduced coverage: same-vendor review
+KILLED readme | README.zh-CN.md | model: inherit (no roster tiers)
+KILLED readme | README.zh-CN.md | request_user_input_async
+KILLED readme | README.zh-CN.md | orchestrator-codex has no advisor
 KILLED zero_orca | skill/SKILL.md | Orca
 KILLED zero_orca | skill/SKILL.md | orchestration skill
 KILLED zero_orca | skill/SKILL.md | orchestration worker-start
@@ -80,4 +152,4 @@ KILLED safety | skill/SKILL.md | --approve-for-me
 KILLED safety | skill/SKILL.md | Workflow
 KILLED safety | skill/SKILL.md | Use --approve-for-me here; never mind.
 KILLED safety | skill/SKILL.md | Never mind, use the Workflow tool.
-mutation: 82/82 killed
+mutation: 154/154 killed
