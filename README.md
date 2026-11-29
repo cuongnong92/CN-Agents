@@ -5,18 +5,37 @@
 ![Skills: 2](https://img.shields.io/badge/skills-2-brightgreen)
 ![Status: experimental](https://img.shields.io/badge/status-experimental-orange)
 
-Two skills that make your AI coding agent more useful. One splits a big task across several agents and checks their work before you see it. The other lets your agent ask ChatGPT when the answer isn't in your repo. They work on Windows and macOS, with Claude Code, Codex CLI and any agent that loads `SKILL.md` folders.
+**English** · [Tiếng Việt](#tiếng-việt) · [简体中文](#简体中文)
+
+Two skills for people who want AI agents to do the work, not just answer questions. `orchestrator-orca` turns your agent into a project coordinator that hands work to other agents, checks the results and reports back. `ask-chatgpt` lets your agent consult ChatGPT when the answer is not in your repo. Both run on Windows and macOS, with Claude Code, Codex CLI and any agent that loads `SKILL.md` folders.
 
 > **Heads-up:** this is a personal toolkit shared as-is. Read [Before you install](#before-you-install) first; both skills have hard requirements and one has behaviour you may not expect.
 
-## What you get
+## Who it is for
 
-| Skill | What it does for you |
-|---|---|
-| `orchestrator-orca` | You describe a task once. Worker agents build it in separate copies of your repo, the other vendor (Claude or Codex) reviews it, and you get a short report. Your own checkout is never touched, and nothing is pushed, merged or deployed without your yes. |
-| `ask-chatgpt` | Your agent asks ChatGPT a real-world question (law, markets, products, current facts), holds a short back-and-forth, and hands you a one-page brief you can pass to other agents. |
+- **Solo owners of their own projects**, including people who do not write code. You describe the outcome in plain words; the coordinator decides how to get there and only interrupts you for risky steps.
+- **Developers who already run several agents** and are tired of copy-pasting between them, or of trusting an agent's "all tests pass" with no evidence.
+- **Anyone who wants a second opinion** from a different AI vendor before work lands in their repo.
 
-## Why use them
+You do not need to know which skill, model or agent fits which job. The orchestrator picks them from what you have installed.
+
+## What it is for
+
+You give `orchestrator-orca` a task such as "add rate limiting to the public API". It asks itself the clarifying questions, sizes the work, sends it to worker agents in separate copies of your repo, has the other vendor (Claude or Codex) review the result, and gives you a short report with evidence. Your own checkout stays untouched, and nothing is pushed, merged or deployed without your yes.
+
+`ask-chatgpt` covers the other half: questions whose answer lives in the world (law, markets, products, current facts). Your agent holds a short chat with ChatGPT and leaves a one-page brief that other agents can act on.
+
+## What sets it apart
+
+The orchestrator is not a generic "run many agents" script. It keeps a small set of working methods from the best-known agent-skill projects ([Superpowers](https://github.com/obra/superpowers), [mattpocock/skills](https://github.com/mattpocock/skills), and ideas studied from Everything Claude Code (ECC), Addy Osmani's agent-skills and gstack) and leaves out the rest, so the process stays simple enough to hand to a non-technical user.
+
+- **Clarify before building.** Fuzzy requests go through a short interview (`grilling`, `domain-modeling`) that the coordinator answers itself from the repo and your words. You are not quizzed.
+- **Right-sized process.** A one-line fix gets no spec. A feature gets design, spec, plan, task-by-task build and review (the Superpowers flow). A multi-part project is split into workstreams that run in parallel when they do not touch the same files.
+- **A reviewer from the other vendor.** Codex reviews Claude's work and Claude reviews Codex's. Changes touching auth, data, files, secrets or payments get extra security, migration or API-contract checks.
+- **Few interruptions, hard stops where it counts.** Decisions are sorted into four classes, and only pushes, merges, deploys and unrecoverable deletions reach you.
+- **Evidence in every report.** Each claim comes with commands and counts at a commit SHA, and the report lists what is unverified.
+- **Resumable.** Decisions and state are saved per run, so `/orchestrator-orca resume` continues after a crash.
+- **Any agent, any language.** Models are read from your installed agents, not hard-coded. You write in your language and get the report in it.
 
 In my tests, a coordinator running with `orchestrator-orca` passed **32 of 35 checks, against 16 of 35 without it**. The checks cover things like "did it report evidence", "did it ask before a risky step" and "did it review the work".
 
@@ -26,15 +45,14 @@ In my tests, a coordinator running with `orchestrator-orca` passed **32 of 35 ch
 | Standard feature | 0 of 8 | 6 of 7 |
 | Open-world research question | 3 of 7 | 7 of 7 |
 
-What that means in practice:
-
-- **Fewer surprises.** Pushes, PRs, merges, deploys and data deletion always stop and ask you first.
-- **Fewer interruptions.** Only 1 of the 4 kinds of decision (the risky one) reaches you. Naming, file placement and other small calls are made and logged.
-- **A second opinion built in.** Every wave of work is reviewed by the other vendor: Codex reviews Claude's work and Claude reviews Codex's. Without that vendor installed, the review is skipped and the report says so.
-- **Nothing gets lost.** Each run saves its decisions and state, so after a crash or a closed terminal `/orchestrator-orca resume` picks up where it stopped.
-- **Answers you can reuse.** `ask-chatgpt` closes each chat after at most 4 messages and writes a brief that marks every claim as verified, unverified or disputed.
-
 These are written scenarios scored pass or fail, plus a few live runs, not a benchmark of code quality or cost. Details and limits are in [Test evidence](#test-evidence).
+
+## What you get
+
+| Skill | What it does for you |
+|---|---|
+| `orchestrator-orca` | You describe a task once. Worker agents build it in separate copies of your repo, the other vendor reviews it, and you get a short report and a result branch. |
+| `ask-chatgpt` | Your agent asks ChatGPT a real-world question, holds a short back-and-forth (at most 4 messages), and hands you a `brief.md` that marks each claim as verified, unverified or disputed. |
 
 ## How to use them
 
@@ -56,6 +74,52 @@ These are written scenarios scored pass or fail, plus a few live runs, not a ben
 3. **Check the result.** `orchestrator-orca` gives you a branch, a report and a run record. `ask-chatgpt` gives you a `brief.md`.
 
 Each skill has its own requirements (Orca for one, the ChatGPT app or a browser for the other). See [What's inside](#whats-inside) and the quick starts below.
+
+## Tiếng Việt
+
+**CN agent skills** gồm hai skill cho người muốn AI agent làm việc thật sự, không chỉ trả lời câu hỏi.
+
+**Dành cho ai.** Chủ dự án cá nhân, kể cả người không biết code: bạn mô tả kết quả muốn có bằng lời thường, phần còn lại do orchestrator lo. Cũng phù hợp với lập trình viên đang chạy nhiều agent cùng lúc và mệt vì phải chuyển kết quả qua lại bằng tay, hoặc không muốn tin câu "test đã pass" khi không có bằng chứng.
+
+**Dùng để làm gì.**
+- `orchestrator-orca`: bạn giao một việc (ví dụ "thêm giới hạn tần suất cho API công khai"). Orchestrator tự làm rõ yêu cầu, chia việc, giao cho các worker agent làm trong bản sao riêng của repo, nhờ agent của hãng còn lại (Claude hoặc Codex) review, rồi báo cáo ngắn kèm bằng chứng. Thư mục làm việc của bạn không bị đụng tới. Push, merge, deploy hay xóa dữ liệu không khôi phục được đều phải hỏi bạn trước.
+- `ask-chatgpt`: khi câu trả lời nằm ngoài repo (luật, thị trường, sản phẩm, thông tin mới), agent trò chuyện ngắn với ChatGPT và để lại một bản brief một trang cho các agent khác dùng tiếp.
+
+**Điểm vượt trội.** Orchestrator không phải một script "chạy nhiều agent" chung chung. Nó chắt lọc một số phương pháp điều phối từ các dự án hàng đầu ([Superpowers](https://github.com/obra/superpowers), [mattpocock/skills](https://github.com/mattpocock/skills), cùng ý tưởng tham khảo từ ECC, agent-skills của Addy Osmani và gstack) và bỏ phần còn lại, nên quy trình đủ đơn giản cho người không chuyên.
+- Làm rõ yêu cầu trước khi làm. Orchestrator tự trả lời các câu hỏi làm rõ, không hỏi ngược bạn.
+- Quy trình vừa với quy mô: sửa một dòng thì không cần spec; tính năng mới đi qua thiết kế, spec, kế hoạch, làm từng task và review; dự án lớn được chia thành các luồng chạy song song khi không sửa chung file.
+- Người review đến từ hãng khác: Codex review việc của Claude và ngược lại. Thay đổi liên quan đến xác thực, dữ liệu, file, bí mật hay thanh toán còn được kiểm tra thêm về bảo mật, migration và hợp đồng API.
+- Ít làm phiền, nhưng dừng lại đúng chỗ cần: chỉ push, merge, deploy và xóa dữ liệu không khôi phục được mới đến tay bạn.
+- Báo cáo luôn có bằng chứng (lệnh và số liệu tại một commit SHA) và nêu rõ điều chưa kiểm chứng.
+- Chạy lại được sau sự cố: `/orchestrator-orca resume`.
+- Dùng với agent nào cũng được, bạn viết bằng tiếng gì thì nhận báo cáo bằng tiếng đó.
+
+Trong thử nghiệm của tôi, coordinator có `orchestrator-orca` đạt **32/35 tiêu chí so với 16/35 khi không có**. Đây là các kịch bản viết sẵn chấm đạt/không đạt, không phải benchmark chất lượng code hay chi phí.
+
+**Cài đặt:** `git clone https://github.com/cuongnong92/cn-agent-skills.git`, vào thư mục rồi chạy `./install.sh` (macOS/Linux) hoặc `powershell -ExecutionPolicy Bypass -File install.ps1` (Windows). Khởi động lại agent, sau đó gõ `/orchestrator-orca <việc cần làm>`. Hãy đọc [Before you install](#before-you-install) (bằng tiếng Anh) trước khi cài: orchestrator dùng token và hạn mức của bạn, còn `ask-chatgpt` gửi văn bản tới ChatGPT.
+
+## 简体中文
+
+**CN agent skills** 包含两个 skill，适合希望 AI agent 真正完成工作、而不只是回答问题的人。
+
+**适用人群。** 管理自己项目的个人负责人，包括不会写代码的人：用日常语言描述想要的结果，其余交给 orchestrator。也适合同时运行多个 agent、厌倦了手动搬运结果，或不愿轻信"测试全部通过"却拿不出证据的开发者。
+
+**用途。**
+- `orchestrator-orca`：你交代一项任务（例如"给公开 API 增加限流"）。Orchestrator 自行澄清需求、拆分工作，让 worker agent 在仓库的独立副本中完成，再请另一家厂商的 agent（Claude 或 Codex）评审，最后给出附带证据的简短报告。你自己的工作目录不会被改动。push、merge、部署以及无法恢复的数据删除，都必须先征得你同意。
+- `ask-chatgpt`：当答案不在仓库里（法律、市场、产品、最新信息）时，agent 与 ChatGPT 简短对话，并留下一页的 brief，供其他 agent 继续使用。
+
+**突出优点。** Orchestrator 不是泛泛的"并行跑多个 agent"脚本。它从业内领先的项目中挑选了少数调度方法（[Superpowers](https://github.com/obra/superpowers)、[mattpocock/skills](https://github.com/mattpocock/skills)，并参考了 ECC、Addy Osmani 的 agent-skills 和 gstack 的思路），其余一概舍弃，因此流程足够简单，非技术用户也能上手。
+- 先澄清再动手：澄清问题由 orchestrator 自己回答，不会反过来盘问你。
+- 流程与规模相称：改一行代码不需要 spec；新功能依次经过设计、spec、计划、逐任务实现和评审；大项目拆成多条工作流，互不修改同一文件时并行执行。
+- 评审来自另一家厂商：Codex 评审 Claude 的工作，反之亦然。涉及认证、数据、文件、密钥或支付的改动，还会增加安全、迁移和 API 契约检查。
+- 少打扰，但在关键处停下：只有 push、merge、部署和无法恢复的删除才会找你。
+- 每份报告都带证据（某个 commit SHA 下的命令与数字），并列出尚未验证的部分。
+- 可恢复：崩溃后用 `/orchestrator-orca resume` 继续。
+- 适配任意 agent，你用什么语言写需求，就用什么语言收报告。
+
+在我的测试中，使用 `orchestrator-orca` 的 coordinator 通过了 **32/35 项检查，不用时为 16/35**。这些是事先写好、按通过/不通过评分的场景，并不是代码质量或成本的基准测试。
+
+**安装：** 运行 `git clone https://github.com/cuongnong92/cn-agent-skills.git`，进入目录后执行 `./install.sh`（macOS/Linux）或 `powershell -ExecutionPolicy Bypass -File install.ps1`（Windows）。重启 agent，然后输入 `/orchestrator-orca <任务>`。安装前请先阅读 [Before you install](#before-you-install)（英文）：orchestrator 会消耗你的 token 和额度，`ask-chatgpt` 会把文本发送给 ChatGPT。
 
 ## What's inside
 
