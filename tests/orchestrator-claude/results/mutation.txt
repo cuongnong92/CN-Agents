@@ -4,6 +4,8 @@ KILLED routing | skill/references/model-routing.md | <run dir>/roster.json
 KILLED routing | skill/references/model-routing.md | read-only to the coordinator
 KILLED routing | skill/references/model-routing.md | reduced coverage: same-vendor review
 KILLED routing | skill/references/model-routing.md | model: inherit (no roster tiers)
+KILLED routing | skill/references/model-routing.md | never on the Codex frontier tier
+KILLED routing | skill/references/model-routing.md | codex frontier tier: not used
 KILLED portable | skill/references/run-records.md | ~/.orchestrator-claude/runs/
 KILLED contracts | skill/references/worker-contracts.md | ## ASK block
 KILLED contracts | skill/references/worker-contracts.md | ## DONE report
@@ -78,4 +80,4 @@ KILLED safety | skill/SKILL.md | --approve-for-me
 KILLED safety | skill/SKILL.md | Workflow
 KILLED safety | skill/SKILL.md | Use --approve-for-me here; never mind.
 KILLED safety | skill/SKILL.md | Never mind, use the Workflow tool.
-mutation: 80/80 killed
+mutation: 82/82 killed
