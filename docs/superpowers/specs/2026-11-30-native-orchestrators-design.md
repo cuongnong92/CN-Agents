@@ -1,6 +1,6 @@
 # Design: `orchestrator-claude` and `orchestrator-codex` (native coordinators)
 
-Date: 2026-11-30. Author: lead worker `native-orchestrators`. Status: for coordinator approval (after layer-0 wave 1 fixes).
+Date: 2026-11-30. Author: lead worker `native-orchestrators`. Status: approved by the coordinator at 476f98b (reply to msg_4aa994ea7478), with its five ruled amendments applied.
 Binding input: the run's clarified brief, `frontier.md`, `decisions.md` and the coordinator's ruling on approaches
 (reply to `msg_800070c7d65a`, file `briefs/lead-native-orchestrators-ruling-approaches.md` in the coordinator's run dir).
 Ported design: `skills/orchestrator-orca/` at `d99e306`.
@@ -94,6 +94,7 @@ macOS: nothing below was probed on macOS (unverified there).
 | X15 | Coordinator sandbox, run records: from a `workspace-write` session rooted at a scratch repo, a write to a directory outside the workspace and outside the OS temp dir was denied ("Access to the path ... is denied"); with `--add-dir <that dir>` the same write succeeded. Writes under `%TEMP%` succeeded without `--add-dir` (temp is writable by default), so a temp location proves nothing. Interactive `codex` also takes `--add-dir <DIR>` ("Additional directories that should be writable alongside the primary workspace"). | probe (2026-11-30); `codex --help` |
 | X16 | Coordinator sandbox, git: `git -C <worktree outside the workspace> rev-parse HEAD` and `status --porcelain` fail ("detected dubious ownership", sandbox user `CodexSandboxOffline`), with or without `--add-dir`. From the coordinator's own checkout, `git rev-parse <worker branch>` and `git log -1 --format=%H <branch>` return the worker's head (worktree branches share the common `.git`). | probe (2026-11-30) |
 | X17 | `request_user_input_async(questions[{title, options}])` "returns immediately without ending the turn or waiting for a reply; any reply arrives asynchronously as a new user message". `request_user_input` waits but "is only available in Plan mode". Delivery of the async reply during a long polling turn: not probed. | schema (probe, codex exec read-only) |
+| X18 | From the sandboxed coordinator, `git -c safe.directory=<wt> -C <wt> --no-optional-locks status --porcelain`, `rev-parse HEAD`, `log -1` and `diff --stat` on a worktree outside the workspace all exit 0 with correct output (head matched an unsandboxed read). Each prints "warning: unable to access '<home>/.config/git/ignore': Permission denied": the user's global excludes file is unreadable in the sandbox, so files ignored only there can show as untracked (extra porcelain lines, never hidden changes). | probe (2026-11-30) |
 | X14 | Orphan: a headless worker launched escalated (10 s yield) whose parent `codex exec` session then ended without polling never finished: its `-o` file was created empty at launch and was still empty 100 s later (the task needed about 50 s). Treat a headless worker as dying with the coordinator session that launched it. | probe |
 
 ### 4.3 Windows notes (macOS unverified)
@@ -121,6 +122,7 @@ macOS: nothing below was probed on macOS (unverified there).
 | Codex run root | sandboxed write to a dir outside workspace and temp; again with `--add-dir` | denied; with `--add-dir`: written |
 | Codex git outside | sandboxed `git -C <outside worktree>` vs `git rev-parse <branch>` in own checkout | dubious ownership; branch head read fine |
 | Codex ask tools | schema of `request_user_input(_async)` | async returns without ending the turn |
+| Codex safe.directory | sandboxed `git -c safe.directory=<wt> -C <wt> --no-optional-locks` status, rev-parse, log, diff | all exit 0, correct; global ignore file unreadable (warning) |
 
 All probe worktrees and branches were removed after the probes (run-created).
 
@@ -171,7 +173,7 @@ the clarified brief; headless `claude -p` appears only as the Codex skill's outs
 | Orca escalation "stopped without reporting" | A turn that ends with neither an `ASK` block nor a complete report (9.3). | Same. |
 | Wake | Task notifications (Agent completion, background Bash exit). The coordinator ends its turn. | No wake: the coordinator stays in its turn, polling exec sessions with empty `write_stdin` and `wait_agent` (8.5). |
 | Launch check (`worker-read`, `terminal send --enter`) | The spawn returned an agent id without error; a background outside review shows `thread.started` in the background command's output (its stdout) when read once after other writes. No Enter exception (no terminal input exists). | The launch call's own returned output (the yield) shows `thread.started`, else the first poll; a spawned child is listed by `list_agents`. No Enter exception. |
-| `worker-show` / `worker-list` (liveness) | Notification state; worktree `git log -1`, report file, `ask.md`. | Exec session running or exited; `list_agents`; worktree `git log -1`, report file, `last.md`. |
+| `worker-show` / `worker-list` (liveness) | Notification state; worktree `git log -1`, report file, `ask.md`. | Exec session running or exited; `list_agents`; `git log -1 <branch>` from the coordinator's own checkout (X16), or the X18 `safe.directory` form; report file and `last.md` read by path. |
 | `worker-stop` | `TaskStop(task_id: <agent id>)`. | Spawned: `interrupt_agent`. Headless: Ctrl-C through `write_stdin` on a `tty: true` session (unverified, 11). |
 | `worker-release` | Nothing to stop for finished agents. The coordinator removes its own detached review worktrees (`git worktree remove`) when the review closes; lead worktrees stay until the gate. | Same, for every coordinator-created worktree. |
 | `task-create` / `task-list --ready` (DAG) | `deps` per workstream in `state.json`; the coordinator starts every ready one on each wake, up to about 4 running, several Agent calls in one message. | Same; one escalated launch and exec session per started workstream. |
@@ -286,6 +288,7 @@ Same seven files under `skills/orchestrator-codex/`; frontmatter `name: orchestr
 
 As 7.2, with: no `advisor` tool, so every Hard decision dispatches the `## Advisor-fallback brief` as a `spawn_agent`
 child (`fork_turns: "none"`, frontier tier, `medium`) and waits with `wait_agent`; that child's reply is the consult.
+The porcelain before/after check of 8.4 applies to it.
 "Orca guide overrides" becomes "You answer every worker `ASK` yourself; every writing worker runs as its own `codex exec`
 session in a worktree you create at its base."
 
@@ -296,13 +299,16 @@ session in a worktree you create at its base."
 2. Shell: on Windows call `codex.cmd` (W2).
 3. Paths: from the home directory (`$HOME`, `$env:USERPROFILE`), long form (W1).
 4. Run-root write test (X15): write the run dir's `state.json` under `~/.orchestrator-codex/runs/` with the default
-   sandbox. Denied: stop and tell the user to restart Codex from the repo with `--add-dir <absolute run root>`
-   (`~/.orchestrator-codex`); persisting it in config (`sandbox_workspace_write.writable_roots`) is the user's own
+   sandbox. Denied: stop and tell the user to restart Codex from the repo with `--add-dir <absolute runs dir>`
+   (`~/.orchestrator-codex/runs`, not the whole `~/.orchestrator-codex`, so worker worktrees under
+   `~/.orchestrator-codex/worktrees/` stay outside the coordinator's writable roots); persisting it in config (`sandbox_workspace_write.writable_roots`) is the user's own
    choice (global config, Gate class). Never write run records through escalated commands, and never under temp.
 5. Real launch check: create the run's first worktree (escalated `git worktree add --detach <wt> <base_sha>` under
    `~/.orchestrator-codex/worktrees/<repo-slug>/<run>-preflight`), then run an escalated no-op `codex.cmd exec -C <wt>
-   -s workspace-write --json -o <wt>/.orchestrator-codex/last.md "Reply with the word READY."`; pass = `thread.started`
-   and `READY`. Then remove that worktree. Refused or failing: stop and tell the user why the skill needs it; never fall
+   -s workspace-write --json -o <wt>/.orchestrator-codex/last.md "Read <run dir>/briefs/preflight.md and reply with its
+   one word."`, where the coordinator first wrote a random word into `briefs/preflight.md` (the location every brief
+   uses). Pass = `thread.started`, and the word read back by the coordinator itself from `last.md` (X18 path, or read by
+   path). Then remove that worktree. Refused or failing: stop and tell the user why the skill needs it; never fall
    back to writers in the shared workspace.
 6. Escalation (condition 4 and wave-1 finding 2): every escalated command (worktree creation, launch, resume, outside
    review) is a one-shot approval requested with a `justification`. The skill never offers a `prefix_rule`: a reusable
@@ -330,6 +336,10 @@ session in a worktree you create at its base."
   the brief path line; replies via `followup_task`. `task_name` is normalized to lowercase letters, digits and
   underscores (X2), made unique per run (`<run>_<role>_<n>`, the run slug normalized the same way), and the handle the
   spawn returns is written to `state.json`. Finish is a reply only; the coordinator saves it to `reports/<name>.md`.
+  A spawned child runs in the coordinator's workspace, the user's checkout (X3), so the 7.3 rule applies to every
+  spawned worker (specialist, research, advisor fallback): `git status --porcelain` of the user's checkout before the
+  spawn and after the reply, compared ignoring run-created paths; any other difference is logged verbatim, reported,
+  and a Hard decision, not an automatic stop.
 - The brief's Start block has no base switch (the coordinator set the base); it checks the toplevel is the worktree it
   was given, merge-base and `pwd`, and fails closed with an ASK as in 7.3.
 - The Codex writer path (escalated launch from an interactive coordinator) is unverified until an interactive Codex
@@ -371,14 +381,19 @@ in a detached review worktree, a different and higher tier when the roster has o
 
 ### 8.8 Check-runner (the Codex coordinator's hands outside its workspace)
 
-The coordinator's sandbox cannot run git or tests in a worktree outside its workspace (X16). Whenever a check must run
-in a worker or review worktree (report validation's porcelain and head checks, a no-layer-3 re-run of `Verify with:`,
-the outside reviewer's checks), the coordinator launches a check-runner: an escalated one-shot `codex.cmd exec -C <wt>
--s workspace-write --json -o <wt>/.orchestrator-codex/check-<n>.md` (the X7/X8 path) whose brief is a fixed list of
-commands to run and report verbatim with exit codes (`git rev-parse HEAD`, `git status --porcelain`, each `Verify
-with:` command), nothing else. It saves the output to `reports/<name>-check<n>.md` and logs the counts as run by the
-check-runner, never as coordinator-run. Head SHAs and diffs it can read from its own checkout (`git rev-parse <branch>`,
-`git log`, `git diff <base>..<branch>`) it reads directly.
+Plain `git -C <wt>` fails in the coordinator's sandbox (X16), but the `safe.directory` form works without approval
+(X18). Head, log, diff and porcelain checks in a worker or review worktree therefore run directly as
+`git -c safe.directory=<wt> -C <wt> --no-optional-locks <command>`, logged coordinator-run; porcelain lines that are
+only global-ignore noise (X18) are named as such in the log, never silently dropped. Branch heads and diffs can also
+be read from the coordinator's own checkout (`git rev-parse <branch>`, `git diff <base>..<branch>`).
+
+Tests are different: a no-layer-3 re-run of `Verify with:` and the outside reviewer's checks run in a check-runner, an
+escalated one-shot `codex.cmd exec -C <wt> -s workspace-write --json -o <wt>/.orchestrator-codex/check-<n>.md` (the
+X7/X8 path). Its brief is a fixed list of commands; for each it redirects the command's raw stdout and stderr to
+`.orchestrator-codex/check-<n>-<k>.out` and writes the exit code to `.orchestrator-codex/check-<n>-<k>.exit` in that
+worktree, and does nothing else. The coordinator reads those files itself (the check-runner's transcript is not the
+evidence), copies them into `reports/<name>-check<n>/`, and logs the counts as run by the check-runner, never as
+coordinator-run.
 
 ### 8.9 Names
 
@@ -416,8 +431,8 @@ Orca's `## Validating a report`, with the report path `.orchestrator-<vendor>/re
 `.orchestrator-<vendor>/`, and these per-skill mechanics:
 - Claude: head check `git -C <worktree> rev-parse HEAD` and porcelain run by the coordinator; no layer 3: the
   coordinator re-runs `Verify with:` in the worker's worktree, logged coordinator-run.
-- Codex: head check `git rev-parse <branch>` from the coordinator's own checkout (X16); porcelain and any `Verify with:`
-  re-run through a check-runner (8.8), logged as run by it.
+- Codex: head and porcelain checks with the X18 `safe.directory` form (or `git rev-parse <branch>` from its own
+  checkout), logged coordinator-run; any `Verify with:` re-run through a check-runner (8.8), logged as run by it.
 - Send back (writers): SendMessage or `codex exec resume` with a fix-up file. An incomplete reviewer, challenger or lens
   report is never sent back (its worktree may be gone): a fresh reviewer runs that review.
 
@@ -427,7 +442,8 @@ SHA and every green result must name it. Specialists, research and advisor worke
 file, `Base: none`); the saved reply is validated for the Finish fields that apply (Status, Result, Unverified).
 
 A worker turn that ends with neither an `ASK` block nor a complete report is "stopped without reporting": read the
-worktree (`git log`, status, report and ask files), send one follow-up (re-entry line, what is missing); if that also
+worktree state (Claude: `git -C <wt> log` and status; Codex: `git log <branch>` from its own checkout or the X18
+`safe.directory` form), read the report and ask files by path, send one follow-up (re-entry line, what is missing); if that also
 ends without either, apply the stall triggers.
 
 ### 9.4 Worker lifetime, resume and state
@@ -515,6 +531,15 @@ As orca. Repo-answerable questions go to read-only workers (Claude: an Explore o
 
 ## 11. Unverified and open risks
 
+Accepted risks (coordinator spec-approval ruling, reply to msg_4aa994ea7478):
+- Gate timing on Codex: without `request_user_input_async`, a gate question waits until running headless workers
+  settle, unlike orca's "ask immediately". README and scenarios say so.
+- Approval prompts on Codex: with no reusable rule, every worktree creation, escalated launch, resume, outside review
+  and check-runner is one user approval (a standard run: roughly 10 to 20). The README states the count and the
+  `--add-dir ~/.orchestrator-codex/runs` restart requirement.
+- Writable roots: the lead narrowed `--add-dir` to `~/.orchestrator-codex/runs` (Taste), so worker worktrees are not
+  writable by the coordinator or its spawned children; the runs dir itself (briefs, reports, state) is writable by them.
+
 - Interactive Codex coordinator: each escalated launch, resume and review prompts the user once (no `prefix_rule`); not
   exercised (X8 covers exec mode only). The Codex writer path stays unverified until an interactive run.
 - `claude -p` launched escalated from Codex (X13): not run; nor `--allowedTools Read Grep Glob` with no Bash in a review.
@@ -528,6 +553,7 @@ As orca. Repo-answerable questions go to read-only workers (Claude: an Explore o
 - Async user answers (X17) arriving during a long polling turn: not probed; an escalated exec session surviving the end
   of an interactive coordinator turn: not probed (8.5 never relies on it).
 - Check-runner (8.8): built from the verified X7/X8 path, but a check-runner running a real test suite (network,
-  caches) not exercised.
+  caches) and its raw-output redirection not exercised.
+- X18 on macOS (no separate sandbox user there; `safe.directory` may be unnecessary): not probed.
 - Run-root writability on macOS (Seatbelt sandbox) and whether temp is writable there: not probed.
 - macOS: no probe ran there at all (paths, `codex` resolution, sandbox user, Claude worktree location).
