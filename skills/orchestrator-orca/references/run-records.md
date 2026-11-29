@@ -18,22 +18,19 @@ Contents:
 | `briefs/` | Every worker brief, fix-up and review-wave message, as sent. |
 | `reports/` | The saved `worker_done` mail body per worker (`<name>.md`). |
 | `docs-drafts/` | Glossary and ADR drafts (`references/research-and-clarify.md`, `## 6. Docs drafts`). |
+| `frontier.md` | Every self-grill frontier round, with each question's route (`references/research-and-clarify.md`). |
 | `clarified-brief.md` | The research and clarify outcome. |
 
-Create the directory, `decisions.md` and `state.json` at step 1 (Start), before any dispatch. In the same step, for every run of every size, run `ORCA orchestration run-create --environment local --objective "<task>"` and put its id in `run_id`. Every later `worker-start`, `task-create`, `task-list` and `worker-list` passes `--environment local --run <run_id>`. Write multiline text with your file-writing tool, never with a heredoc.
+Create the directory, `decisions.md` and `state.json` at step 1 (Start), before any dispatch. In the same step, for every run of every size, run `ORCA orchestration run-create --environment local --objective "<task>"` and put its id in `run_id`. Every later `worker-start`, `task-create`, `task-list` and `worker-list` passes `--environment local --run <run_id>`.
 
 ## decisions.md
 
-One line per entry, appended in time order:
-
-```text
-- <HH:MM> [Mechanical|Taste|Hard|Gate] <decision> — why: <…> — rejected: <…> — cost if wrong: <…> — advisor: <… or n/a>
-```
+One line per entry, appended in time order, in the template under `## Log` in SKILL.md: shell-clock times, written with your file tool (rewrite or Edit), never a heredoc. Re-read that template after a compaction or resume.
 
 - Mechanical entries are optional; Taste, Hard and Gate entries are required.
-- Hard entries always carry the advisor's view (or the advisor-fallback worker's).
+- Hard entries name the advisor consult made in the same turn (or the advisor-fallback worker's report) and its view; earlier or conditional advice does not count.
 - Gate entries record what was asked, when, and the user's answer once it arrives.
-- Also log: size class, rejected reports, ChatGPT not consulted, missing review coverage, accepted risks, and stall triggers.
+- Also log: size class, rejected reports, ChatGPT not consulted and the research route taken, missing review coverage, accepted risks, stall triggers, launch checks, and `finding -> verdict` for each fix you check.
 
 ## state.json
 
@@ -43,7 +40,8 @@ One line per entry, appended in time order:
  "workstreams": [{"name": "", "task_id": "", "dispatch_id": "", "agent": "", "model": "",
    "branch": "", "worktree": "", "head_sha": "", "status": "pending|running|done|failed|parked",
    "review_waves": 0}],
- "reviews": [{"name": "", "dispatch_id": "", "of": "", "status": "running|done|unavailable"}],
+ "reviews": [{"name": "", "task_id": "", "dispatch_id": "", "of": "", "status": "running|done|unavailable",
+   "workstream": "", "fixed_by": ""}],
  "pending_gates": [{"item": "", "asked_at": ""}], "updated_at": ""}
 ```
 
@@ -55,10 +53,10 @@ Field notes:
 - `head_sha`: the validated head from the worker's report; empty until then.
 - `status`: `parked` means the whole workstream waits on a gate item or a Hard decision; a lead that parked one item and keeps working stays `running` (the item is in `pending_gates`).
 - `review_waves`: layer-3 waves sent to that lead (at most 2; `references/review-and-parallel.md`).
-- `reviews`: every non-lead worker (reviewer, lens, advisor fallback, ChatGPT delegate) and what it covers, so a resume can reconcile it.
-- `updated_at`: ISO 8601 with timezone.
+- `reviews`: every non-lead worker (reviewer, lens, advisor fallback, ChatGPT delegate) and what it covers, so a resume can reconcile it. Optional `workstream`: the workstream it reviews; `fixed_by`: the workstream whose lead fixes its findings, when that is a later chained one.
+- `updated_at`: ISO 8601 with timezone, from the shell clock at write time (`date`; `Get-Date -Format o`), never estimated.
 
-Write after every dispatch and settle: each `worker-start`, each validated or rejected report, each review wave, each phase change, each gate asked or answered. Rewrite the whole file each time, and set `updated_at`. A follow-up `send` to a finished worker: record the new `dispatch_id` and `task_id` from the send receipt.
+Write after every dispatch and settle: each `worker-start`, each validated or rejected report, each approval reply, each review wave, each phase change, each gate asked or answered. After layer 0, `phase` returns to `dispatch`. Rewrite the whole file each time, and set `updated_at`. A follow-up `send` to a finished worker: record the new `dispatch_id` and `task_id` from the send receipt.
 
 After the user approves a gate item: run the command, record the answer in `decisions.md`, clear the item from `pending_gates`, and set `phase` to `done` when none remain.
 
@@ -71,7 +69,7 @@ Run this when a session starts `/orchestrator-orca` and may be continuing an int
    - Without `resume` (a task is given): take only a run whose `task` matches the request. If none matches, start a new run.
 2. Read `state.json` and the tail of `decisions.md`. Then check each workstream that has a `dispatch_id`: `ORCA orchestration worker-list --environment local --run <run_id>` for the set, or `ORCA orchestration worker-show --dispatch <dispatch_id>` for one.
 3. Reconcile each workstream:
-   - Orca says settled and `reports/<name>.md` exists: re-run `## Validating a report` (`references/worker-contracts.md`) if `head_sha` is empty, then mark it `done` or `failed`.
+   - Orca says settled and `reports/<name>.md` exists: re-run `## Validating a report` (`references/coordinator-checks.md`) if `head_sha` is empty, then mark it `done` or `failed`.
    - Orca says settled but no saved report: read the worker's mail or report file, save it, validate it.
    - Still running: leave it; wait for its mail.
    - Liveness `unverifiable` or stop reason `lost`: do not start a second agent. Follow `ORCA skills get orchestration --reference references/worker-teardown.md`; if it stays unverifiable, record it as a Hard decision and report the uncertainty.

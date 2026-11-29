@@ -1,6 +1,6 @@
 # Worker contracts
 
-Fill-in briefs and the report contract. Write each brief to `{{run_dir}}/briefs/<name>.md` and pass it with `--spec-file`. Paths under the run dir given to `--spec-file` and `--body-file` are absolute: expand `~` to the home directory (`$HOME`; `$env:USERPROFILE` in PowerShell), since a quoted `~` does not expand. Never paste chat history: inputs are file paths.
+Fill-in briefs and the report contract. Write each brief to `{{run_dir}}/briefs/<name>.md` and pass it with `--spec-file`. Run-dir paths given to `--spec-file` and `--body-file` are absolute (expand `~` to `$HOME`, or `$env:USERPROFILE` in PowerShell; a quoted `~` does not expand). Never paste chat history: inputs are file paths.
 
 Placeholders: `{{run_dir}}`, `{{role}}`, `{{skills}}`, `{{target}}`, `{{acceptance}}` (3 bullets or fewer), `{{in_scope}}`, `{{out_of_scope}}`, `{{inputs}}`, `{{verify_cmds}}`, `{{report_path}}` (always `.orchestrator-orca/report.md` in the worker's worktree; workers never write into the run dir), `{{base_ref}}` (full SHA the worktree should start from). Replace `ORCA` with the Orca CLI your session resolved. Every brief ends with the Shared block.
 
@@ -15,19 +15,22 @@ Rules:
   (push, PR, merge into any branch this run did not create, deploy, publish, writes to shared or remote DBs and services, sending
   messages or email, global config or credentials; research traffic is exempt), and deleting
   data git cannot restore (untracked files or files outside your worktree, branches or
-  worktrees this run did not create, history rewrite or force-push, real DB or external data;
+  worktrees this run did not create, rewriting history outside this run's own unpushed
+  branches, force-push, real DB or external data;
   not gated: tracked-file removal on your branch, DBs this run created).
 - Ask: ORCA orchestration ask --question "<question>. Recommendation: <yours>"
   Keep it one paragraph; put long context in a file under .orchestrator-orca/ in your worktree and name its path.
 - Report file: {{report_path}} lives in your worktree and is never committed. Before writing it,
   make sure .orchestrator-orca/ is a line of info/exclude under `git rev-parse --git-common-dir`
-  (add it if missing; any shell). Read-only workers write nothing else in the checkout.
+  (add it if missing; any shell). Read-only workers edit and commit no tracked file; tool
+  caches (.venv, .pytest_cache, indexes) in their own review worktree are allowed.
 - Finish: complete {{report_path}} with these fields, in order, each non-empty ("none" if nothing):
   Status (done | done_with_concerns | blocked | failed); Branch; head SHA (full 40 chars);
   Base (leads only: merge-base and rev-parse of {{base_ref}}; others write none); Verification (exact command -> pass/fail
   counts at <SHA>, one line each); Unverified; Failed or skipped; Also changed; Decisions; Result;
-  Open risks. Update it in place, keeping
-  any Decisions already recorded, then
+  Open risks. Update it in place, keeping any Decisions already recorded. Writing workers:
+  `git status --porcelain` must list nothing but .orchestrator-orca/ (commit your work; add
+  tool dirs such as .superpowers/ or __pycache__/ to info/exclude). Then
   ORCA orchestration send --type worker_done --outcome <succeeded|failed> --task-id <id> --dispatch-id <id> --from <handle> --subject "{{role}} done" --report-path {{report_path}} --body-file {{report_path}}
   Take --task-id, --dispatch-id and --from from your dispatch preamble.
   done or done_with_concerns -> succeeded; blocked or failed -> failed.
@@ -45,6 +48,10 @@ Missing a named skill? Ask the coordinator; never improvise one.
   Tell every implementer, reviewer and specialist you dispatch not to run brainstorming;
   they work from the approved plan.
 - superpowers:writing-plans, then superpowers:subagent-driven-development (SDD).
+  Ask the coordinator to approve the spec before writing-plans, and the plan before SDD.
+  Write "approved" only next to the approval message id. After approval, any change to the
+  spec or a frozen contract goes through ask before you commit it.
+  Paste the Rules block (gate included) into every implementer prompt you dispatch.
 
 Target: {{target}}
 Acceptance: {{acceptance}}
@@ -59,6 +66,9 @@ descends from the base). Record both in your report. If not, ask the coordinator
 Your human partner for brainstorming approvals and SDD stop questions is the coordinator.
 Ask it with ORCA orchestration ask, include your recommendation, then end your turn.
 Orca wakes you with the reply. Never ask the user.
+If Orca says the coordinator stopped or is unavailable, decide and log only Mechanical or
+Taste items; park contract, spec, gate and Hard items, work on unblocked tasks, and check
+your messages again before acting on a parked item.
 
 Gate items: ask the coordinator, which escalates them. Park that item, continue other
 work, and end your turn only when nothing unblocked remains.
@@ -70,7 +80,6 @@ Never point the report at SDD's ledger; SDD deletes it after a clean final revie
 
 Stop after SDD's final review and report. Never run
 superpowers:finishing-a-development-branch (its menu merges, opens PRs and discards).
-The coordinator owns finishing and the gate.
 ```
 
 Variants: trivial and small leads name their skipped steps in `{{target}}`; for the integrator, fill it per `## Integration` in `references/review-and-parallel.md`.
@@ -134,16 +143,4 @@ The fields are the Shared block's Finish list. For validation: the head SHA is f
 
 ## Validating a report
 
-Do this before acting on any `worker_done`:
-
-1. Save the mail body to `{{run_dir}}/reports/<name>.md` with your file-writing tool, or copy `<worktree>/.orchestrator-orca/report.md` there; validate that copy.
-2. Every Finish field is present and non-empty (non-leads: `Base: none`). "none" counts; a missing field does not. `Result` is never empty; `UNAVAILABLE` is missing coverage, never a pass.
-3. `git -C <worktree> rev-parse HEAD` equals the reported head SHA.
-4. Every green names its command and the SHA it ran at, and that SHA is the head SHA.
-5. Status matches the `--outcome`, and `Also changed` agrees with the diff.
-
-On any gap, send the worker back and list the missing items. Never fill them in yourself.
-
-```text
-ORCA orchestration send --to dispatch:<dispatch_id> --subject "Report incomplete" --body-file {{run_dir}}/briefs/<name>-fixup.md
-```
+Moved to `references/coordinator-checks.md` (same heading).

@@ -1,0 +1,62 @@
+# Coordinator checks
+
+How the coordinator handles each wake and what it checks itself: that a worker started, that a report holds, that a spec or plan earns approval, and how to answer after Orca's fallback. `ORCA` is the Orca CLI your session resolved.
+
+## On wake
+
+Handle each message, then write `state.json` and end your turn:
+
+- **`ask`:** reply as the worker's human partner, from the request, clarified brief, spec and `decisions.md`, after classing the decision. Spec or plan approval is Hard: check against the clarified brief and non-goals, run layer 0 (below), consult the advisor, decide. Orca may have told the worker you stopped: see `## Coordinator-stopped fallback`. Lead missing a skill: have it work inline (hand-written spec and plan, tasks one by one, self-review); log Taste.
+- **Gate item:** ask the user now, in their language, naming the exact action, why, and your recommendation. Add it to `pending_gates`, log a `Gate` entry, and reply to the worker: park that item, continue the rest, using only a DB or service the run creates itself (not gated), never a write to the shared one.
+- **`worker_done`:** `## Validating a report` (below) first; send gaps back.
+- **Stall** (`## Stall triggers` in `references/review-and-parallel.md`): a Hard decision; retry per `## Escalation` in `references/model-routing.md`.
+
+## Launch check
+
+After every `worker-start`, in any step (leads, challengers, reviewers, lenses, DAG starts, restarts), confirm the worker took its brief before ending your turn:
+
+1. Do your other writes first (`state.json`, the log), so about a minute passes. Then read once: `ORCA orchestration worker-read --dispatch <dispatch_id> --source terminal`.
+2. Stage `input_accepted` alone is no proof either way; the terminal tail shows whether the agent is working.
+3. Brief still sitting unsubmitted in the input: send Enter once, `ORCA terminal send --terminal <handle> --enter` (handle from `worker-show`), log it `Mechanical`, and read again.
+4. Still idle: restart once on the same tier (`## Escalation` in `references/model-routing.md`).
+
+Log `launch confirmed: <name>`. A worker that started but shows no activity is a stall trigger (`references/review-and-parallel.md`).
+
+## Validating a report
+
+Do this before acting on any `worker_done`:
+
+1. Save the mail body to `{{run_dir}}/reports/<name>.md` with your file-writing tool, or copy `<worktree>/.orchestrator-orca/report.md` there; validate that copy. If the `worker_done` send failed (Orca reports the worker stopped without reporting) but the report file is complete, validate the file, then accept it or have the worker resend; log `Mechanical`.
+2. Every Finish field is present and non-empty (non-leads: `Base: none`). "none" counts; a missing field does not. `Result` is never empty; `UNAVAILABLE` is missing coverage, never a pass.
+3. `git -C <worktree> rev-parse HEAD` equals the reported head SHA.
+4. Every green names its command and the SHA it ran at, and that SHA is the head SHA.
+5. Status matches the `--outcome`, and `Also changed` agrees with the diff.
+6. Writing workers: `git -C <worktree> status --porcelain` lists nothing but `.orchestrator-orca/`; log its output verbatim.
+7. Runs without layer 3 (trivial, small): re-run the brief's `Verify with:` yourself at the head SHA, in the worker's worktree, before accepting; log the counts as coordinator-run.
+
+On any gap, send the worker back and list the missing items. Never fill them in yourself.
+
+```text
+ORCA orchestration send --to dispatch:<dispatch_id> --subject "Report incomplete" --body-file {{run_dir}}/briefs/<name>-fixup.md
+```
+
+Who ran it: every count you log or report names who ran the command (lead, reviewer or coordinator). Never write "verified", "our run" or "matches" for a number you only read in a report.
+
+## Layer 0: plan challenge
+
+Standard and large leads ask you to approve their spec, then their plan; each document gets layer 0. Standard and large runs: first start one read-only challenger (agent, tier, effort: `references/model-routing.md`) in its own `new-child` worktree on the lead's head, with the `## Reviewer brief` (`references/worker-contracts.md`): the document as `{{target}}`, the clarified brief as `{{inputs}}`, and in `{{in_scope}}` missed requirements, crossed non-goals, risky approach, hidden assumptions, simpler alternative. Log it in `reviews` with the ask's message id; end your turn. On its report:
+
+1. Validate it, then classify each finding as in layer 3 (`references/review-and-parallel.md`), with a one-line reason per Critical or Important finding in the log or reply; never a blanket "all valid".
+2. Consult the advisor in this turn, then reply: approve (citing the ask's message id), or the findings to fix first, blocking ones marked.
+
+Re-check after "fix first": the lead re-asks at a new head. If any Critical finding needed a redesign, start one fresh challenger on `<old>..<new>`, as above. Otherwise read `git diff <old>..<new>` against each blocking finding yourself and log `finding -> verdict` per finding. A self-reported fix table is a claim, not evidence. At most 2 layer-0 waves per document; anything still open after that is a Hard decision (rule the fix, or approve with logged accepted risks).
+
+A later change to an approved spec or frozen contract is Hard: the lead asks first; check its diff as above.
+
+No outside agent (`## Vendor choice` in `references/model-routing.md`): skip the challenger, logged; you still check the document and consult the advisor. Small runs skip layer 0.
+
+Done when the reply is sent, every challenger of that document is released (`worker-release`; never rely on Orca's auto-release), and `phase` is back to `dispatch`.
+
+## Coordinator-stopped fallback
+
+Orca may tell a waiting worker that its coordinator stopped and it should decide itself, even seconds into your handling of its `ask`. The lead brief limits that fallback to Mechanical and Taste items. On wake, answer every pending `ask` regardless. If the worker's messages or terminal show it was told to decide by that fallback, open your reply with "This ruling overrides any decision you made on Orca's coordinator-stopped fallback", and log it.
