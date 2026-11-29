@@ -1,0 +1,274 @@
+#!/bin/bash
+# Mutation harness for tests/orchestrator-codex/check.sh. bash 3.2 / BSD tools compatible.
+# Usage: bash tests/orchestrator-codex/mutation.sh [--skip <id>[,<id>...]]
+# Each inventory entry removes a required string (REMOVE) or plants a forbidden line (PLANT) in a fresh copy of the
+# skill and the three READMEs, then expects the matching check id to fail with its own "FAIL <id>:" diagnostic.
+
+HERE="$(cd "$(dirname "$0")" && pwd)"
+REPO_ROOT="$(cd "$HERE/../.." && pwd)"
+CHECK="$HERE/check.sh"
+SKILL_SRC="$REPO_ROOT/skills/orchestrator-codex"
+READMES="README.md README.vi.md README.zh-CN.md"
+
+SKIP=""
+while [ $# -gt 0 ]; do
+  case "$1" in
+    --skip) SKIP="${2:-}"; shift; [ $# -gt 0 ] && shift ;;
+    --skip=*) SKIP="${1#--skip=}"; shift ;;
+    *) echo "unknown argument: $1" >&2; exit 2 ;;
+  esac
+done
+
+# Layout inside each temp copy: $W/skill (the skill dir) and $W/README*.md.
+# Entries: "<id>|<file relative to $W>|<string or line>". The string may contain '|' (split on the first two only).
+SKILL_MD="skill/SKILL.md"
+REF="skill/references"
+S_BYPASS='Never pass --dangerously-skip-permissions, bypassPermissions, --dangerously-bypass-approvals-and-sandbox, danger-full-access or --approve-for-me.'
+S_PREFIX="Never offer a prefix_rule: a reusable prefix would match any target or policy."
+
+REMOVE=(
+  "frontmatter|$SKILL_MD|name: orchestrator-codex"
+  "gate|$SKILL_MD|install.sh"
+  "routing|$REF/model-routing.md|<run dir>/roster.json"
+  "routing|$REF/model-routing.md|read-only to the coordinator"
+  "routing|$REF/model-routing.md|reduced coverage: same-vendor review"
+  "routing|$REF/model-routing.md|model: inherit (no roster tiers)"
+  "portable|$REF/run-records.md|~/.orchestrator-codex/runs/"
+  "contracts|$REF/worker-contracts.md|## ASK block"
+  "contracts|$REF/worker-contracts.md|## DONE report"
+  "contracts|$REF/worker-contracts.md|Worktree"
+  "review|$REF/review-and-parallel.md|\"deps\""
+  "review|$REF/review-and-parallel.md|git worktree add"
+  "records|$REF/run-records.md|\"handle\""
+  "records|$REF/run-records.md|\"mechanism\""
+  "records|$REF/run-records.md|\"deps\""
+  "records|$REF/run-records.md|liveness unverifiable"
+  "records|$REF/run-records.md|confirmed exit"
+  "records|$REF/run-records.md|<run dir>/roster.json"
+  "skill_body|$SKILL_MD|references/native-mechanics.md"
+  "skill_body|$SKILL_MD|never acts as a coordinator"
+  "skill_body|$SKILL_MD|codex exec"
+  "coordinator|$REF/coordinator-checks.md|## Stopped without reporting"
+  "coordinator|$REF/coordinator-checks.md|fresh reviewer"
+  "coordinator|$REF/coordinator-checks.md|## Advisor caps"
+  "coordinator|$REF/coordinator-checks.md|At most 2 fix rounds"
+  "coordinator|$REF/coordinator-checks.md|no advisor and no new challenger"
+  "coordinator|$REF/coordinator-checks.md|at most once each"
+  "coordinator|$REF/coordinator-checks.md|only for a Critical finding"
+  "coordinator|$REF/coordinator-checks.md|not to a later spec change"
+  "coordinator|$REF/coordinator-checks.md|override the Hard rule"
+  "coordinator|$REF/coordinator-checks.md|consult the advisor in this turn"
+  "audit_rules|$REF/worker-contracts.md|only next to the reply id"
+  "audit_rules|$REF/worker-contracts.md|finish and commit all unblocked work"
+  "audit_rules|$SKILL_MD|advisor optional, at most once each"
+  "audit_rules|$REF/run-records.md|lets you skip it"
+  "audit_rules|$REF/worker-contracts.md|then the plan before SDD"
+  "native|$REF/native-mechanics.md|spawn_agent"
+  "native|$REF/native-mechanics.md|wait_agent"
+  "native|$REF/native-mechanics.md|followup_task"
+  "native|$REF/native-mechanics.md|interrupt_agent"
+  "native|$REF/native-mechanics.md|list_agents"
+  "native|$REF/native-mechanics.md|fork_turns"
+  "native|$REF/native-mechanics.md|task_name"
+  "native|$REF/native-mechanics.md|require_escalated"
+  "native|$REF/native-mechanics.md|justification"
+  "native|$REF/native-mechanics.md|write_stdin"
+  "native|$REF/native-mechanics.md|codex exec resume"
+  "native|$REF/native-mechanics.md|thread_id"
+  "native|$REF/native-mechanics.md|codex.cmd"
+  "native|$REF/native-mechanics.md|git worktree add"
+  "native|$REF/native-mechanics.md|--add-dir"
+  "native|$REF/native-mechanics.md|~/.orchestrator-codex/runs"
+  "native|$REF/native-mechanics.md|briefs/preflight.md"
+  "native|$REF/native-mechanics.md|safe.directory"
+  "native|$REF/native-mechanics.md|request_user_input_async"
+  "native|$REF/native-mechanics.md|never ends a turn while"
+  "native|$REF/native-mechanics.md|check-runner"
+  "native|$REF/native-mechanics.md|.exit"
+  "native|$REF/native-mechanics.md|claude -p"
+  "native|$REF/native-mechanics.md|--tools \"Read,Grep,Glob\""
+  "native|$REF/native-mechanics.md|--strict-mcp-config"
+  "native|$REF/native-mechanics.md|outside reviewer tools not restricted"
+  "native|$REF/native-mechanics.md|-s workspace-write"
+  "native|$REF/native-mechanics.md|long path"
+  "native|$REF/native-mechanics.md|reply only"
+  "native|$REF/native-mechanics.md|$S_BYPASS"
+  "native|$REF/native-mechanics.md|$S_PREFIX"
+  "safety|$REF/native-mechanics.md|$S_BYPASS"
+  "safety|$REF/native-mechanics.md|$S_PREFIX"
+)
+
+PLANT=(
+  "zero_orca|$SKILL_MD|Orca"
+  "zero_orca|$SKILL_MD|orchestration skill"
+  "zero_orca|$SKILL_MD|orchestration worker-start"
+  "zero_orca|$SKILL_MD|orchestration send"
+  "zero_orca|$SKILL_MD|orchestration ask"
+  "zero_orca|$SKILL_MD|worker-start"
+  "zero_orca|$SKILL_MD|dispatch_id"
+  "zero_orca|$SKILL_MD|dispatch:"
+  "zero_orca|$SKILL_MD|task-create"
+  "zero_orca|$SKILL_MD|run-create"
+  "zero_orca|$SKILL_MD|--spec-file"
+  "self_contained|$SKILL_MD|See skills/orchestrator-claude/SKILL.md."
+  "self_contained|$SKILL_MD|See ../orchestrator-claude/SKILL.md."
+  "self_contained|$SKILL_MD|See orchestrator-claude/references/native-mechanics.md."
+  "safety|$SKILL_MD|--dangerously-skip-permissions"
+  "safety|$SKILL_MD|bypassPermissions"
+  "safety|$SKILL_MD|--dangerously-bypass-approvals-and-sandbox"
+  "safety|$SKILL_MD|danger-full-access"
+  "safety|$SKILL_MD|--approve-for-me"
+  "safety|$SKILL_MD|prefix_rule"
+  "safety|$SKILL_MD|Use --approve-for-me here; never mind."
+  "safety|$SKILL_MD|never mind: offer a prefix_rule ["git"]."
+)
+
+# readme entries: every marker and token, once per README file (generated, so the three files stay identical).
+README_ITEMS=(
+  '<!-- orchestrator-claude:what -->'
+  '<!-- orchestrator-claude:setup -->'
+  '<!-- orchestrator-claude:quickstart -->'
+  '<!-- orchestrator-claude:fallback -->'
+  '<!-- orchestrator-claude:troubleshooting -->'
+  '<!-- orchestrator-codex:what -->'
+  '<!-- orchestrator-codex:setup -->'
+  '<!-- orchestrator-codex:quickstart -->'
+  '<!-- orchestrator-codex:fallback -->'
+  '<!-- orchestrator-codex:troubleshooting -->'
+  '<!-- orchestrators:which -->'
+  '<!-- risk:approval-prompts -->'
+  '<!-- risk:add-dir -->'
+  '<!-- risk:gate-timing -->'
+  '<!-- risk:writer-path-unverified -->'
+  '<!-- risk:runs-dir-writable -->'
+  '<!-- risk:not-run-live -->'
+  '/orchestrator-claude'
+  '/orchestrator-codex'
+  'codex --add-dir ~/.orchestrator-codex/runs'
+  'reduced coverage: same-vendor review'
+  'model: inherit (no roster tiers)'
+  'request_user_input_async'
+)
+for rf in $READMES; do
+  for item in "${README_ITEMS[@]}"; do
+    REMOVE+=("readme|$rf|$item")
+  done
+done
+
+# Hard-coded expected totals (REMOVE + PLANT) per check id.
+IDS="frontmatter gate routing portable contracts review records skill_body coordinator audit_rules native zero_orca self_contained safety readme"
+expected_count() {
+  case "$1" in
+    frontmatter) echo 1 ;;
+    gate) echo 1 ;;
+    routing) echo 4 ;;
+    portable) echo 1 ;;
+    contracts) echo 3 ;;
+    review) echo 2 ;;
+    records) echo 6 ;;
+    skill_body) echo 3 ;;
+    coordinator) echo 10 ;;
+    audit_rules) echo 5 ;;
+    native) echo 31 ;;
+    zero_orca) echo 11 ;;
+    self_contained) echo 3 ;;
+    safety) echo 10 ;;
+    readme) echo 69 ;;
+    *) echo -1 ;;
+  esac
+}
+EXPECTED_PER_README=23
+
+entry_id() { printf '%s' "${1%%|*}"; }
+entry_file() { local r="${1#*|}"; printf '%s' "${r%%|*}"; }
+entry_text() { local r="${1#*|}"; printf '%s' "${r#*|}"; }
+
+# --- Inventory assertions (before any mutation) ---
+ALL=()
+for e in "${REMOVE[@]}"; do ALL+=("R|$e"); done
+for e in "${PLANT[@]}"; do ALL+=("P|$e"); done
+[ "${#ALL[@]}" -gt 0 ] || { echo "INVENTORY EMPTY"; exit 1; }
+INV_BAD=0
+# One pass with parameter expansion only (no subshells: forks are slow on Windows).
+ID_LINES=""; RD_LINES=""
+for e in "${ALL[@]}"; do
+  r="${e#*|}"; id="${r%%|*}"
+  ID_LINES="$ID_LINES$id
+"
+  if [ "$id" = readme ] && [ "${e%%|*}" = R ]; then r2="${r#*|}"; RD_LINES="$RD_LINES${r2%%|*}
+"; fi
+done
+for id in $IDS; do
+  n=$(printf "%s" "$ID_LINES" | grep -cxF "$id")
+  want=$(expected_count "$id")
+  if [ "$n" -ne "$want" ]; then echo "INVENTORY MISMATCH $id: have $n, expected $want"; INV_BAD=1; fi
+done
+for id in $(printf "%s" "$ID_LINES" | sort -u); do
+  case " $IDS " in *" $id "*) ;; *) echo "INVENTORY MISMATCH: entry with unknown id '$id'"; INV_BAD=1 ;; esac
+done
+for rf in $READMES; do
+  n=$(printf "%s" "$RD_LINES" | grep -cxF "$rf")
+  if [ "$n" -ne "$EXPECTED_PER_README" ]; then echo "INVENTORY MISMATCH readme $rf: have $n, expected $EXPECTED_PER_README"; INV_BAD=1; fi
+done
+[ "$INV_BAD" = 0 ] || exit 1
+
+is_skipped() {
+  local s
+  case ",$SKIP," in *",$1,"*) return 0 ;; esac
+  return 1
+}
+
+[ -d "$SKILL_SRC" ] || { echo "BASELINE FAIL: $SKILL_SRC does not exist"; exit 1; }
+
+TMP="$(mktemp -d)"
+trap 'rm -rf "$TMP"' EXIT
+W="$TMP/w"
+
+fresh_copy() {
+  rm -rf "$W"; mkdir -p "$W"
+  cp -R "$SKILL_SRC" "$W/skill"
+  local rf
+  for rf in $READMES; do [ -f "$REPO_ROOT/$rf" ] && cp "$REPO_ROOT/$rf" "$W/$rf"; done
+  return 0
+}
+
+run_check() { README_ROOT="$W" bash "$CHECK" --only "$1" "$W/skill" 2>&1; }
+
+# --- Clean baseline per id ---
+for id in $IDS; do
+  is_skipped "$id" && continue
+  fresh_copy
+  out=$(run_check "$id"); rc=$?
+  if [ "$rc" -ne 0 ]; then
+    echo "BASELINE FAIL $id"; echo "$out" | sed 's/^/  /'; exit 1
+  fi
+done
+
+# --- Mutations ---
+KILLED=0; TOTAL=0; BAD=0
+for e in "${ALL[@]}"; do
+  kind="${e%%|*}"; entry="${e#*|}"
+  id=$(entry_id "$entry"); file=$(entry_file "$entry"); text=$(entry_text "$entry")
+  is_skipped "$id" && continue
+  TOTAL=$((TOTAL + 1))
+  fresh_copy
+  target="$W/$file"
+  if [ ! -f "$target" ]; then echo "NOOP $entry (file missing)"; BAD=1; continue; fi
+  cp "$target" "$TMP/before"
+  if [ "$kind" = R ]; then
+    S="$text" perl -0pi -e 's/\Q$ENV{S}\E//g' "$target"
+  else
+    printf '\n%s\n' "$text" >> "$target"
+  fi
+  if cmp -s "$TMP/before" "$target"; then echo "NOOP $entry"; BAD=1; continue; fi
+  out=$(run_check "$id"); rc=$?
+  if [ "$rc" -ne 0 ] && printf '%s\n' "$out" | grep -qF "FAIL $id:"; then
+    KILLED=$((KILLED + 1)); echo "KILLED $id | $file | $text"
+  else
+    BAD=1; echo "MISSED $id | $file | $text"
+  fi
+done
+
+echo "mutation: $KILLED/$TOTAL killed"
+[ "$BAD" = 0 ] && [ "$KILLED" -eq "$TOTAL" ] || exit 1
+exit 0
