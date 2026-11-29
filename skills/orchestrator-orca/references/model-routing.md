@@ -64,8 +64,8 @@ If the agent rejects a level or `efforts` lacks it: `high` falls back to `medium
 ## Vendor choice
 
 - Leads: the coordinator's own agent if installed, else the user's Orca default agent.
-- Cross-model reviewer, in order: a different installed agent than the lead's; else a different roster model of the lead's agent (one tier up, else one down); else a fresh worker on the same agent and model. The last two are reduced coverage: log `cross-model review: same vendor` or `same model, fresh context` in `decisions.md` and the final report.
-- Risk lenses use the cross-model reviewer's agent; the plan challenger uses that agent's frontier tier.
+- Outside agent: only `claude` or `codex`, the vendor the lead is not. Claude lead: `codex`. Codex lead: `claude`. Any other lead: `codex` if installed, else `claude`. The cross-model reviewer, the risk lenses and the plan challenger (its frontier tier) all run on it. No other agent, and never a second model or fresh worker of the lead's vendor, may review.
+- Outside agent not installed: skip layers 0, 3 and 4 (`references/review-and-parallel.md`) and log `outside review: skipped (no Claude/Codex outside agent)` in `decisions.md` and the final report; never a pass.
 - Use another lead agent only when the task benefits (the default lead stalled twice, or the task fits that agent's strengths). Log the reason.
 
 ## Escalation

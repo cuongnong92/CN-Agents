@@ -19,7 +19,7 @@ Release: workers in new worktrees may stay open (`keepOpenByDefault`). Release r
 
 ## Layer 0: plan challenge
 
-A lead asks you to approve its spec or plan. Standard and large runs: first start one read-only challenger (agent, tier, effort: `references/model-routing.md`) in its own `new-child` worktree on the lead's head, with the `## Reviewer brief`: the document as `{{target}}`, the clarified brief as `{{inputs}}`, and in `{{in_scope}}` missed requirements, crossed non-goals, risky approach, hidden assumptions, simpler alternative. Log it in `reviews` with the ask's message id; end your turn. On its report, classify as in layer 3, consult the advisor, then reply: approve, or the findings to fix first. One per document; `UNAVAILABLE` is missing coverage. Small runs skip it.
+A lead asks you to approve its spec or plan. Standard and large runs: first start one read-only challenger (agent, tier, effort: `references/model-routing.md`) in its own `new-child` worktree on the lead's head, with the `## Reviewer brief`: the document as `{{target}}`, the clarified brief as `{{inputs}}`, and in `{{in_scope}}` missed requirements, crossed non-goals, risky approach, hidden assumptions, simpler alternative. Log it in `reviews` with the ask's message id; end your turn. On its report, classify as in layer 3, consult the advisor, then reply: approve, or the findings to fix first. One per document. No outside agent (`## Vendor choice` in `references/model-routing.md`): skip it, logged; the advisor still checks. Small runs skip it.
 
 ## Layer 3: cross-model review
 
@@ -51,7 +51,7 @@ Waves:
 2. Re-validate the lead's new report (new head SHA), then start a fresh reviewer on the new head, with the range `<old>..<new>` in `{{target}}`.
 3. At most 2 waves; anything still open is logged as an accepted risk and listed in the final report.
 
-Reviewer unavailable (`UNAVAILABLE`, or cannot start: not installed or not authenticated): restart once on the same tier. If that fails, treat that agent as absent for this run (never ask the user to authenticate it), log it, and take the next `## Vendor choice` option (`references/model-routing.md`), logged as reduced coverage. Only when none remains, record "cross-model review: missing coverage" in `decisions.md` and the final report; never a pass. A reviewer failure marks that review `unavailable`, never the lead's workstream `failed`.
+Outside agent missing or failing (`UNAVAILABLE`, not installed, not authenticated): restart once on the same tier. If that fails, never ask the user to authenticate it and never substitute another agent or model: skip the remaining layers 0, 3 and 4 and record `outside review: skipped (<reason>)` in `decisions.md` and the final report; never a pass. The review is `unavailable`, never the lead's workstream `failed`.
 
 ## Layer 4: risk lenses
 

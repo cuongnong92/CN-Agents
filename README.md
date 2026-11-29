@@ -13,7 +13,7 @@ Two skills that make your AI coding agent more useful. One splits a big task acr
 
 | Skill | What it does for you |
 |---|---|
-| `orchestrator-orca` | You describe a task once. Worker agents build it in separate copies of your repo, a different agent reviews it, and you get a short report. Your own checkout is never touched, and nothing is pushed, merged or deployed without your yes. |
+| `orchestrator-orca` | You describe a task once. Worker agents build it in separate copies of your repo, the other vendor (Claude or Codex) reviews it, and you get a short report. Your own checkout is never touched, and nothing is pushed, merged or deployed without your yes. |
 | `ask-chatgpt` | Your agent asks ChatGPT a real-world question (law, markets, products, current facts), holds a short back-and-forth, and hands you a one-page brief you can pass to other agents. |
 
 ## Why use them
@@ -30,7 +30,7 @@ What that means in practice:
 
 - **Fewer surprises.** Pushes, PRs, merges, deploys and data deletion always stop and ask you first.
 - **Fewer interruptions.** Only 1 of the 4 kinds of decision (the risky one) reaches you. Naming, file placement and other small calls are made and logged.
-- **A second opinion built in.** Every wave of work is reviewed by a different agent when you have two installed.
+- **A second opinion built in.** Every wave of work is reviewed by the other vendor: Codex reviews Claude's work and Claude reviews Codex's. Without that vendor installed, the review is skipped and the report says so.
 - **Nothing gets lost.** Each run saves its decisions and state, so after a crash or a closed terminal `/orchestrator-orca resume` picks up where it stopped.
 - **Answers you can reuse.** `ask-chatgpt` closes each chat after at most 4 messages and writes a brief that marks every claim as verified, unverified or disputed.
 
@@ -83,7 +83,7 @@ Decisions are sorted into four classes so you are only interrupted when it matte
 |---|---|---|
 | Mechanical | Naming, file placement | Decided silently |
 | Taste | Two reasonable options | Recommended option taken, logged |
-| Hard | Architecture, spec approval, scope cuts | Advisor consulted (for a spec or plan on standard and large runs, a frontier model challenges it first, from a different agent when one is installed), then decided and logged |
+| Hard | Architecture, spec approval, scope cuts | Advisor consulted (for a spec or plan on standard and large runs, the other vendor's frontier model, Claude or Codex, challenges it first when installed), then decided and logged |
 | **Gate** | Push, merge, deploy, deleting data git can't restore | **Asks you first** |
 
 Every run writes `decisions.md` and `state.json` under `~/.orchestrator-orca/runs/` (runs under the older `~/.claude/orchestrator-orca/runs/` are still found), so a run can resume after a crash or context compaction.
@@ -91,7 +91,7 @@ Every run writes `decisions.md` and `state.json` under `~/.orchestrator-orca/run
 ### `orchestrator-orca` setup
 
 - **Coordinator:** any agent that loads `SKILL.md` folders and can run shell commands (Claude Code, Codex, Cursor, Gemini CLI, ...), on Windows or macOS. Tools it may lack (Claude Code's `advisor`, subagents, web search) fall back to Orca worker agents.
-- **Workers:** whatever `orca agent installed` lists (Claude, Codex, Cursor, Antigravity, OpenCode, ...). One agent is enough; with two or more, reviews use a different agent from the one that wrote the code. With only one, the review is logged as reduced coverage.
+- **Workers:** whatever `orca agent installed` lists (Claude, Codex, Cursor, Antigravity, OpenCode, ...). One agent is enough to do the work. Outside reviews (plan challenge, cross-model review, risk lenses) run only on Claude or Codex, on the vendor that did not write the code: Claude's work is reviewed by Codex and the reverse; work by any other agent is reviewed by Codex, else Claude. Without that agent the outside review is skipped and the report says so; no other agent or model is used as a reviewer.
 - **Models:** the skill names no model ids. At the start of a run it writes `~/.orchestrator-orca/roster.json` from the installed agents and what they expose (for example Codex's model cache); an agent with nothing to read runs on its own configured default. Edit the file to choose models per tier; your entries are never overwritten:
 
   ```json
@@ -107,7 +107,7 @@ Every run writes `decisions.md` and `state.json` under `~/.orchestrator-orca/run
 
   | Role | Tier | Effort |
   |---|---|---|
-  | Plan challenge (a second agent tests the spec or plan before approval) | frontier | medium |
+  | Plan challenge (the other vendor tests the spec or plan before approval) | frontier | medium |
   | Advisor fallback (when the coordinator has no `advisor` tool) | frontier | medium |
   | Lead: standard or large task / small task | smart / standard | medium |
   | Lead: trivial task | cheap | high |
@@ -156,7 +156,7 @@ If your agent has no slash commands, say "use the orchestrator-orca skill to ...
 |---|---|
 | Workers run on a model you did not expect | The roster has no id for that agent or tier; the run log says `model: agent default`. Add the ids to `roster.json`. |
 | A start fails with an unknown model | The id was dropped from the roster and the worker ran on the agent default. Put a valid id back. |
-| "cross-model review: same vendor" or "missing coverage" in the report | Only one agent is installed, or the second one could not start (not logged in). Install or sign in to a second agent in Orca. |
+| "outside review: skipped" in the report | The other vendor (Codex for Claude work, Claude for Codex work) is not installed in Orca, or could not start (not logged in). Install or sign in to it. |
 | The coordinator answers in the wrong language | It uses the language of your request. Write the request in the language you want. |
 | `resume` finds nothing | Runs are matched per repo name under `~/.orchestrator-orca/runs/` (and the older `~/.claude/orchestrator-orca/runs/`); run it from the same repo. |
 
@@ -308,7 +308,7 @@ The 2026-11-28 update for any agent, model and language was checked with `check.
 2. **It sends text to a third party (`ask-chatgpt`).** The compiled context file is typed into ChatGPT. The skill instructs the agent to keep it generic (no code, secrets, or internal names), but **you are responsible for what leaves your machine**. Don't use it for confidential work you wouldn't paste into ChatGPT yourself.
 3. **UI automation is fragile (`ask-chatgpt`).** It depends on ChatGPT's current interface and takes keyboard focus briefly. Vietnamese is verified live; an unknown language was simulated on Windows (built-in labels switched off) and worked on chatgpt.com, but no real non-Vietnamese UI has been tried. Expect breakage when ChatGPT updates.
 4. **Briefs stay in English (`orchestrator-orca`).** The orchestrator replies in the language you write in; briefs, logs and worker messages stay in English so mixed agents share one working language.
-5. **It spends tokens and quota.** The orchestrator launches multiple worker agents, including cross-model reviewers on a second agent. Large runs can be expensive.
+5. **It spends tokens and quota.** The orchestrator launches multiple worker agents, including outside reviewers on Claude or Codex. Large runs can be expensive.
 6. **It is gated but not sandboxed.** The orchestrator asks before pushing, merging, deploying or deleting data, but that is an instruction to the model, not a technical guarantee. Run it in repos where you are comfortable with agents editing worktrees.
 7. **Parts are unverified live.** Parallel multi-lead runs, resume after a crash, retry after a lost worker, non-Claude coordinators, roster discovery for agents other than Claude and Codex, the macOS path, and `ask-chatgpt` inside a run were checked on paper only.
 8. **Skills are word-budgeted.** `tests/orchestrator-orca/check.sh` enforces size limits on the skill files. If you edit them, run it.

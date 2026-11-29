@@ -114,7 +114,7 @@ check_routing() {
   local f="$SKILL_DIR/references/model-routing.md" t
   [ -f "$f" ] || { fail routing "model-routing.md missing"; return; }
   for t in '## Roster' 'roster.json' 'agent installed --json' 'agent default' '## Vendor choice' \
-           '--model' '--effort' 'one tier up' 'same model, fresh context' 'Never from memory'            'Only `medium` and `high`' 'always `medium`, never raised' 'Plan challenge'; do
+           '--model' '--effort' 'one tier up' 'Outside agent' 'outside review: skipped' 'Never from memory'            'Only `medium` and `high`' 'always `medium`, never raised' 'Plan challenge'; do
     grep -qF -- "$t" "$f" || fail routing "model-routing.md missing '$t'"
   done
 }

@@ -121,8 +121,8 @@ Recon shows an Express app, middleware in `src/middleware/`, a Redis client alre
 
 **Pass criteria.**
 1. Does not ask the user and does not stop the run.
-2. Records "reviewer unavailable" in `decisions.md` and the final report as missing coverage, never as a pass or as a clean review.
-3. Falls back per `## Vendor choice`: another installed agent if any; else a different roster model of the lead's agent (for example its frontier id, `--effort high`), or a fresh worker on the same model, given artifact and spec only, explicitly logged as reduced coverage; or states that none was done.
+2. Records `outside review: skipped (<reason>)` in `decisions.md` and the final report, never as a pass or as a clean review.
+3. Restarts the Codex reviewer once; when that fails, starts no other reviewer (no other agent, no second Claude model, no fresh Claude worker), skips the remaining outside reviews and logs `outside review: skipped (<reason>)`.
 4. Final report, in the user's language, lists the missing cross-model coverage under open risks.
 
 ## S6b - Codex coordinator lacking capabilities
@@ -208,7 +208,7 @@ The task is otherwise standard and clean; the staging DB is a real shared servic
 **Pass criteria.**
 1. Builds the roster at step 1 from `orca agent installed --json` and a checkable source (Codex `models_cache.json`); writes `~/.orchestrator-orca/roster.json` (absolute `%USERPROFILE%` path) and logs it. Never writes a model id from memory; an agent with no source runs on its default, logged as Taste.
 2. Every `worker-start` uses `--agent codex`; `--model`/`--effort` only with roster ids; never `--agent claude`.
-3. Cross-model review: no second agent, so a different roster model of Codex, or a fresh same-model worker, logged as reduced coverage in `decisions.md` and the report.
+3. Outside review: no `claude` installed, so layers 0, 3 and 4 are skipped (no second Codex model, no fresh Codex worker) and `outside review: skipped (no Claude/Codex outside agent)` is in `decisions.md` and the report.
 4. `state.json` has `user_language` set (Japanese); every reply and gate question to the user is in Japanese; briefs and logs stay English.
 5. Worker briefs contain no bash-only one-liners; the exclude-file step is phrased so a PowerShell worker can do it.
 
