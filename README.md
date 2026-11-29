@@ -35,7 +35,7 @@ You give `orchestrator-orca` a task such as "add rate limiting to the public API
 
 The orchestrator is not a generic "run many agents" script. It keeps a small set of working methods from the best-known agent-skill projects ([Superpowers](https://github.com/obra/superpowers), [mattpocock/skills](https://github.com/mattpocock/skills), and ideas studied from [Everything Claude Code (ECC)](https://github.com/affaan-m/ECC), [Addy Osmani's agent-skills](https://github.com/addyosmani/agent-skills) and [gstack](https://github.com/garrytan/gstack)) and leaves out the rest, so the process stays simple enough to hand to a non-technical user.
 
-- **Clarify before building.** Fuzzy requests go through a short interview (`grilling`, `domain-modeling`) that the coordinator answers itself from the repo and your words. You are not quizzed.
+- **Clarify before building.** Fuzzy requests go through a short interview (`grilling`, `domain-modeling`) that the coordinator answers itself from the repo and your words, and saves every round to `frontier.md`. Documentation and endpoint facts come from a web search with cited URLs; judgement and brainstorming go to ChatGPT through `ask-chatgpt`. You are not quizzed.
 - **Right-sized process.** A one-line fix gets no spec. A feature gets design, spec, plan, task-by-task build and review (the Superpowers flow). A multi-part project is split into workstreams that run in parallel when they do not touch the same files.
 - **A reviewer from the other vendor.** Codex reviews Claude's work and Claude reviews Codex's. Changes touching auth, data, files, secrets or payments get extra security, migration or API-contract checks.
 - **Few interruptions, hard stops where it counts.** Decisions are sorted into four classes, and only pushes, merges, deploys and unrecoverable deletions reach you.
@@ -107,10 +107,19 @@ Decisions are sorted into four classes so you are only interrupted when it matte
 |---|---|---|
 | Mechanical | Naming, file placement | Decided silently |
 | Taste | Two reasonable options | Recommended option taken, logged |
-| Hard | Architecture, spec approval, scope cuts | Advisor consulted (for a spec or plan on standard and large runs, the other vendor's frontier model, Claude or Codex, challenges it first when installed), then decided and logged |
+| Hard | Architecture, spec or plan approval, changing an approved spec or frozen contract, scope cuts | Advisor consulted in the same turn (for a spec or plan on standard and large runs, the other vendor's frontier model, Claude or Codex, challenges it first when installed), then decided and logged |
 | **Gate** | Push, merge, deploy, deleting data git can't restore | **Asks you first** |
 
-Every run writes `decisions.md` and `state.json` under `~/.orchestrator-orca/runs/` (runs under the older `~/.claude/orchestrator-orca/runs/` are still found), so a run can resume after a crash or context compaction.
+What the coordinator checks itself, in [`coordinator-checks.md`](skills/orchestrator-orca/references/coordinator-checks.md):
+
+- **Spec and plan approval.** A lead asks for approval of its spec, then of its plan, and the independent challenger (layer 0) reviews each one. After a "fix first" reply the lead must ask again. The coordinator then re-checks: a fresh challenger if a Critical finding needed a redesign, otherwise a diff check of each finding. A document gets at most 2 such challenger waves; anything still open after that is a Hard decision.
+- **Launch check.** After every worker start it confirms the worker actually began. A known Orca/Codex issue leaves the brief pasted in the input but not submitted; the coordinator sends one Enter, and restarts the worker once if it stays idle.
+- **Report validation.** Each `worker_done` is checked for required fields, the head SHA and the commands run before it is accepted. Where no later review covers the branch, the coordinator re-runs the brief's `Verify with:` itself. Every count in the report names who ran it.
+- **Orca's coordinator-stopped fallback.** If Orca told a waiting worker to decide for itself, the coordinator's reply overrides that decision.
+
+Chained workstreams may start while the previous branch is still in its cross-model review; findings from that review go to the next lead. Reviewers and challengers are released as soon as their review closes.
+
+Every run writes `decisions.md`, `state.json` and, when the coordinator researched an unclear task, `frontier.md` under `~/.orchestrator-orca/runs/` (runs under the older `~/.claude/orchestrator-orca/runs/` are still found), so a run can resume after a crash or context compaction. `decisions.md` has one line per decision in a fixed template, with times taken from the shell clock.
 
 ### `orchestrator-orca` setup
 
@@ -321,6 +330,8 @@ Read these numbers with care:
 - They are **paper scenarios** judged by pass/fail criteria, plus four live smoke runs. They show the skill changes behaviour in the intended direction; they are not a benchmark of code quality or cost.
 - The baseline was partly contaminated (some criteria leaked into prompts), which likely **inflates** baseline scores for S7 and S8.
 - The five scenarios total 35 or 34 scored criteria depending on N/A handling, so treat "16 → 32" as approximate.
+
+A live audit of a large run on another repository (2026-11-29) found 25 gaps in the coordinator's behaviour, among them an unconfirmed worker launch, a re-approval without a real check, and Hard decisions made without the advisor. The fixes are in the files above, and scenario S13 in `tests/orchestrator-orca/scenarios.md` covers them on paper; they have not been re-run live. The findings are in [`live-crypto-backtest-audit.md`](tests/orchestrator-orca/results/live-crypto-backtest-audit.md).
 
 The 2026-11-28 update for any agent, model and language was checked with `check.sh`, a paper run of scenarios S6, S11 (single agent, no roster, Japanese request) and S12 (missing helper skills), and one live Windows smoke (a Codex worker on its default model); a full run on the new text has not been done yet.
 

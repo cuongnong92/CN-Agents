@@ -35,10 +35,11 @@
 
 Orchestrator 不是泛泛的"并行跑多个 agent"脚本。它从业内知名的 agent-skill 项目中保留了少数工作方法（[Superpowers](https://github.com/obra/superpowers)、[mattpocock/skills](https://github.com/mattpocock/skills)，并参考了 [Everything Claude Code（ECC）](https://github.com/affaan-m/ECC)、[Addy Osmani 的 agent-skills](https://github.com/addyosmani/agent-skills) 和 [gstack](https://github.com/garrytan/gstack) 的思路），其余一概舍弃，因此流程足够简单，非技术用户也能上手。
 
-- **先澄清再动手。** 模糊的需求会经过一轮简短的访谈（`grilling`、`domain-modeling`），由 orchestrator 根据仓库和你的原话自己作答，不会反过来盘问你。
+- **先澄清再动手。** 模糊的需求会经过一轮简短的访谈（`grilling`、`domain-modeling`），由 orchestrator 根据仓库和你的原话自己作答，每一轮都会存入 `frontier.md`。文档和接口方面的事实通过联网搜索获得并附上来源 URL；需要判断或头脑风暴的问题则通过 `ask-chatgpt` 请教 ChatGPT。不会反过来盘问你。
 - **流程与规模相称。** 改一行代码不需要 spec。新功能依次经过设计、spec、计划、逐任务实现和评审（Superpowers 的流程）。多部分项目会拆成多条工作流，互不修改同一文件时并行执行。
 - **评审来自另一家厂商。** Codex 评审 Claude 的工作，反之亦然。涉及认证、数据、文件、密钥或支付的改动，还会增加安全、迁移和 API 契约检查。
-- **少打扰，但在关键处停下。** 决策分为四类，只有 push、merge、部署和无法恢复的数据删除才会找你。
+- **少打扰，但在关键处停下。** 决策分为四类，只有 push、merge、部署和无法恢复的数据删除才会找你。高难度决策（批准 spec 或计划、修改已批准的 spec 或已冻结的契约）必须在同一轮里先咨询 advisor。
+- **Orchestrator 自己做检查。** lead 既要申请批准 spec，也要申请批准计划，每份文档都先由独立的 challenger（第 0 层）审查；被要求先修改后，lead 必须重新申请，orchestrator 再复查（每份文档最多 2 轮）。每次启动 worker 后，orchestrator 会确认它真的开始工作了（Orca/Codex 的已知问题：brief 已粘贴但没有提交）。每份 `worker_done` 报告在采纳前都要核对 head SHA，报告里的每个数字都注明是谁运行的命令。这些检查写在 [`coordinator-checks.md`](skills/orchestrator-orca/references/coordinator-checks.md) 中。串联的工作流可以在上一分支还在做跨厂商评审时就开始，评审发现会转给下一个 lead。评审结束后，reviewer 和 challenger 会立即释放。
 - **每份报告都带证据。** 每项结论附上某个 commit SHA 下的命令和数字，并列出尚未验证的部分。
 - **可恢复。** 决策和状态按每次运行保存，崩溃后用 `/orchestrator-orca resume` 即可继续。
 - **适配任意 agent 和语言。** 模型从你已安装的 agent 中读取，不写死。你用什么语言写需求，就用什么语言收报告。
@@ -51,7 +52,7 @@ Orchestrator 不是泛泛的"并行跑多个 agent"脚本。它从业内知名�
 | 常规功能 | 0/8 | 6/7 |
 | 仓库之外的调研问题 | 3/7 | 7/7 |
 
-这些是事先写好、按通过或不通过评分的场景，外加几次真实运行，并不是代码质量或成本的基准测试。细节和局限见 [Test evidence](README.md#test-evidence)（英文）。
+这些是事先写好、按通过或不通过评分的场景，外加几次真实运行，并不是代码质量或成本的基准测试。细节和局限见 [Test evidence](README.md#test-evidence)（英文）。在另一个仓库上对一次大型真实运行（2026-11-29）的审计发现了 25 处问题；修复已写入 skill 和场景 S13，但尚未重新实测。详见 [`live-crypto-backtest-audit.md`](tests/orchestrator-orca/results/live-crypto-backtest-audit.md)。
 
 ## 你会得到什么
 

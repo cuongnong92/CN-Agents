@@ -35,10 +35,11 @@ Bạn giao cho `orchestrator-orca` một việc, ví dụ "thêm giới hạn t�
 
 Orchestrator không phải một script "chạy nhiều agent" chung chung. Nó giữ lại một số phương pháp làm việc từ các dự án agent-skill nổi tiếng ([Superpowers](https://github.com/obra/superpowers), [mattpocock/skills](https://github.com/mattpocock/skills), cùng ý tưởng tham khảo từ [Everything Claude Code (ECC)](https://github.com/affaan-m/ECC), [agent-skills của Addy Osmani](https://github.com/addyosmani/agent-skills) và [gstack](https://github.com/garrytan/gstack)) và bỏ phần còn lại, nên quy trình đủ đơn giản để giao cho người không chuyên.
 
-- **Làm rõ trước khi làm.** Yêu cầu mơ hồ đi qua một vòng phỏng vấn ngắn (`grilling`, `domain-modeling`) do chính orchestrator trả lời dựa trên repo và lời bạn nói. Bạn không bị hỏi ngược.
+- **Làm rõ trước khi làm.** Yêu cầu mơ hồ đi qua một vòng phỏng vấn ngắn (`grilling`, `domain-modeling`) do chính orchestrator trả lời dựa trên repo và lời bạn nói, mỗi vòng được lưu vào `frontier.md`. Thông tin tài liệu và endpoint lấy từ tìm kiếm web kèm URL dẫn nguồn; câu cần nhận định hay động não thì hỏi ChatGPT qua `ask-chatgpt`. Bạn không bị hỏi ngược.
 - **Quy trình vừa với quy mô.** Sửa một dòng thì không cần spec. Tính năng mới đi qua thiết kế, spec, kế hoạch, làm từng task và review (quy trình của Superpowers). Dự án nhiều phần được chia thành các luồng chạy song song khi không sửa chung file.
 - **Người review đến từ hãng khác.** Codex review việc của Claude và ngược lại. Thay đổi liên quan đến xác thực, dữ liệu, file, bí mật hay thanh toán còn bị kiểm tra thêm về bảo mật, migration và hợp đồng API.
-- **Ít làm phiền, nhưng dừng đúng chỗ.** Quyết định được xếp thành bốn loại; chỉ push, merge, deploy và xóa dữ liệu không khôi phục được mới đến tay bạn.
+- **Ít làm phiền, nhưng dừng đúng chỗ.** Quyết định được xếp thành bốn loại; chỉ push, merge, deploy và xóa dữ liệu không khôi phục được mới đến tay bạn. Quyết định khó (duyệt spec hoặc kế hoạch, sửa spec đã duyệt hay hợp đồng đã chốt) luôn được hỏi advisor ngay trong lượt đó.
+- **Orchestrator tự kiểm tra.** Lead xin duyệt cả spec lẫn kế hoạch, và một challenger độc lập (lớp 0) xem xét từng bản; sau khi bị yêu cầu sửa, lead phải xin duyệt lại và orchestrator kiểm tra lại (tối đa 2 đợt cho mỗi tài liệu). Sau mỗi lần khởi động worker, orchestrator xác nhận worker thật sự đã chạy (Orca/Codex có lỗi đã biết: brief được dán nhưng chưa gửi đi). Mỗi báo cáo `worker_done` được đối chiếu với head SHA trước khi nhận, và mọi con số trong báo cáo đều ghi rõ ai đã chạy lệnh. Các bước này nằm trong [`coordinator-checks.md`](skills/orchestrator-orca/references/coordinator-checks.md). Các luồng nối tiếp có thể bắt đầu khi nhánh trước còn đang được review chéo hãng; phát hiện được chuyển cho lead kế tiếp. Reviewer và challenger được giải phóng ngay khi review xong.
 - **Báo cáo luôn có bằng chứng.** Mỗi khẳng định đi kèm lệnh và số liệu tại một commit SHA, và báo cáo nêu rõ điều chưa kiểm chứng.
 - **Chạy lại được.** Quyết định và trạng thái được lưu theo từng lần chạy, nên `/orchestrator-orca resume` tiếp tục được sau sự cố.
 - **Agent nào, ngôn ngữ nào cũng được.** Model được đọc từ các agent đã cài, không ghi cứng. Bạn viết bằng tiếng gì thì nhận báo cáo bằng tiếng đó.
@@ -51,7 +52,7 @@ Trong thử nghiệm của tôi, coordinator có `orchestrator-orca` đạt **32
 | Tính năng thông thường | 0/8 | 6/7 |
 | Câu hỏi nghiên cứu ngoài repo | 3/7 | 7/7 |
 
-Đây là các kịch bản viết sẵn, chấm đạt hoặc không đạt, cộng vài lần chạy thật; không phải benchmark về chất lượng code hay chi phí. Chi tiết và giới hạn nằm ở phần [Test evidence](README.md#test-evidence) (tiếng Anh).
+Đây là các kịch bản viết sẵn, chấm đạt hoặc không đạt, cộng vài lần chạy thật; không phải benchmark về chất lượng code hay chi phí. Chi tiết và giới hạn nằm ở phần [Test evidence](README.md#test-evidence) (tiếng Anh). Một lần chạy thật cỡ lớn trên repo khác (2026-11-29) đã lộ 25 lỗ hổng trong cách orchestrator làm việc; các bản sửa đã vào skill và kịch bản S13, nhưng chưa chạy lại thật. Xem [`live-crypto-backtest-audit.md`](tests/orchestrator-orca/results/live-crypto-backtest-audit.md).
 
 ## Bạn nhận được gì
 
