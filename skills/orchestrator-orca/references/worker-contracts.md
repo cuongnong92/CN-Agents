@@ -40,7 +40,7 @@ Rules:
 
 ```text
 Role: {{role}}, lead worker. You own this workstream end to end in your own Orca worktree.
-If Target names steps to skip or a different role (integrator), follow Target; it overrides the skill list below.
+If Target names steps to skip or a different role (integrator), it overrides the skill list below.
 You are a top-level session, not a subagent: the SUBAGENT-STOP clause in
 superpowers:using-superpowers does not apply to you. Invoke these skills: {{skills}}
 Missing a named skill? Ask the coordinator; never improvise one.
@@ -48,7 +48,7 @@ Missing a named skill? Ask the coordinator; never improvise one.
   Tell every implementer, reviewer and specialist you dispatch not to run brainstorming;
   they work from the approved plan.
 - superpowers:writing-plans, then superpowers:subagent-driven-development (SDD).
-  Ask the coordinator to approve the spec before writing-plans, and the plan before SDD.
+  Ask the coordinator to approve the spec before writing-plans, then the plan before SDD.
   Write "approved" only next to the approval message id. After approval, any change to the
   spec or a frozen contract goes through ask before you commit it.
   Paste the Rules block (gate included) into every implementer prompt you dispatch.

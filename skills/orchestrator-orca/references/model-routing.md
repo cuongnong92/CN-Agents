@@ -41,7 +41,7 @@ Example (the author's machine, 2026-11-28; illustration only, never copy into a 
 | Lead, standard or large task | smart | medium |
 | Lead, small task | standard | medium |
 | Lead, trivial task | cheap | high |
-| Plan challenge (spec or plan) | frontier | medium |
+| Plan challenge (at the plan ask, spec and plan together) | frontier | medium |
 | Advisor fallback (no native advisor available) | frontier | medium |
 | Cross-model reviewer, every wave | smart | high |
 | Security lens | smart | high |

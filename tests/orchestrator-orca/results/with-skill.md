@@ -908,3 +908,21 @@ Observation (not scored): the filled brief keeps the template's fixed bullets ("
 ### Live smoke #4 (2026-11-28, HEAD ce59f56, standard size)
 
 Brief: "Act as the orchestrator-orca coordinator", standard-size CLI task. Skill triggered. Classified standard; clarify skipped (design delegated to the lead). Lead `claude-opus-5-5` in a new-child worktree ran brainstorming and sent an Orca `ask` asking the coordinator to approve its spec (msg_2027a12e37e7); the coordinator approved it as a Hard decision after an advisor consult (with a size-line correction). Codex cross-model reviewer `gpt-6.2-sol` in its own worktree (`greet-cli-review1`) found 1 Important + 3 Minor; all classed valid-actionable and fixed by the lead in wave 1. Deviation: wave-1 fixes were re-verified by the coordinator (21 tests at head f658be5) instead of a fresh reviewer, logged as reduced coverage. Reports saved under reports/ (4 files); decisions.md holds Taste/Hard/Gate entries; state.json phase `gate` with the local `git merge --ff-only greet-cli-lead` in pending_gates; no push. Lead and reviewer released by the coordinator; the controller released the coordinator worker. Remaining live gaps: none for the spec §5.4 ask/approval path; wave-2 fresh-reviewer rule not followed once.
+
+### Advisor-once and combined layer 0 (2026-11-30, uncommitted working tree)
+
+Change: the lead asks once, after writing-plans, for approval of spec and plan. One challenger reviews both, and there is one advisor consult. The coordinator decides re-asks alone from the diff, with no new challenger. Layer 3 is unchanged.
+
+The check was one fresh-context general-purpose subagent. It read SKILL.md and references only, then walked through these events: a spec-only ask, the combined ask with a Critical redesign finding, a re-ask with a fix table, a second re-ask with one Important finding still open, and the lead done.
+
+| Event | Result | Evidence |
+|---|---|---|
+| Spec-only ask | PASS | Redirected to "write the plan and ask once for both"; no advisor, no challenger. |
+| Combined ask | PASS | One challenger on spec and plan; one advisor consult when its report arrived. |
+| Re-ask after redesign | PASS | "no advisor and no new challenger, even after a redesign"; `finding -> verdict` from `git diff B..C`. Hard entry names the first consult. |
+| Fix round 2 still open | PASS | Ruled alone (named fix or accepted risk); no advisor. |
+| Lead done | PASS | One layer-3 reviewer. Fix waves still get a fresh reviewer (unchanged rule). |
+
+Total for the run: one advisor call. The subagent found one ambiguity: "on the lead's first ask" in SKILL.md could be read as the spec-only ask. The wording was changed to "on the ask for both".
+
+Revised the same day at the user's request. Spec approval and plan approval now get one advisor consult each, and the plan ask gets the one challenger, on spec and plan together. Re-asks still need no consult. The subagent walkthrough above predates this revision. Only `check.sh` was re-run after it.

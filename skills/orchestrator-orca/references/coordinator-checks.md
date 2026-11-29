@@ -6,7 +6,7 @@ How the coordinator handles each wake and what it checks itself: that a worker s
 
 Handle each message, then write `state.json` and end your turn:
 
-- **`ask`:** reply as the worker's human partner, from the request, clarified brief, spec and `decisions.md`, after classing the decision. Spec or plan approval is Hard: check against the clarified brief and non-goals, run layer 0 (below), consult the advisor, decide. Orca may have told the worker you stopped: see `## Coordinator-stopped fallback`. Lead missing a skill: have it work inline (hand-written spec and plan, tasks one by one, self-review); log Taste.
+- **`ask`:** reply as the worker's human partner, from the request, clarified brief, spec and `decisions.md`, after classing the decision. Spec approval and plan approval are Hard: check against the clarified brief and non-goals, run layer 0 (below): one advisor consult per document's first ask, none on re-asks; decide. Orca may have told the worker you stopped: see `## Coordinator-stopped fallback`. Lead missing a skill: have it work inline (hand-written spec and plan, tasks one by one, self-review); log Taste.
 - **Gate item:** ask the user now, in their language, naming the exact action, why, and your recommendation. Add it to `pending_gates`, log a `Gate` entry, and reply to the worker: park that item, continue the rest, using only a DB or service the run creates itself (not gated), never a write to the shared one.
 - **`worker_done`:** `## Validating a report` (below) first; send gaps back.
 - **Stall** (`## Stall triggers` in `references/review-and-parallel.md`): a Hard decision; retry per `## Escalation` in `references/model-routing.md`.
@@ -44,18 +44,22 @@ Who ran it: every count you log or report names who ran the command (lead, revie
 
 ## Layer 0: plan challenge
 
-Standard and large leads ask you to approve their spec, then their plan; each document gets layer 0. Standard and large runs: first start one read-only challenger (agent, tier, effort: `references/model-routing.md`) in its own `new-child` worktree on the lead's head, with the `## Reviewer brief` (`references/worker-contracts.md`): the document as `{{target}}`, the clarified brief as `{{inputs}}`, and in `{{in_scope}}` missed requirements, crossed non-goals, risky approach, hidden assumptions, simpler alternative. Log it in `reviews` with the ask's message id; end your turn. On its report:
+Standard and large leads ask twice: the spec before writing-plans, then the plan before SDD. Each ask gets exactly one advisor consult.
+
+Spec ask: check the spec yourself against the clarified brief and non-goals (no challenger yet), consult the advisor in this turn, then reply as in step 2 below.
+
+Plan ask: the one cross-review, of spec and plan together. Start one read-only challenger (agent, tier, effort: `references/model-routing.md`) in its own `new-child` worktree on the lead's head, with the `## Reviewer brief` (`references/worker-contracts.md`): the spec and plan as `{{target}}`, the clarified brief as `{{inputs}}`, and in `{{in_scope}}` missed requirements, crossed non-goals, risky approach, hidden assumptions, simpler alternative, spec-plan mismatches. Log it in `reviews` with the ask's message id; end your turn. On its report:
 
 1. Validate it, then classify each finding as in layer 3 (`references/review-and-parallel.md`), with a one-line reason per Critical or Important finding in the log or reply; never a blanket "all valid".
-2. Consult the advisor in this turn, then reply: approve (citing the ask's message id), or the findings to fix first, blocking ones marked, and that the lead must re-ask at its new head before continuing past that document.
+2. Consult the advisor in this turn; it is this ask's only consult. Then reply: approve (citing the ask's message id), or the findings to fix first (in the plan ask, spec or plan), blocking ones marked, and that the lead must re-ask at its new head before continuing. Spec fixes the plan ask requests belong to that ask, not to a later spec change.
 
-Re-check after "fix first": never let the lead proceed without that re-ask. If any Critical finding needed a redesign, start one fresh challenger on `<old>..<new>`, as above. Otherwise read `git diff <old>..<new>` against each blocking finding yourself and log `finding -> verdict` per finding. A self-reported fix table is a claim, not evidence. At most 2 layer-0 waves per document; anything still open after that is a Hard decision (rule the fix, or approve with logged accepted risks).
+Re-check after "fix first": never let the lead proceed without that re-ask. You decide it alone, with no advisor and no new challenger, even after a redesign: read `git diff <old>..<new>` against each blocking finding and log `finding -> verdict` per finding, and the approval as Hard with `advisor:` naming that ask's first consult. A self-reported fix table is a claim, not evidence. At most 2 fix rounds per ask; anything still open after that you rule yourself: name the fix, or approve with logged accepted risks.
 
 A later change to an approved spec or frozen contract is Hard: the lead asks first; check its diff as above.
 
-No outside agent (`## Vendor choice` in `references/model-routing.md`): skip the challenger, logged; you still check the document and consult the advisor. Small runs skip layer 0.
+No outside agent (`## Vendor choice` in `references/model-routing.md`): skip the challenger, logged; you still check both documents and consult the advisor once per ask. Small runs skip layer 0.
 
-Done when the reply is sent, every challenger of that document is released (`worker-release`; never rely on Orca's auto-release), and `phase` is back to `dispatch`.
+Done when the reply is sent, the challenger is released (`worker-release`; never rely on Orca's auto-release), and `phase` is back to `dispatch`.
 
 ## Coordinator-stopped fallback
 

@@ -60,7 +60,7 @@ State as of 2026-11-29 23:45 (+07). `main` = `1d41826`, pushed to `origin` (GitH
 ### Known issues to fix
 
 1. **Gate wording mismatch.** Fixed in `references/review-and-parallel.md` (`## Integration`) on 2026-11-28; spec §6 still says merging into a "shared or default branch" is gated. `SKILL.md` and `worker-contracts.md` say "any branch the run did not create". Change both to the broader rule. Spec line ~247 ("no push or merge" for workers) is stale too.
-2. ~~**Wave-2 review was skipped live.**~~ Fixed 2026-11-29 (`cfbc4b6`): layer 3 says "never verify the fix wave yourself instead"; layer 0 got the same re-check rule (audit F6/F12). Not yet seen live.
+2. ~~**Wave-2 review was skipped live.**~~ Fixed 2026-11-29 (`cfbc4b6`): layer 3 says "never verify the fix wave yourself instead"; layer 0 got the same re-check rule (audit F6/F12). Not yet seen live. Layer 0 part superseded 2026-11-30: one advisor consult at the spec ask, one at the plan ask, where a single challenger reviews spec and plan together; re-asks after "fix first" are decided by the coordinator from the diff alone.
 3. **Trivial and small lead briefs** still carry the template's fixed writing-plans/SDD lines next to `skills: none`. The "Target overrides" line handles it, but a dedicated short variant would be cleaner. Still open: `worker-contracts.md` has 1 word of budget left.
 4. ~~**Untracked `__pycache__`.**~~ Fixed 2026-11-29: Finish requires `git status --porcelain` to list only `.orchestrator-orca/` (tool dirs go to info/exclude), and validation logs it (audit F20).
 5. **Budgets are tight** (at `1d41826`).

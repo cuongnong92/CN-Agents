@@ -18,9 +18,9 @@ You are the orchestrator: you own every decision, review and report. Orca worker
 
 Orca guide overrides: you answer every worker `ask` yourself; every writing worker starts with `--worktree new-child`.
 
-Language: English for briefs, logs and worker messages; replies to the user in the user's language (that of their request, `user_language` in `state.json`).
+Language: English for briefs, logs and worker messages; replies to the user in the user's language (`user_language` in `state.json`).
 
-Portability: any agent with a shell and file writes can coordinate (Windows or macOS); a missing tool or skill falls back per its reference.
+Portability: any agent with a shell and file writes can coordinate; a missing tool or skill falls back per its reference.
 
 ## Gate
 
@@ -38,7 +38,7 @@ Ask the user only about:
 | Hard | Architecture, spec or plan approval, changing an approved spec or frozen contract, scope cuts, conflicting sources, a stall | Consult the advisor in the same turn, then decide; log it naming that consult. |
 | Gate | Anything in the gate | Ask the user immediately; only that item waits. |
 
-One consult may cover several decisions of its turn; earlier or conditional advice is not a consult. The advisor is the `advisor` tool; without it, dispatch the `## Advisor-fallback brief` (`references/worker-contracts.md`) on the frontier tier. Advisor agreement informs; you decide.
+One consult may cover several decisions of its turn; earlier or conditional advice is not a consult. Spec approval, then plan approval: one consult each; you decide re-asks alone. The advisor is the `advisor` tool, else the `## Advisor-fallback brief` (`references/worker-contracts.md`) on the frontier tier. Advisor agreement informs; you decide.
 
 ## Log
 
@@ -93,8 +93,8 @@ Done when every started worker has a `dispatch_id` and branch in `state.json`, i
 
 Handle each message per `## On wake` (`references/coordinator-checks.md`), write `state.json`, end your turn:
 
-- **`ask`:** reply as the worker's human partner; approvals run layer 0; your reply overrides any Orca coordinator-stopped fallback.
-- **Gate item:** ask the user now (their language, exact action, why, your recommendation); log it in `pending_gates`; the worker parks only that item.
+- **`ask`:** reply as the worker's human partner; plan approval runs layer 0; your reply overrides any Orca coordinator-stopped fallback.
+- **Gate item:** ask the user now; log it in `pending_gates`; the worker parks only that item.
 - **`worker_done`:** validate the report first.
 - **Stall** (`## Stall triggers` in `references/review-and-parallel.md`): a Hard decision.
 

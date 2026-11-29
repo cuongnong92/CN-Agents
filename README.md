@@ -107,12 +107,12 @@ Decisions are sorted into four classes so you are only interrupted when it matte
 |---|---|---|
 | Mechanical | Naming, file placement | Decided silently |
 | Taste | Two reasonable options | Recommended option taken, logged |
-| Hard | Architecture, spec or plan approval, changing an approved spec or frozen contract, scope cuts | Advisor consulted in the same turn (for a spec or plan on standard and large runs, the other vendor's frontier model, Claude or Codex, challenges it first when installed), then decided and logged |
+| Hard | Architecture, spec or plan approval, changing an approved spec or frozen contract, scope cuts | Advisor consulted in the same turn, then decided and logged. Spec approval and plan approval get one consult each (at the plan ask on standard and large runs, the other vendor's frontier model, Claude or Codex, first challenges spec and plan together when installed); re-asks after fixes are the coordinator's call alone |
 | **Gate** | Push, merge, deploy, deleting data git can't restore | **Asks you first** |
 
 What the coordinator checks itself, in [`coordinator-checks.md`](skills/orchestrator-orca/references/coordinator-checks.md):
 
-- **Spec and plan approval.** A lead asks for approval of its spec, then of its plan, and the independent challenger (layer 0) reviews each one. After a "fix first" reply the lead must ask again. The coordinator then re-checks: a fresh challenger if a Critical finding needed a redesign, otherwise a diff check of each finding. A document gets at most 2 such challenger waves; anything still open after that is a Hard decision.
+- **Spec and plan approval.** A lead asks for approval of its spec, then of its plan. The coordinator checks the spec itself and consults the advisor once. At the plan ask, one independent challenger (layer 0) reviews spec and plan together, and the coordinator consults the advisor once more. After a "fix first" reply the lead must ask again; the coordinator decides that re-ask alone, from a diff check of each finding, with no new challenger and no new advisor consult. At most 2 fix rounds; anything still open after that the coordinator rules itself. The cross-model review (layer 3) then runs once the lead has finished the whole plan.
 - **Launch check.** After every worker start it confirms the worker actually began. A known Orca/Codex issue leaves the brief pasted in the input but not submitted; the coordinator sends one Enter, and restarts the worker once if it stays idle.
 - **Report validation.** Each `worker_done` is checked for required fields, the head SHA and the commands run before it is accepted. Where no later review covers the branch, the coordinator re-runs the brief's `Verify with:` itself. Every count in the report names who ran it.
 - **Orca's coordinator-stopped fallback.** If Orca told a waiting worker to decide for itself, the coordinator's reply overrides that decision.
@@ -140,7 +140,7 @@ Every run writes `decisions.md`, `state.json` and, when the coordinator research
 
   | Role | Tier | Effort |
   |---|---|---|
-  | Plan challenge (the other vendor tests the spec or plan before approval) | frontier | medium |
+  | Plan challenge (the other vendor tests spec and plan together before plan approval) | frontier | medium |
   | Advisor fallback (when the coordinator has no `advisor` tool) | frontier | medium |
   | Lead: standard or large task / small task | smart / standard | medium |
   | Lead: trivial task | cheap | high |

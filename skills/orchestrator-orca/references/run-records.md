@@ -28,7 +28,7 @@ Create the directory, `decisions.md` and `state.json` at step 1 (Start), before 
 One line per entry, appended in time order, in the template under `## Log` in SKILL.md: shell-clock times, written with your file tool (rewrite or Edit). Re-read that template after a compaction or resume.
 
 - Mechanical entries are optional; Taste, Hard and Gate entries are required.
-- Hard entries name the advisor consult made in the same turn (or the advisor-fallback worker's report) and its view; earlier or conditional advice does not count.
+- Hard entries name the advisor consult made in the same turn (or the advisor-fallback worker's report) and its view; earlier or conditional advice does not count, except a spec or plan re-ask, which names that ask's first consult.
 - Gate entries record what was asked, when, and the user's answer once it arrives.
 - Also log: size class, rejected reports, ChatGPT not consulted and the research route taken, missing review coverage, accepted risks, stall triggers, launch checks, and `finding -> verdict` for each fix you check.
 
