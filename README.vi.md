@@ -1,4 +1,4 @@
-# CN agent skills
+# CN-Agents
 
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 ![Platform: macOS | Windows](https://img.shields.io/badge/platform-macOS%20%7C%20Windows-lightgrey)
@@ -63,8 +63,8 @@ Trong thử nghiệm của tôi, coordinator có `orchestrator-orca` đạt **32
 1. **Cài đặt** (khoảng một phút):
 
    ```bash
-   git clone https://github.com/cuongnong92/cn-agent-skills.git
-   cd cn-agent-skills
+   git clone https://github.com/cuongnong92/CN-Agents.git
+   cd CN-Agents
    ./install.sh                                            # macOS / Linux
    powershell -ExecutionPolicy Bypass -File install.ps1    # Windows
    ```

@@ -1,4 +1,4 @@
-# CN agent skills
+# CN-Agents
 
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 ![Platform: macOS | Windows](https://img.shields.io/badge/platform-macOS%20%7C%20Windows-lightgrey)
@@ -63,8 +63,8 @@ These are written scenarios scored pass or fail, plus a few live runs, not a ben
 1. **Install** (about a minute):
 
    ```bash
-   git clone https://github.com/cuongnong92/cn-agent-skills.git
-   cd cn-agent-skills
+   git clone https://github.com/cuongnong92/CN-Agents.git
+   cd CN-Agents
    ./install.sh                                            # macOS / Linux
    powershell -ExecutionPolicy Bypass -File install.ps1    # Windows
    ```
@@ -338,8 +338,8 @@ The 2026-11-28 update for any agent, model and language was checked with `check.
 ## Install
 
 ```bash
-git clone https://github.com/cuongnong92/cn-agent-skills.git
-cd cn-agent-skills
+git clone https://github.com/cuongnong92/CN-Agents.git
+cd CN-Agents
 ./install.sh                                            # macOS / Linux
 powershell -ExecutionPolicy Bypass -File install.ps1    # Windows
 ```

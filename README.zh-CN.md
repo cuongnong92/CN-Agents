@@ -1,4 +1,4 @@
-# CN agent skills
+# CN-Agents
 
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 ![Platform: macOS | Windows](https://img.shields.io/badge/platform-macOS%20%7C%20Windows-lightgrey)
@@ -63,8 +63,8 @@ Orchestrator 不是泛泛的"并行跑多个 agent"脚本。它从业内知名�
 1. **安装**（约一分钟）：
 
    ```bash
-   git clone https://github.com/cuongnong92/cn-agent-skills.git
-   cd cn-agent-skills
+   git clone https://github.com/cuongnong92/CN-Agents.git
+   cd CN-Agents
    ./install.sh                                            # macOS / Linux
    powershell -ExecutionPolicy Bypass -File install.ps1    # Windows
    ```
