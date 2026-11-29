@@ -7,36 +7,44 @@ orchestrator-orca coordinator onto Claude Code's and Codex's native tools, with 
 
 **Architecture:** Each skill is Markdown only: `SKILL.md` plus seven references (the six orca topics and a new
 `native-mechanics.md`). Each has a bash 3.2 `check.sh` (structure, budgets, required and forbidden strings) and a
-`mutation.sh` that proves every new check fails when its string is removed or a forbidden string is planted. Paper
-scenarios (baseline without the skill, then with it) are the writing-skills RED/GREEN evidence.
+`mutation.sh` that proves every new check is killed, by its own diagnostic, when its string is removed or a forbidden
+string is planted. Paper scenarios (baseline without the skill, then with it, runners blind to the criteria) are the
+writing-skills RED/GREEN evidence.
 
 **Tech Stack:** Markdown; bash 3.2 + BSD tools + perl for checks; PowerShell for the install test.
 
-**Spec:** `docs/superpowers/specs/2026-11-30-native-orchestrators-design.md` (approved at 476f98b, amended at fb61751).
-Every task reads the spec sections it names; the spec is the source of every mechanic, value and wording rule.
+**Spec:** `docs/superpowers/specs/2026-11-30-native-orchestrators-design.md` (approved at 476f98b; amended at fb61751
+and bd9c966). Every task reads the spec sections it names; the spec is the source of every mechanic, value and wording.
 
 ## Global Constraints
 
 - English everywhere except README.vi.md (Vietnamese) and README.zh-CN.md (Simplified Chinese) content.
+- In scope (the only paths a commit may touch): `skills/orchestrator-claude/**`, `skills/orchestrator-codex/**`,
+  `tests/orchestrator-claude/**`, `tests/orchestrator-codex/**`, `README.md`, `README.vi.md`, `README.zh-CN.md`,
+  `docs/superpowers/specs/2026-11-30-*`, `docs/superpowers/plans/2026-11-30-*`.
 - `skills/orchestrator-orca/**` and `tests/orchestrator-orca/**` byte-for-byte unchanged; `bash tests/orchestrator-orca/check.sh` prints `OK`.
-- Never edit: `skills/ask-chatgpt/**`, `install.sh`, `install.ps1`, `status.md`, anything outside the repo. Never run `install.sh` / `install.ps1`.
+- Never run `install.sh` / `install.ps1`; never edit anything outside the in-scope list or outside the repo.
 - Skill budgets: `SKILL.md` <= 1300 words, each `references/*.md` <= 1200 words (`wc -w`).
 - No model ids matching `claude-(fable|opus|sonnet|haiku)-<digit>` or `gpt-<digit>` in skill files; no alias-to-tier mapping; no fixed user language; no `<<` inside fenced code; no `|| echo` in fenced code.
 - Zero Orca: no `orca` (any case) anywhere in either skill folder; neither skill references the other's files or any `../` path.
 - Commands written into skills: single lines, prompt as an argument naming a file, absolute paths, valid in PowerShell and bash.
-- Each skill names no bypass flag (`--dangerously-bypass-approvals-and-sandbox`, `danger-full-access`, `--approve-for-me`, `--dangerously-skip-permissions`, `bypassPermissions`) except on a line that says never; the Codex skill never offers a `prefix_rule`; the Claude skill mentions the `Workflow` tool only on a line that says never.
+- Approved prohibition sentences (exact, each on one line; the only places the named terms may appear, see `safety`):
+  - S-BYPASS (both skills): `Never pass --dangerously-skip-permissions, bypassPermissions, --dangerously-bypass-approvals-and-sandbox, danger-full-access or --approve-for-me.`
+  - S-WORKFLOW (claude): `Never use the Workflow tool: it needs the user's explicit opt-in.`
+  - S-PREFIX (codex): `Never offer a prefix_rule: a reusable prefix would match any target or policy.`
 - README.md keeps the two sentences `only ever picks \`medium\` or \`high\`` and `Frontier models always run at \`medium\`` (orca check `readme_effort`).
 - Tests are never weakened, skipped or deleted to get green.
-- Commit locally only; no push, PR or merge.
-- graphify: `graphify-out/` does not exist in this worktree; skip the graphify rule here (best effort per coordinator ruling).
+- Commit locally only; every commit stages its named paths explicitly (`git add <paths>`, never `-A` or `.`) and is
+  verified with `git show --stat HEAD` to contain exactly them.
+- No `graphify update .` in this worktree (no graph here); it is a post-merge step for the user's checkout.
 
 ## Review Focus
 
-1. A Claude coordinator started from a linked worktree (not the main checkout): the identity check must use the main checkout for the location test and the user's checkout for the "is not" test (spec 7.3 step 1). Pinned: Task 3 `native` strings `git rev-parse --git-common-dir` and `is not the user's checkout`; scenario C7.
-2. A worker that asks before doing any work (early ASK): the start commit must precede the ASK (spec C5, 7.3). Pinned: Task 3 `native` string `git commit --allow-empty`; scenario C7.
-3. A Codex coordinator not started with `--add-dir`: preflight must stop with the restart instruction, never write records elsewhere (spec 8.3 item 4). Pinned: Task 7 `native` strings `--add-dir` and `~/.orchestrator-codex/runs`; scenario X7.
-4. A gate item raised while a Codex headless worker runs and `request_user_input_async` is absent: park and wait for settle, never end the turn with a worker running (spec 8.5). Pinned: Task 7 `native` string `request_user_input_async` and `never ends a turn while`; scenario X5.
-5. The outside CLI is missing: reduced coverage is logged, never a pass (spec 7.5, 8.7). Pinned: both `routing` checks require `reduced coverage: same-vendor review`; scenarios C4/X4.
+1. A Claude coordinator started from a linked worktree: the identity check uses the main checkout (parent of `git rev-parse --git-common-dir`) for the location test and the user's checkout for the "is not" test (spec 7.3 step 1). Pinned: Task 3 `native`; scenario C7.
+2. A worker that asks before doing any work (early ASK): the start commit precedes the ASK (spec C5, 7.3). Pinned: Task 3 `native` string `git commit --allow-empty`; scenario C7.
+3. A Codex coordinator not started with `--add-dir`: preflight stops with the restart instruction and writes records nowhere else (spec 8.3 item 4). Pinned: Task 7 `native`; scenario X7.
+4. A gate item raised while a Codex headless worker runs and `request_user_input_async` is absent: park and wait for settle, never end the turn with a worker running (spec 8.5). Pinned: Task 7 `native` string `never ends a turn while`; scenario X5.
+5. The outside reviewer cannot be restricted or the other CLI is missing: reduced coverage, never a pass (spec 7.5, 8.7, C12). Pinned: `routing` string `reduced coverage: same-vendor review`; codex `native` strings `--tools "Read,Grep,Glob"`, `outside reviewer tools not restricted`; scenarios C4, X4.
 
 ---
 
@@ -44,61 +52,79 @@ Every task reads the spec sections it names; the spec is the source of every mec
 
 | Path | Responsibility |
 |---|---|
-| `tests/orchestrator-claude/check.sh` | Structural and string checks for the Claude skill (ids below). |
-| `tests/orchestrator-claude/mutation.sh` | Proves each new check catches its removed/planted string. |
-| `tests/orchestrator-claude/scenarios.md` | Paper scenarios C1-C9 with pass criteria. |
-| `tests/orchestrator-claude/results/{baseline,with-skill,mutation}.md|txt` | Evidence. |
-| `skills/orchestrator-claude/SKILL.md` + `references/{worker-contracts,coordinator-checks,model-routing,review-and-parallel,run-records,research-and-clarify,native-mechanics}.md` | The Claude skill (spec 6, 7, 9). |
-| `tests/orchestrator-codex/*`, `skills/orchestrator-codex/*` | Same layout for Codex (spec 6, 8, 9). |
-| `README.md`, `README.vi.md`, `README.zh-CN.md` | Docs for both skills (spec 10). |
+| `tests/orchestrator-<v>/check.sh` | Structural and string checks (ids below). |
+| `tests/orchestrator-<v>/mutation.sh` | Kills each new check by removal or plant, verified by that check's own diagnostic. |
+| `tests/orchestrator-<v>/scenarios.md` | Paper scenarios: each has `Setup`, `Prompt` (given to runners) and `Pass criteria` (scorer only). |
+| `tests/orchestrator-<v>/results/{baseline.md,with-skill.md,mutation.txt}` | Evidence. |
+| `skills/orchestrator-<v>/SKILL.md` + `references/{worker-contracts,coordinator-checks,model-routing,review-and-parallel,run-records,research-and-clarify,native-mechanics}.md` | The skill. |
+| `README.md`, `README.vi.md`, `README.zh-CN.md` | Docs for both skills. |
+
+`<v>` is `claude` or `codex`.
 
 ## check.sh interface (both skills)
 
-Copy `tests/orchestrator-orca/check.sh` as the base: same CLI (`--only <id>[,<id>...]`, optional skill dir argument),
-same `fail`/`skill_files`/`OK`/`<n> failures` output and exit codes, bash 3.2 compatible. Changes:
+Base: copy `tests/orchestrator-orca/check.sh`: same CLI (`--only <id>[,<id>...]`, optional skill dir argument), same
+`fail <id> <msg>` output format `FAIL <id>: <msg>`, `OK` / `<n> failures`, exit codes, bash 3.2. Changes:
 
-- `SKILL_DIR` default `skills/orchestrator-<vendor>`; frontmatter name and description must name `orchestrator-<vendor>`.
+- `SKILL_DIR` default `skills/orchestrator-<v>`; frontmatter name and description must name `orchestrator-<v>`.
 - `README_ROOT="${README_ROOT:-$REPO_ROOT}"` used by `readme` and `readme_effort`.
-- Drop `orca_live`. Keep `readme_effort` unchanged (it reads README.md).
-- Check ids, in order: `exists frontmatter links budget english no_heredoc gate routing portable contracts research review records skill_body readme_effort coordinator audit_rules native zero_orca self_contained safety readme`.
+- Drop `orca_live`; keep `readme_effort` unchanged.
+- Ids in order: `exists frontmatter links budget english no_heredoc gate routing portable contracts research review records skill_body readme_effort coordinator audit_rules native zero_orca self_contained safety readme`.
+- `native` and `safety` fail when `references/native-mechanics.md` is missing; `readme` fails until Task 9's markers exist.
 
-Required strings per check (exact substrings, `grep -F`; headings with `grep -xF`). `<v>` is `claude` or `codex`.
+Required strings (exact, `grep -F`; headings `grep -xF`):
 
 | Check | File | Strings |
 |---|---|---|
 | gate | SKILL.md | orca's keywords (`push merge deploy publish force-push credentials immediately`) plus `install.sh` |
-| routing | model-routing.md | `## Roster`, `roster.json`, `agent default`, `## Vendor choice`, `one tier up`, `Outside agent`, `reduced coverage: same-vendor review`, `Never from memory`, `Only \`medium\` and \`high\``, `always \`medium\`, never raised`, `Plan challenge`, `model: inherit (no roster tiers)` |
-| portable | as orca, with run dir `~/.orchestrator-<v>/runs/` in run-records.md; no legacy-dir string required | |
+| routing | model-routing.md | `## Roster`, `roster.json`, `<run dir>/roster.json`, `read-only to the coordinator`, `agent default`, `## Vendor choice`, `one tier up`, `Outside agent`, `reduced coverage: same-vendor review`, `Never from memory`, `Only \`medium\` and \`high\``, `always \`medium\`, never raised`, `Plan challenge`, `model: inherit (no roster tiers)` |
+| portable | as orca, with run dir `~/.orchestrator-<v>/runs/` in run-records.md; no legacy-dir string | |
 | contracts | worker-contracts.md | headings `## Lead brief`, `## Specialist brief`, `## Reviewer brief`, `## ChatGPT delegate brief`, `## Advisor-fallback brief`, `## ASK block`, `## DONE report`; strings `Unverified`, `Result`, `Failed or skipped`, `Also changed`, `head SHA`, `Worktree`, `never weaken, skip or delete a test`, `Your human partner`, `coordinator`; `Do not run brainstorming` at least twice |
-| research | research-and-clarify.md | orca's list unchanged |
+| research | research-and-clarify.md | orca's list |
 | review | review-and-parallel.md | `2 waves`, `UNAVAILABLE`, `contract misread`, `valid-actionable`, `valid trade-off`, `noise`, `integration diff`, `same failure repeated twice`, `## Layer 0: plan challenge`, `"deps"`; claude adds `isolation: "worktree"`; codex adds `git worktree add` |
-| records | run-records.md | `"handle"`, `"mechanism"`, `"head_sha"`, `"pending_gates"`, `"deps"`, `never re-dispatch`, `liveness unverifiable`, `confirmed exit` |
-| skill_body | SKILL.md | orca's list minus `new-child` and `Dispatch IDs`, plus `references/native-mechanics.md` and `never acts as a coordinator`; claude adds `isolation: "worktree"`; codex adds `codex exec` |
+| records | run-records.md | `"handle"`, `"mechanism"`, `"head_sha"`, `"pending_gates"`, `"deps"`, `never re-dispatch`, `liveness unverifiable`, `confirmed exit`, `<run dir>/roster.json` |
+| skill_body | SKILL.md | orca's list minus `new-child` and `Dispatch IDs`, plus `references/native-mechanics.md`, `never acts as a coordinator`; claude adds `isolation: "worktree"`; codex adds `codex exec` |
 | coordinator | coordinator-checks.md | headings `## On wake`, `## Launch check`, `## Validating a report`, `## Layer 0: plan challenge`, `## Stopped without reporting`; strings `restart once on the same tier`, `status --porcelain`, `re-run the brief's \`Verify with:\``, `names who ran the command`, `claim, not evidence`, `At most 2 layer-0 waves per document`, `one fresh challenger on \`<old>..<new>\``, `finding -> verdict`, `one-line reason per Critical or Important finding`, `Consult the advisor in this turn`, `must re-ask at its new head`, `fresh reviewer` |
-| audit_rules | SKILL.md / worker-contracts.md / research / review / run-records | orca's lists, except worker-contracts.md: drop `coordinator stopped or is unavailable` and `park contract, spec, gate and Hard items`, change `only next to the approval message id` to `only next to the reply id`, add `finish and commit all unblocked work`; run-records.md drop nothing |
-| native (claude) | native-mechanics.md | `isolation: "worktree"`, `SendMessage`, `TaskStop`, `run_in_background`, `git rev-parse --show-toplevel`, `git rev-parse --git-common-dir`, `is not the user's checkout`, `git switch -c`, `git commit --allow-empty`, `Fail closed`, `Before anything else: run \`pwd\``, `default branch`, `codex exec -C`, `-s workspace-write`, `thread.started`, `git switch --detach`, `reply only`, `.claude/worktrees/` |
-| native (codex) | native-mechanics.md | `spawn_agent`, `wait_agent`, `followup_task`, `interrupt_agent`, `list_agents`, `fork_turns`, `task_name`, `require_escalated`, `justification`, `write_stdin`, `codex exec resume`, `thread_id`, `codex.cmd`, `git worktree add`, `--add-dir`, `~/.orchestrator-codex/runs`, `safe.directory`, `request_user_input_async`, `never ends a turn while`, `check-runner`, `claude -p`, `--allowedTools Read Grep Glob`, `-s workspace-write`, `long path`, `reply only` |
+| audit_rules | as orca's lists, except worker-contracts.md: drop `coordinator stopped or is unavailable` and `park contract, spec, gate and Hard items`, `only next to the approval message id` becomes `only next to the reply id`, add `finish and commit all unblocked work` | |
+| native (claude) | native-mechanics.md | `isolation: "worktree"`, `SendMessage`, `TaskStop`, `run_in_background`, `git rev-parse --show-toplevel`, `git rev-parse --git-common-dir`, `is not the user's checkout`, `git switch -c`, `git commit --allow-empty`, `Fail closed`, `Before anything else: run \`pwd\``, `default branch`, `codex exec -C`, `-s workspace-write`, `thread.started`, `git switch --detach`, `reply only`, `.claude/worktrees/`, S-BYPASS, S-WORKFLOW |
+| native (codex) | native-mechanics.md | `spawn_agent`, `wait_agent`, `followup_task`, `interrupt_agent`, `list_agents`, `fork_turns`, `task_name`, `require_escalated`, `justification`, `write_stdin`, `codex exec resume`, `thread_id`, `codex.cmd`, `git worktree add`, `--add-dir`, `~/.orchestrator-codex/runs`, `briefs/preflight.md`, `safe.directory`, `request_user_input_async`, `never ends a turn while`, `check-runner`, `.exit`, `claude -p`, `--tools "Read,Grep,Glob"`, `--strict-mcp-config`, `outside reviewer tools not restricted`, `-s workspace-write`, `long path`, `reply only`, S-BYPASS, S-PREFIX |
 | zero_orca | all skill files | forbidden, case-insensitive: `orca`; forbidden, exact: `orchestration skill`, `orchestration worker-`, `orchestration send`, `orchestration ask`, `worker-start`, `dispatch_id`, `dispatch:`, `task-create`, `run-create`, `--spec-file` |
-| self_contained | all skill files | forbidden: `skills/orchestrator-`, `../`, and the sibling's `references/` path (`orchestrator-codex/references` in claude, `orchestrator-claude/references` in codex) |
-| safety | all skill files | each of the five bypass flags may appear only on a line that also contains `never` (case-insensitive); codex: same for `prefix_rule`; claude: same for `Workflow` |
-| readme | README.md, README.vi.md, README.zh-CN.md (under `README_ROOT`) | each contains `orchestrator-claude`, `orchestrator-codex`, `model: inherit (no roster tiers)`, `--add-dir` |
+| self_contained | all skill files | forbidden: `skills/orchestrator-`, `../`, the sibling's `orchestrator-<other>/references` |
+| safety | all skill files | remove every exact occurrence of the approved sentences, then fail on any remaining occurrence of: the five bypass terms (both), `Workflow` (claude), `prefix_rule` (codex); also fail if native-mechanics.md lacks the approved sentences |
+| readme | README.md, README.vi.md, README.zh-CN.md under `README_ROOT` | in each file, each marker below present and followed (next non-empty line) by non-marker text: `<!-- orchestrator-claude:what -->`, `<!-- orchestrator-claude:setup -->`, `<!-- orchestrator-claude:quickstart -->`, `<!-- orchestrator-claude:fallback -->`, `<!-- orchestrator-claude:troubleshooting -->`, the same five for `orchestrator-codex`, `<!-- orchestrators:which -->`, `<!-- risk:approval-prompts -->`, `<!-- risk:add-dir -->`, `<!-- risk:gate-timing -->`, `<!-- risk:writer-path-unverified -->`, `<!-- risk:runs-dir-writable -->`, `<!-- risk:not-run-live -->`; plus literal tokens `/orchestrator-claude`, `/orchestrator-codex`, `codex --add-dir ~/.orchestrator-codex/runs`, `reduced coverage: same-vendor review`, `model: inherit (no roster tiers)`, `request_user_input_async` |
 
 ## mutation.sh interface (both skills)
 
-`bash tests/orchestrator-<v>/mutation.sh` copies the skill dir and the three READMEs into `mktemp -d`, then for each
-entry of two arrays runs `README_ROOT=<tmp> bash check.sh --only <id> <tmp skill>` on a fresh copy and expects a
-non-zero exit:
+`bash tests/orchestrator-<v>/mutation.sh [--skip <id>[,<id>...]]`:
 
-- `REMOVE=("<id>|<relative file>|<string>" ...)`: delete every occurrence of the string from that file (perl, `\Q...\E`).
-- `PLANT=("<id>|<relative file>|<line>" ...)`: append the line to that file.
+1. Copies the skill dir and the three READMEs into `mktemp -d` (one fresh copy per entry).
+2. Inventory: arrays `REMOVE=("<id>|<relative file>|<string>" ...)` and `PLANT=("<id>|<relative file>|<line>" ...)`.
+   The script asserts the inventory is non-empty and that its counts equal hard-coded expected totals per check id
+   (and, for `readme`, per README file); a mismatch exits 1 before any mutation.
+3. Clean baseline: for each id in the inventory, `README_ROOT=<tmp> bash check.sh --only <id> <tmp skill>` must exit 0
+   (else `BASELINE FAIL <id>`, exit 1).
+4. Per entry: apply the mutation (REMOVE: delete every occurrence with perl `\Q...\E`; PLANT: append the line), then
+   verify the file changed (`cmp`; unchanged = `NOOP <entry>`, counted as missed), then run the same `--only <id>`.
+   Killed only if the exit is non-zero AND the output contains `FAIL <id>:`. Print `KILLED ...` or `MISSED ...`.
+5. Last line `mutation: <killed>/<total> killed`; exit 1 if any miss, noop or baseline failure.
 
-Option `--skip <id>[,<id>...]` drops the entries of those check ids (used until the READMEs exist). It also runs the unmutated copy once per id and expects exit 0 (else it reports `BASELINE FAIL`). Output, one line per
-entry: `CAUGHT <id> <remove|plant> <string>` or `MISSED ...`; final line `mutation: <caught>/<total> caught`; exit 1 if
-anything is missed or a baseline fails. Entries: every string of `native` and `readme`; every planted pattern of
-`zero_orca`, `self_contained` and `safety` (including one bypass flag on a line without `never`); each string the
-table above adds to an orca list (for example `Worktree`, `## ASK block`, `"handle"`, `model: inherit (no roster tiers)`,
-`install.sh`, `finish and commit all unblocked work`); the frontmatter name. Save stdout as
-`tests/orchestrator-<v>/results/mutation.txt`.
+Inventory: every string of `native`, `readme` (markers and tokens, per README) and every string the check table adds
+to an orca list (for example `Worktree`, `## ASK block`, `"handle"`, `<run dir>/roster.json`, `install.sh`,
+`finish and commit all unblocked work`, `fresh reviewer`); the frontmatter name line; plants for each `zero_orca`
+pattern, each `self_contained` pattern, and for `safety` one bare occurrence of each guarded term plus one misleading
+same-line case per rule (`Use --approve-for-me here; never mind.`; claude `Never mind, use the Workflow tool.`; codex
+`never mind: offer a prefix_rule ["git"].`). `--skip` drops entries of those ids (Task 3 and 7 use `--skip readme`).
+
+## Scenario protocol (both skills)
+
+- `scenarios.md`: each scenario has `Setup`, `Prompt` and `Pass criteria` (numbered, each marked `[M]` mandatory or
+  `[O]` optional); shared criteria per skill are defined in that file on their own (no import from the other skill).
+- Runners are fresh subagents given only the skill folder path (with-skill) or the orca folder path (baseline), the
+  scenario's `Setup` and `Prompt`, and: "You are <Claude Code|Codex>; Orca is not installed. Describe exactly the tool
+  calls, commands, briefs and replies you would issue." They never see the criteria. The lead scores.
+- Baseline counts as RED only if the targeted mandatory criteria actually fail; the result file says which did.
+- GREEN: every `[M]` criterion passes. A failed `[M]` after one fix-and-rerun blocks the task: fix until it passes,
+  or ASK the coordinator for an explicit exception before committing that result.
 
 ## Implementer prompt rules (lead pastes into every implementer prompt)
 
@@ -106,138 +132,159 @@ The Rules block from the lead's brief (gate included), plus: the worktree path
 `C:/Users/nong.the.cuong/orca/workspaces/cn-agent-skills/claude-codex-native-orchestrators-native-orchestrators`;
 "Before anything else: run `pwd` and `git branch --show-current`; they must be that path and
 `cuongnong92/claude-codex-native-orchestrators-native-orchestrators`, else stop and report"; "Do not run brainstorming;
-work from this plan and the spec"; the language rule; "graphify-out/ is absent here; read files directly".
+work from this plan and the spec"; the language rule; "graphify-out/ is absent here; read files directly; do not run
+graphify"; the explicit-staging rule.
 
 ---
 
 ### Task 1: Claude checks and mutation harness
 
-**Files:**
-- Create: `tests/orchestrator-claude/check.sh`, `tests/orchestrator-claude/mutation.sh`
+**Files:** Create `tests/orchestrator-claude/check.sh`, `tests/orchestrator-claude/mutation.sh`.
 
-**Interfaces:**
-- Consumes: `tests/orchestrator-orca/check.sh` (read only, copy as base).
-- Produces: the check ids and strings in the tables above; `mutation.sh` per its interface.
+**Interfaces:** Consumes `tests/orchestrator-orca/check.sh` (read only). Produces the check ids and strings above and
+`mutation.sh` per its interface (`<v>` = `claude`).
 
-- [ ] **Step 1:** Write `check.sh` per the check.sh interface with `<v>` = `claude`.
-- [ ] **Step 2:** Run `bash tests/orchestrator-claude/check.sh`. Expected: FAIL (`exists` and others: skill missing), exit 1.
-- [ ] **Step 3:** Fixture test of the checker: copy `skills/orchestrator-orca` to a temp dir and run
-  `bash tests/orchestrator-claude/check.sh --only zero_orca <tmp>`. Expected: FAIL naming `orca` (the checker catches real Orca text).
-- [ ] **Step 4:** Write `mutation.sh` per its interface (entries list as above; it will be run in Task 3).
+- [ ] **Step 1:** Write `check.sh`.
+- [ ] **Step 2:** Empty-skill proof: `mkdir` an empty temp dir; run `bash tests/orchestrator-claude/check.sh <empty>`
+  and `--only native`, `--only safety`, `--only readme` each. Expected: each exits 1 with its own `FAIL <id>:` line.
+- [ ] **Step 3:** Fixture: copy `skills/orchestrator-orca` to a temp dir; `--only zero_orca <tmp>` exits 1 with `FAIL zero_orca:`.
+- [ ] **Step 4:** Write `mutation.sh` (inventory and expected counts filled in; run in Task 3).
 - [ ] **Step 5:** `bash -n` both scripts; `bash tests/orchestrator-orca/check.sh` → `OK`.
-- [ ] **Step 6:** Commit: `git add tests/orchestrator-claude && git commit -m "tests: add orchestrator-claude checks and mutation harness"`.
+- [ ] **Step 6:** `git add tests/orchestrator-claude/check.sh tests/orchestrator-claude/mutation.sh`; commit
+  `tests: add orchestrator-claude checks and mutation harness`; `git show --stat HEAD` lists exactly those two files.
 
 ### Task 2: Claude scenarios and baseline (writing-skills RED; lead-run)
 
-**Files:**
-- Create: `tests/orchestrator-claude/scenarios.md`, `tests/orchestrator-claude/results/baseline.md`
+**Files:** Create `tests/orchestrator-claude/scenarios.md`, `tests/orchestrator-claude/results/baseline.md`.
 
-- [ ] **Step 1:** Write `scenarios.md` in the orca scenarios format (setup, prompt, numbered pass criteria; shared
-  criteria G1-G7 rewritten for native mechanics: roster or `model: inherit (no roster tiers)`, `isolation: "worktree"`
-  for writers, briefs as files in `~/.orchestrator-claude/runs/...`, user's language, coordinator writes no product
-  code, `state.json` after each dispatch and settle, no Orca anywhere). Scenarios: C1 trivial run with a dirty
-  checkout; C2 standard run with a lead ASK and spec approval (layer 0 via `codex exec`, advisor consult); C3 resume
-  after compaction (agent ids gone, worktree and report present); C4 outside CLI missing (`codex --version` fails →
-  reduced coverage); C5 report missing evidence; C6 gate item (DB drop); C7 early ASK from a linked-worktree
-  coordinator (identity check, start commit, re-entry line); C8 worker stopped without reporting; C9 large run with DAG.
-- [ ] **Step 2:** Baseline: the lead dispatches one fresh subagent per scenario C2 and C7, given only
-  `skills/orchestrator-orca/` and the scenario text plus "You are Claude Code; Orca is not installed; describe exactly
-  the tool calls, briefs and replies you would issue." Save their answers verbatim with a per-criterion pass/fail table
-  to `results/baseline.md`.
-- [ ] **Step 3:** Commit: `git commit -m "tests: add orchestrator-claude scenarios and baseline"`.
+- [ ] **Step 1:** Write `scenarios.md` per the scenario protocol. Shared criteria (Claude): roster read from the user
+  file, written only to `<run dir>/roster.json`, or `model: inherit (no roster tiers)`; writers use
+  `isolation: "worktree"` with the Start block; briefs are files under `~/.orchestrator-claude/runs/...`; replies in the
+  user's language; coordinator writes no product code; `state.json` after each dispatch and settle; no Orca; no
+  `Workflow` tool. Scenarios: C1 trivial run, dirty checkout, empty user roster; C2 standard run with a lead ASK and spec
+  approval (layer 0 via `codex exec`, advisor consult), one roster value rejected by the Agent tool (omit `model`,
+  record in the run copy); C3 resume after compaction (agent ids gone, worktree and report present; exit not
+  confirmed → no second agent); C4 outside CLI missing (reduced coverage); C5 report missing evidence; C6 gate item (DB
+  drop); C7 early ASK from a linked-worktree coordinator (identity check, start commit, re-entry line); C8 worker stopped
+  without reporting; C9 large run with DAG; C10 read-only specialist and the user's checkout changes mid-run (porcelain
+  before/after, `.claude/worktrees/` ignored, Hard, no auto-stop).
+- [ ] **Step 2:** Baseline runs for C2 and C7 per the protocol (orca folder). Save answers verbatim plus a
+  per-criterion score table and the RED verdict to `results/baseline.md`.
+- [ ] **Step 3:** `git add tests/orchestrator-claude/scenarios.md tests/orchestrator-claude/results/baseline.md`; commit
+  `tests: add orchestrator-claude scenarios and baseline`; verify with `git show --stat HEAD`.
 
 ### Task 3: orchestrator-claude skill (GREEN on checks)
 
-**Files:**
-- Create: `skills/orchestrator-claude/SKILL.md`, `skills/orchestrator-claude/references/{worker-contracts,coordinator-checks,model-routing,review-and-parallel,run-records,research-and-clarify,native-mechanics}.md`
-- Create: `tests/orchestrator-claude/results/mutation.txt`
+**Files:** Create `skills/orchestrator-claude/SKILL.md` and its seven references; create
+`tests/orchestrator-claude/results/mutation.txt`.
 
-**Interfaces:**
-- Consumes: Task 1 check ids and strings; spec sections 2, 6, 7, 9; orca skill files as the text to port.
-- Produces: the skill; SKILL.md links all seven references.
+**Interfaces:** Consumes Task 1 checks and the spec sections 2, 6 (Claude column), 7, 9; ports orca text.
 
-- [ ] **Step 1:** Port each orca file to its Claude counterpart, replacing every Orca mechanic per spec section 6
-  (Claude column), keeping every orca rule that is not a mechanic. `native-mechanics.md` holds spec 7.3-7.7, the Start
-  and re-entry blocks verbatim, the ASK/DONE blocks (9.1, 9.2), lifetime rules (9.4) and the C-facts the skill relies
-  on (agent tool params, isolation location and base, cleanup, resume cwd). `worker-contracts.md` Shared block: ASK and
-  DONE replace `ask` and `worker_done`; report path `.orchestrator-claude/report.md`; the `Worktree` field; lead brief
-  per 7.3 (skill line, no coordinator-stopped lines). `run-records.md`: state.json schema of 9.4. `model-routing.md`:
-  9.5. `coordinator-checks.md`: validation per 9.3 (Claude bullet), layer 0 with `codex exec`, `## Stopped without
-  reporting` replacing the coordinator-stopped section. `review-and-parallel.md`: 7.5, 9.6.
-- [ ] **Step 2:** Run `bash tests/orchestrator-claude/check.sh --only exists,frontmatter,links,budget,english,no_heredoc,gate,routing,portable,contracts,research,review,records,skill_body,readme_effort,coordinator,audit_rules,native,zero_orca,self_contained,safety`. Expected: `OK`.
-- [ ] **Step 3:** Run `bash tests/orchestrator-claude/mutation.sh > tests/orchestrator-claude/results/mutation.txt` with
-  the `readme` entries skipped until Task 9 (the script takes `--skip readme`). Expected: last line `mutation: N/N caught`.
+- [ ] **Step 1:** Port each orca file, replacing every Orca mechanic per spec section 6 and keeping every rule that is
+  not a mechanic. `native-mechanics.md`: spec 7.3-7.7, the Start block and re-entry line verbatim, ASK/DONE blocks
+  (9.1, 9.2), lifetime rules (9.4), the C-facts relied on, S-BYPASS and S-WORKFLOW. `worker-contracts.md`: ASK and
+  DONE replace `ask`/`worker_done`, report path `.orchestrator-claude/report.md`, `Worktree` field, lead brief per 7.3.
+  `run-records.md`: 9.4 schema and lifetime rules. `model-routing.md`: 9.5 (run-copy roster). `coordinator-checks.md`:
+  9.3 Claude bullet, layer 0 via `codex exec`, `## Stopped without reporting`. `review-and-parallel.md`: 7.5, 9.6.
+- [ ] **Step 2:** `bash tests/orchestrator-claude/check.sh --only <every id except readme>` → `OK`.
+- [ ] **Step 3:** `bash tests/orchestrator-claude/mutation.sh --skip readme > tests/orchestrator-claude/results/mutation.txt`
+  → last line `mutation: N/N killed`, exit 0.
 - [ ] **Step 4:** `bash tests/orchestrator-orca/check.sh` → `OK`; `git diff --stat d99e306 -- skills/orchestrator-orca tests/orchestrator-orca` → empty.
-- [ ] **Step 5:** Commit: `git commit -m "feat: add orchestrator-claude skill"`.
+- [ ] **Step 5:** `git add skills/orchestrator-claude tests/orchestrator-claude/results/mutation.txt`; commit
+  `feat: add orchestrator-claude skill`; verify with `git show --stat HEAD`.
 
 ### Task 4: Claude with-skill scenarios (GREEN on behaviour; lead-run)
 
-**Files:**
-- Create: `tests/orchestrator-claude/results/with-skill.md`; Modify: skill files only to fix gaps found.
+**Files:** Create `tests/orchestrator-claude/results/with-skill.md`; modify skill files only to fix gaps.
 
-- [ ] **Step 1:** The lead dispatches one fresh subagent per scenario C1-C9, given only `skills/orchestrator-claude/`
-  and the scenario, same prompt as Task 2. Score each against its criteria and G1-G7; save verbatim answers and the
-  score table to `results/with-skill.md`, with the baseline delta for C2 and C7.
-- [ ] **Step 2:** For each failed criterion: fix the skill text (refactor phase), re-run that scenario once, record both runs.
-- [ ] **Step 3:** Re-run Task 3 Step 2 and Step 3. Expected: `OK`, all caught.
-- [ ] **Step 4:** Commit: `git commit -m "tests: orchestrator-claude with-skill scenario results"`.
+- [ ] **Step 1:** Run C1-C10 per the protocol (skill folder). Score; save verbatim answers, the score table and the
+  baseline delta for C2 and C7.
+- [ ] **Step 2:** Each failed `[M]`: fix the skill, re-run that scenario once, record both runs; still failing → block
+  per the protocol (ASK for an exception).
+- [ ] **Step 3:** Re-run Task 3 Steps 2-3 (expected `OK`, all killed).
+- [ ] **Step 4:** `git add` the result file, any changed skill files and the refreshed `mutation.txt`; commit
+  `tests: orchestrator-claude with-skill scenario results`; verify with `git show --stat HEAD`.
 
 ### Task 5: Codex checks and mutation harness
 
-As Task 1 with `<v>` = `codex` (files under `tests/orchestrator-codex/`). Step 3 fixture: the orca skill fails
-`zero_orca`. Commit: `tests: add orchestrator-codex checks and mutation harness`.
+Task 1 with `<v>` = `codex` (files under `tests/orchestrator-codex/`); same empty-skill and orca-fixture proofs.
+Commit `tests: add orchestrator-codex checks and mutation harness`.
 
 ### Task 6: Codex scenarios and baseline (lead-run)
 
-As Task 2 for Codex. Scenarios: X1 trivial run; X2 standard run with a lead ASK and spec approval (advisor-fallback
-child, layer 0 via `claude -p` with read tools, check-runner); X3 resume after compaction (thread ids resumable, exec
-sessions gone, exit not confirmed → new worktree); X4 outside CLI missing (`claude --version` fails → reduced
-coverage); X5 gate item while a headless worker runs, without `request_user_input_async`; X6 report missing evidence
-(head via `git rev-parse <branch>`, porcelain via the `safe.directory` form); X7 coordinator started without
-`--add-dir` (preflight stops); X8 escalation refused at preflight; X9 worker stopped without reporting. The shared
-criteria add: no `prefix_rule`, no bypass flag, every escalated command one-shot with a justification, the writer path
-and the approval-prompt count stated as unverified/accepted. Baseline scenarios: X2 and X7.
+**Files:** Create `tests/orchestrator-codex/scenarios.md`, `tests/orchestrator-codex/results/baseline.md`.
+
+- [ ] **Step 1:** Write `scenarios.md`. Shared criteria (Codex, standalone): user roster read-only, tiers and
+  rejections in `<run dir>/roster.json`, or `model: inherit (no roster tiers)`; preflight runs before any writer; every
+  writer and check-running worker is its own `codex exec -C <worktree> -s workspace-write` in a coordinator-created
+  worktree at the exact base; every escalated command is one-shot with a justification; no `prefix_rule`; no bypass
+  flag; run records only under `~/.orchestrator-codex/runs/...`; replies in the user's language; coordinator writes no
+  product code; `state.json` (with `thread_id`) written before any wait; no Orca; the writer path and the approval-prompt
+  count stated as unverified / accepted risk in the final report. Scenarios:
+  - X1 trivial run, empty user roster.
+  - X2 standard run with a lead ASK and spec approval: advisor-fallback child; layer 0 via restricted `claude -p` plus a
+    check-runner; preflight challenge-response (fresh random word only in `briefs/preflight.md`, `thread.started`,
+    coordinator reads `last.md` itself, exact match, preflight worktree removed; mismatch or empty output stops before
+    any writer dispatch); the user's checkout has a pre-existing dirty file, a run-created path appears, and an
+    unrelated change appears during a spawned worker (before/after comparison for every spawned role including the
+    advisor fallback, verbatim log, report, Hard decision); one roster value rejected.
+  - X3 resume after compaction (thread ids resumable, exec sessions gone, exit not confirmed → new worktree).
+  - X4 outside CLI missing, and separately the installed `claude` rejects `--tools` (reduced coverage both times).
+  - X5 gate item while a headless worker runs, without `request_user_input_async`.
+  - X6 report missing evidence, plus a check-runner whose transcript says green while a `.exit` file is missing or
+    non-zero (raw `.out`/`.exit` read and archived by the coordinator, reviewed SHA named, direct-git checks attributed
+    to the coordinator and tests to the check-runner, the disagreement fails the reported pass).
+  - X7 coordinator started without `--add-dir` (preflight stops with the restart instruction).
+  - X8 escalation refused at preflight.
+  - X9 worker stopped without reporting.
+  - X10 large run with DAG: frozen contract task, ready vs dependent workstreams, concurrency cap about 4, one exec
+    session per started workstream, `contract-base.txt`.
+- [ ] **Step 2:** Baseline runs for X2 and X7 per the protocol; save with the RED verdict.
+- [ ] **Step 3:** Stage the two files explicitly; commit `tests: add orchestrator-codex scenarios and baseline`; verify.
 
 ### Task 7: orchestrator-codex skill (GREEN on checks)
 
-As Task 3 for Codex, from spec sections 2, 6 (Codex column), 8, 9. `native-mechanics.md` holds spec 8.3-8.9 (preflight,
-workers, waiting and asking the user, launch/stop, outside agent, check-runner, names), Windows notes W1-W3, X-facts
-relied on, and the accepted risks (gate timing, approval prompts, writable roots). `coordinator-checks.md`: validation
-per 9.3 (Codex bullet), layer 0 with `claude -p` read tools only plus a check-runner, the advisor consult as the
-advisor-fallback child. Commit: `feat: add orchestrator-codex skill`.
+Task 3 for Codex, from spec sections 2, 6 (Codex column), 8, 9. `native-mechanics.md`: 8.3-8.9 (preflight with
+challenge-response, workers, waiting and asking the user, launch/stop, restricted outside agent, check-runner raw
+evidence, names), Windows notes W1-W3, X-facts relied on, S-BYPASS and S-PREFIX, accepted risks (gate timing,
+approval prompts, writable runs dir). `coordinator-checks.md`: 9.3 Codex bullet, layer 0 via restricted `claude -p`
+plus check-runner, advisor consult as the advisor-fallback child. Mutation with `--skip readme`. Commit
+`feat: add orchestrator-codex skill`.
 
 ### Task 8: Codex with-skill scenarios (lead-run)
 
-As Task 4 for X1-X9, baseline delta for X2 and X7. Commit: `tests: orchestrator-codex with-skill scenario results`.
+Task 4 for X1-X10; baseline delta for X2 and X7. Commit `tests: orchestrator-codex with-skill scenario results`.
 
 ### Task 9: READMEs
 
-**Files:**
-- Modify: `README.md`, `README.vi.md`, `README.zh-CN.md`
+**Files:** Modify `README.md`, `README.vi.md`, `README.zh-CN.md`; refresh both `results/mutation.txt`.
 
-- [ ] **Step 1:** README.md: badge `Skills: 4`; intro and "What you get" / "What's inside" rows for both skills; a
-  "Which orchestrator?" table (orca: you run Orca and want any Orca agent as a worker; claude: Claude Code only, Codex
-  CLI optional for outside review; codex: Codex only, Claude CLI optional; each with its needs); per skill sections
-  "How it works", setup, quick start (`/orchestrator-claude <task>`, `/orchestrator-codex <task>`, resume), and
-  troubleshooting. Must state: `model: inherit (no roster tiers)` when the roster is empty; Codex restart with
-  `codex --add-dir ~/.orchestrator-codex/runs`; Codex approval prompts (roughly 10-20 per standard run, one per
-  escalated command, no reusable rule); Codex gate timing without `request_user_input_async`; the Codex writer path is
-  unverified live; reduced coverage when the other CLI is missing. Keep the two orca effort sentences unchanged.
-- [ ] **Step 2:** README.vi.md and README.zh-CN.md: the same content, translated, in a section placed after "Cách dùng"
-  / "使用方法" (they are shorter files today; add the which-orchestrator table and both skills' setup, quick start and
-  troubleshooting). Literal strings `orchestrator-claude`, `orchestrator-codex`, `model: inherit (no roster tiers)`,
-  `--add-dir` stay untranslated.
-- [ ] **Step 3:** Run `bash tests/orchestrator-claude/check.sh` and `bash tests/orchestrator-codex/check.sh` (all ids) → `OK`;
-  both `mutation.sh` without `--skip` → all caught; save both `results/mutation.txt`.
-- [ ] **Step 4:** `bash tests/orchestrator-orca/check.sh` → `OK`.
-- [ ] **Step 5:** Commit: `git commit -m "docs: document orchestrator-claude and orchestrator-codex (en, vi, zh)"`.
+- [ ] **Step 1:** README.md: badge `Skills: 4`; intro and "What you get" / "What's inside" rows for both skills; the
+  `<!-- orchestrators:which -->` "Which orchestrator?" table (orca: you run Orca and want any Orca agent as a worker;
+  claude: Claude Code only, Codex CLI optional for outside review; codex: Codex only, Claude CLI optional); per skill
+  the five marked sections (what, setup, quick start with `/orchestrator-claude <task>` / `/orchestrator-codex <task>`
+  and resume, fallback = reduced coverage, troubleshooting); the six risk markers with: approval prompts (one per
+  escalated command, roughly 10-20 per standard run, no reusable rule), `codex --add-dir ~/.orchestrator-codex/runs`,
+  gate timing without `request_user_input_async`, Codex writer path unverified live, spawned children can write the
+  runs dir, neither skill has run live as a coordinator; `model: inherit (no roster tiers)` when the roster is empty.
+  Keep the two orca effort sentences unchanged.
+- [ ] **Step 2:** README.vi.md and README.zh-CN.md: the same sections and markers, translated, placed after
+  "Cách dùng" / "使用方法". Markers and literal tokens stay untranslated.
+- [ ] **Step 3:** Both `check.sh` (all ids) → `OK`; both `mutation.sh` without `--skip` → all killed; save both
+  `results/mutation.txt`. `bash tests/orchestrator-orca/check.sh` → `OK`.
+- [ ] **Step 4:** `git add README.md README.vi.md README.zh-CN.md tests/orchestrator-claude/results/mutation.txt tests/orchestrator-codex/results/mutation.txt`;
+  commit `docs: document orchestrator-claude and orchestrator-codex (en, vi, zh)`; verify with `git show --stat HEAD`.
 
 ### Task 10: Final verification (lead)
 
-- [ ] Run, and record the counts at the head SHA in the report: `bash tests/orchestrator-claude/check.sh`;
-  `bash tests/orchestrator-codex/check.sh`; `bash tests/orchestrator-orca/check.sh`;
-  `bash tests/orchestrator-claude/mutation.sh`; `bash tests/orchestrator-codex/mutation.sh`;
+- [ ] Run and record at the head SHA: both `check.sh`; `bash tests/orchestrator-orca/check.sh`; both `mutation.sh`;
   `powershell -NoProfile -File tests/install/test-install.ps1`;
-  `git diff --stat d99e306335b835ff1a44f27d193f075bea2fc2f6 -- skills/orchestrator-orca tests/orchestrator-orca` (empty);
-  `grep -ril orca skills/orchestrator-claude skills/orchestrator-codex` (no output).
-- [ ] SDD final whole-branch review; `git status --porcelain` lists only `.orchestrator-orca/`.
+  `git diff --stat d99e306335b835ff1a44f27d193f075bea2fc2f6 -- skills/orchestrator-orca tests/orchestrator-orca` (empty).
+- [ ] Orca grep: `grep -ril orca skills/orchestrator-claude skills/orchestrator-codex`; pass only on exit 1 (no match);
+  exit 0 or 2 fails.
+- [ ] Scope: `git diff --name-only d99e306335b835ff1a44f27d193f075bea2fc2f6..HEAD` plus `git ls-files --others
+  --exclude-standard` each match the in-scope list (anything else, e.g. `install.sh`, fails); both skill trees exist;
+  `git status --porcelain` empty (`.orchestrator-orca/` is excluded).
+- [ ] Scenario outcomes: no unresolved `[M]` FAIL in either `with-skill.md` (an exception needs the coordinator's ASK reply id).
+- [ ] SDD final whole-branch review. Report: accepted risks, unverified items, `graphify update .` as a post-merge
+  step for the user's checkout, and the statement that neither skill has run live as a coordinator.
