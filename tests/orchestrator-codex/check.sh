@@ -115,7 +115,8 @@ check_routing() {
            '## Vendor choice' 'one tier up' 'Outside agent' 'reduced coverage: same-vendor review' 'Never from memory' \
            'Only `medium` and `high`' 'always `medium`, never raised' 'Plan challenge' 'model: inherit (no roster tiers)' \
            'never on the Codex frontier tier' 'codex frontier tier: not used (orchestrator-codex)' \
-           'Codex workers: `medium`; Codex cheap tier: `high`'; do
+           'Codex workers: `medium`; Codex cheap tier: `high`' \
+           '| Plan challenge (at the plan ask, spec and plan together) | claude | frontier | medium |'; do
     grep -qF -- "$t" "$f" || fail routing "model-routing.md missing '$t'"
   done
 }
@@ -145,7 +146,9 @@ check_contracts() {
     grep -qxF -- "$h" "$f" || fail contracts "worker-contracts.md missing heading '$h'"
   done
   for s in "Unverified" "Result" "Failed or skipped" "Also changed" "head SHA" "Worktree" \
-           "never weaken, skip or delete a test" "Your human partner" "coordinator"; do
+           "never weaken, skip or delete a test" "Your human partner" "coordinator" \
+           'Fail closed' '`git rev-parse --show-toplevel` is {{worktree}}' \
+           '`git merge-base HEAD {{base_ref}}` equals `git rev-parse {{base_ref}}`'; do
     grep -qF -- "$s" "$f" || fail contracts "worker-contracts.md missing '$s'"
   done
   n=$(grep -cF 'Do not run brainstorming' "$f")

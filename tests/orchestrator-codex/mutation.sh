@@ -36,10 +36,14 @@ REMOVE=(
   "routing|$REF/model-routing.md|never on the Codex frontier tier"
   "routing|$REF/model-routing.md|codex frontier tier: not used (orchestrator-codex)"
   "routing|$REF/model-routing.md|Codex workers: \`medium\`; Codex cheap tier: \`high\`"
+  "routing|$REF/model-routing.md|| Plan challenge (at the plan ask, spec and plan together) | claude | frontier | medium |"
   "portable|$REF/run-records.md|~/.orchestrator-codex/runs/"
   "contracts|$REF/worker-contracts.md|## ASK block"
   "contracts|$REF/worker-contracts.md|## DONE report"
   "contracts|$REF/worker-contracts.md|Worktree"
+  "contracts|$REF/worker-contracts.md|Fail closed"
+  "contracts|$REF/worker-contracts.md|\`git rev-parse --show-toplevel\` is {{worktree}}"
+  "contracts|$REF/worker-contracts.md|\`git merge-base HEAD {{base_ref}}\` equals \`git rev-parse {{base_ref}}\`"
   "review|$REF/review-and-parallel.md|\"deps\""
   "review|$REF/review-and-parallel.md|git worktree add"
   "records|$REF/run-records.md|\"handle\""
@@ -165,9 +169,9 @@ expected_count() {
   case "$1" in
     frontmatter) echo 1 ;;
     gate) echo 1 ;;
-    routing) echo 7 ;;
+    routing) echo 8 ;;
     portable) echo 1 ;;
-    contracts) echo 3 ;;
+    contracts) echo 6 ;;
     review) echo 2 ;;
     records) echo 6 ;;
     skill_body) echo 3 ;;

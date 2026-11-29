@@ -35,10 +35,14 @@ REMOVE=(
   "routing|$REF/model-routing.md|model: inherit (no roster tiers)"
   "routing|$REF/model-routing.md|never on the Codex frontier tier"
   "routing|$REF/model-routing.md|codex frontier tier: not used"
+  "routing|$REF/model-routing.md|| Plan challenge (at the plan ask, spec and plan together) | Codex smart | high |"
   "portable|$REF/run-records.md|~/.orchestrator-claude/runs/"
   "contracts|$REF/worker-contracts.md|## ASK block"
   "contracts|$REF/worker-contracts.md|## DONE report"
   "contracts|$REF/worker-contracts.md|Worktree"
+  "contracts|$REF/worker-contracts.md|git commit --allow-empty"
+  "contracts|$REF/worker-contracts.md|is not the user's checkout"
+  "contracts|$REF/worker-contracts.md|Fail closed"
   "review|$REF/review-and-parallel.md|\"deps\""
   "review|$REF/review-and-parallel.md|isolation: \"worktree\""
   "records|$REF/run-records.md|\"handle\""
@@ -153,9 +157,9 @@ expected_count() {
   case "$1" in
     frontmatter) echo 1 ;;
     gate) echo 1 ;;
-    routing) echo 6 ;;
+    routing) echo 7 ;;
     portable) echo 1 ;;
-    contracts) echo 3 ;;
+    contracts) echo 6 ;;
     review) echo 2 ;;
     records) echo 6 ;;
     skill_body) echo 3 ;;

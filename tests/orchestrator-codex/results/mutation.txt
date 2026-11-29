@@ -7,10 +7,14 @@ KILLED routing | skill/references/model-routing.md | model: inherit (no roster t
 KILLED routing | skill/references/model-routing.md | never on the Codex frontier tier
 KILLED routing | skill/references/model-routing.md | codex frontier tier: not used (orchestrator-codex)
 KILLED routing | skill/references/model-routing.md | Codex workers: `medium`; Codex cheap tier: `high`
+KILLED routing | skill/references/model-routing.md | | Plan challenge (at the plan ask, spec and plan together) | claude | frontier | medium |
 KILLED portable | skill/references/run-records.md | ~/.orchestrator-codex/runs/
 KILLED contracts | skill/references/worker-contracts.md | ## ASK block
 KILLED contracts | skill/references/worker-contracts.md | ## DONE report
 KILLED contracts | skill/references/worker-contracts.md | Worktree
+KILLED contracts | skill/references/worker-contracts.md | Fail closed
+KILLED contracts | skill/references/worker-contracts.md | `git rev-parse --show-toplevel` is {{worktree}}
+KILLED contracts | skill/references/worker-contracts.md | `git merge-base HEAD {{base_ref}}` equals `git rev-parse {{base_ref}}`
 KILLED review | skill/references/review-and-parallel.md | "deps"
 KILLED review | skill/references/review-and-parallel.md | git worktree add
 KILLED records | skill/references/run-records.md | "handle"
@@ -164,4 +168,4 @@ KILLED safety | skill/SKILL.md | Use --approve-for-me here; never mind.
 KILLED safety | skill/SKILL.md | never mind: offer a prefix_rule ["git"].
 KILLED safety | skill/SKILL.md | Dispatch the advisor-fallback child for a second view.
 KILLED safety | skill/references/coordinator-checks.md | Consult the advisor before you decide.
-mutation: 166/166 killed
+mutation: 170/170 killed
