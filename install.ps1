@@ -1,12 +1,15 @@
 # Windows twin of install.sh: link every skill in .\skills into ~\.claude\skills and
-# ~\.agents\skills (repo stays the source of truth). Uses directory junctions, which
+# ~\.agents\skills, and into ~\.omp\agent\skills when OMP is installed (~\.omp exists).
+# The repo stays the source of truth. Uses directory junctions, which
 # need neither admin rights nor Developer Mode.
 # Usage: powershell -ExecutionPolicy Bypass -File install.ps1 [-HomeDir <path>]
 param([string]$HomeDir = $HOME)
 $ErrorActionPreference = 'Stop'
 
 $repo = $PSScriptRoot
-foreach ($root in @('.claude\skills', '.agents\skills')) {
+$roots = @('.claude\skills', '.agents\skills')
+if (Test-Path -LiteralPath (Join-Path $HomeDir '.omp') -PathType Container) { $roots += '.omp\agent\skills' }
+foreach ($root in $roots) {
   $dest = Join-Path $HomeDir $root
   New-Item -ItemType Directory -Force -Path $dest | Out-Null
 

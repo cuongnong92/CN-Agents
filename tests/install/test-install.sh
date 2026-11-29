@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# Verifies install.sh links every skill into both ~/.claude/skills and ~/.agents/skills.
+# Verifies install.sh links every skill into ~/.claude/skills and ~/.agents/skills, and into
+# ~/.omp/agent/skills only when ~/.omp exists.
 # Runs install.sh only against throwaway HOME directories.
 set -euo pipefail
 
@@ -21,12 +22,12 @@ fail() {
 
 # 1. Fresh HOME: every skill is a symlink to the repo in both roots.
 home1="$workdir/home1"
-mkdir -p "$home1"
+mkdir -p "$home1/.omp"
 HOME="$home1" bash "$installer" >/dev/null || fail "install.sh failed on a fresh HOME"
 
 for dir in "$repo"/skills/*/; do
   name="$(basename "$dir")"
-  for root in .claude/skills .agents/skills; do
+  for root in .claude/skills .agents/skills .omp/agent/skills; do
     link="$home1/$root/$name"
     [ -L "$link" ] || fail "$link is not a symlink"
     [ "$(readlink "$link")" = "${dir%/}" ] || fail "$link does not point to ${dir%/}"
@@ -35,7 +36,7 @@ done
 
 # 2. Re-run: existing symlinks are reported as updated in both roots.
 out2="$(HOME="$home1" bash "$installer")"
-for root in "~/.claude/skills" "~/.agents/skills"; do
+for root in "~/.claude/skills" "~/.agents/skills" "~/.omp/agent/skills"; do
   printf '%s\n' "$out2" | grep -Fqx "updated  $root/$skill" \
     || fail "re-run did not report 'updated  $root/$skill'"
 done
@@ -65,5 +66,7 @@ for dir in "$repo"/skills/*/; do
   [ -L "$home2/.agents/skills/$name" ] || fail "$name was not linked into ~/.agents/skills after a conflict"
 done
 [ -L "$home2/.claude/skills/$skill" ] || fail "$skill was not linked into ~/.claude/skills after a conflict"
+
+[ ! -e "$home2/.omp" ] || fail "~/.omp was created on a machine without OMP"
 
 echo "PASS"

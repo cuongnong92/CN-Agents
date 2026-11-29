@@ -1,10 +1,14 @@
 #!/usr/bin/env bash
-# Link every skill in ./skills into ~/.claude/skills and ~/.agents/skills (repo stays the source of truth).
+# Link every skill in ./skills into ~/.claude/skills and ~/.agents/skills, and into
+# ~/.omp/agent/skills when OMP is installed (~/.omp exists). The repo stays the source of truth.
 set -euo pipefail
 
 repo="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
-for root in .claude/skills .agents/skills; do
+roots=(.claude/skills .agents/skills)
+[ -d "${HOME}/.omp" ] && roots+=(.omp/agent/skills)
+
+for root in "${roots[@]}"; do
   dest="${HOME}/${root}"
   mkdir -p "$dest"
 

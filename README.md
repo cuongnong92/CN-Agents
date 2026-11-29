@@ -322,9 +322,9 @@ cd cn-agent-skills
 powershell -ExecutionPolicy Bypass -File install.ps1    # Windows
 ```
 
-The script links each `skills/<name>` into `~/.claude/skills/<name>` (Claude Code) and `~/.agents/skills/<name>` (for agents that read that folder), so the repo stays the single source of truth and edits are live immediately. `install.sh` uses symlinks; `install.ps1` uses directory junctions, which need no admin rights (Git Bash's `ln -s` copies instead of linking, so use `install.ps1` on Windows). Neither overwrites a real folder of the same name; each reports a conflict instead. For an agent that reads skills from elsewhere, link or copy the skill folder there; the scripts locate their own files.
+The script links each `skills/<name>` into `~/.claude/skills/<name>` (Claude Code), `~/.agents/skills/<name>` (Codex and other agents that read that folder) and, when OMP is installed (`~/.omp` exists), `~/.omp/agent/skills/<name>`, so the repo stays the single source of truth and edits are live immediately. `install.sh` uses symlinks; `install.ps1` uses directory junctions, which need no admin rights (Git Bash's `ln -s` copies instead of linking, so use `install.ps1` on Windows). Neither overwrites a real folder of the same name; each reports a conflict instead. For an agent that reads skills from elsewhere, link or copy the skill folder there; the scripts locate their own files.
 
-To remove a skill, delete its link from those two folders.
+To remove a skill, delete its link from those folders.
 
 ### Verify
 
@@ -339,7 +339,7 @@ bash tests/orchestrator-orca/check.sh       # structure, word budgets, required 
 
 ```
 skills/<skill-name>/     SKILL.md, plus scripts/ or references/ it uses
-install.sh / install.ps1 link every skill into ~/.claude/skills and ~/.agents/skills
+install.sh / install.ps1 link every skill into ~/.claude/skills, ~/.agents/skills (and ~/.omp/agent/skills)
 tests/                   installer tests, ask-chatgpt reader tests, orchestrator-orca checks
 ```
 

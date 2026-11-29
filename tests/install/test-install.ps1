@@ -1,4 +1,5 @@
-# Verifies install.ps1 links every skill into both ~\.claude\skills and ~\.agents\skills.
+# Verifies install.ps1 links every skill into ~\.claude\skills and ~\.agents\skills, and into
+# ~\.omp\agent\skills only when ~\.omp exists.
 # Runs install.ps1 only against throwaway home directories.
 # Usage: powershell -ExecutionPolicy Bypass -File tests\install\test-install.ps1
 $ErrorActionPreference = 'Stop'
@@ -15,10 +16,10 @@ $skills = Get-ChildItem -Directory (Join-Path $repo 'skills')
 try {
   # 1. Fresh home: every skill is a junction to the repo in both roots.
   $home1 = Join-Path $work 'home1'
-  New-Item -ItemType Directory -Force $home1 | Out-Null
+  New-Item -ItemType Directory -Force (Join-Path $home1 '.omp') | Out-Null
   Run-Install $home1 | Out-Null
   foreach ($s in $skills) {
-    foreach ($root in '.claude\skills', '.agents\skills') {
+    foreach ($root in '.claude\skills', '.agents\skills', '.omp\agent\skills') {
       $link = Get-Item -Force (Join-Path $home1 "$root\$($s.Name)")
       if (-not $link.LinkType) { Fail "$($link.FullName) is not a link" }
       if ((@($link.Target)[0]).TrimEnd('\') -ne $s.FullName.TrimEnd('\')) { Fail "$($link.FullName) does not point to $($s.FullName)" }
@@ -27,7 +28,7 @@ try {
   }
   # 2. Re-run: existing links are reported as updated in both roots.
   $out2 = Run-Install $home1
-  foreach ($root in '~\.claude\skills', '~\.agents\skills') {
+  foreach ($root in '~\.claude\skills', '~\.agents\skills', '~\.omp\agent\skills') {
     if ($out2 -notcontains "updated  $root\$skill") { Fail "re-run did not report 'updated  $root\$skill'" }
   }
   # 3. Conflict: a real folder is reported and left untouched; other skills still link.
@@ -41,6 +42,7 @@ try {
   if ($c.LinkType) { Fail "conflicting real folder was replaced" }
   if ((Get-Content (Join-Path $conflict 'marker.txt')) -ne 'keep') { Fail "conflicting folder contents changed" }
   if (-not (Get-Item -Force (Join-Path $home2 ".claude\skills\$skill")).LinkType) { Fail "$skill not linked into ~\.claude\skills after a conflict" }
+  if (Test-Path (Join-Path $home2 '.omp')) { Fail "~\.omp was created on a machine without OMP" }
   Write-Output 'PASS'
 } finally {
   # remove junctions first so deleting the temp tree never touches the repo
