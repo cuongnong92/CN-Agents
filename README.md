@@ -5,7 +5,11 @@
 ![Skills: 2](https://img.shields.io/badge/skills-2-brightgreen)
 ![Status: experimental](https://img.shields.io/badge/status-experimental-orange)
 
-**English** · [Tiếng Việt](README.vi.md) · [简体中文](README.zh-CN.md)
+<p align="center">
+  <a href="README.md"><img alt="English" src="https://img.shields.io/badge/English-2ea44f?style=for-the-badge"></a>
+  <a href="README.vi.md"><img alt="Tiếng Việt" src="https://img.shields.io/badge/Tiếng%20Việt-6e7781?style=for-the-badge"></a>
+  <a href="README.zh-CN.md"><img alt="简体中文" src="https://img.shields.io/badge/简体中文-6e7781?style=for-the-badge"></a>
+</p>
 
 Two skills for people who want AI agents to do the work, not just answer questions. `orchestrator-orca` turns your agent into a project coordinator that hands work to other agents, checks the results and reports back. `ask-chatgpt` lets your agent consult ChatGPT when the answer is not in your repo. Both run on Windows and macOS, with Claude Code, Codex CLI and any agent that loads `SKILL.md` folders.
 
