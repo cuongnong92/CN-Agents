@@ -72,7 +72,8 @@ Run this when a session starts `/orchestrator-orca` and may be continuing an int
    - Orca says settled and `reports/<name>.md` exists: re-run `## Validating a report` (`references/coordinator-checks.md`) if `head_sha` is empty, then mark it `done` or `failed`.
    - Orca says settled but no saved report: read the worker's mail or report file, save it, validate it.
    - Still running: leave it; wait for its mail.
-   - Liveness `unverifiable` or stop reason `lost`: do not start a second agent. Follow `ORCA skills get orchestration --reference references/worker-teardown.md`; if it stays unverifiable, record it as a Hard decision and report the uncertainty.
+   - Stop reason `lost`, old process confirmed gone (`worker-show` confirms exit, or an Orca restart closed its terminal and none of the worker's agent processes survive): reopen it in place first with `send --to dispatch:<old dispatch_id>`, per `## Escalation` in `references/model-routing.md`; record the receipt's new ids. A pause is a message, not a process freeze: a paused worker is still lost if Orca restarts, and this reopen applies to it once the user lifts the pause (its reopen message states whether the pause still holds).
+   - Liveness `unverifiable` (exit not confirmed): no `send`, no second agent. Follow `ORCA skills get orchestration --reference references/worker-teardown.md`; if it stays unverifiable, record a Hard decision and report the uncertainty.
    - `pending` with no `dispatch_id`: dispatch it normally.
 4. Re-ask every `pending_gates` item the user has not answered.
 5. Continue from `phase`, and never re-dispatch settled work: a `done` workstream keeps its branch and head, and a `failed` one is retried only through the normal escalation (`references/model-routing.md`, `## Escalation`) with `--retry-of`.
