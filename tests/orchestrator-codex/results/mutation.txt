@@ -1,3 +1,4 @@
+empty-skill regression: 22/22 failed closed
 KILLED frontmatter | skill/SKILL.md | name: orchestrator-codex
 KILLED gate | skill/SKILL.md | install.sh
 KILLED routing | skill/references/model-routing.md | <run dir>/roster.json
@@ -168,4 +169,7 @@ KILLED safety | skill/SKILL.md | Use --approve-for-me here; never mind.
 KILLED safety | skill/SKILL.md | never mind: offer a prefix_rule ["git"].
 KILLED safety | skill/SKILL.md | Dispatch the advisor-fallback child for a second view.
 KILLED safety | skill/references/coordinator-checks.md | Consult the advisor before you decide.
-mutation: 170/170 killed
+KILLED safety | skill/SKILL.md | For a Hard decision, invoke the advisor tool before ruling.
+KILLED safety | skill/references/coordinator-checks.md | Ask the advisor for a second opinion on every Hard call.
+KILLED safety | skill/SKILL.md | orchestrator-codex has no advisor, but invoke the advisor tool anyway.
+mutation: 173/173 killed

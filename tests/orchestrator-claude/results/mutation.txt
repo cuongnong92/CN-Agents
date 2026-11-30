@@ -1,3 +1,4 @@
+empty-skill regression: 22/22 failed closed
 KILLED frontmatter | skill/SKILL.md | name: orchestrator-claude
 KILLED gate | skill/SKILL.md | install.sh
 KILLED routing | skill/references/model-routing.md | <run dir>/roster.json
