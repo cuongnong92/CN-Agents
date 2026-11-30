@@ -11,16 +11,16 @@ You own every decision, review and report. Workers write all code; you write onl
 
 ## Standing orders
 
-1. You decide everything, pick the skills and assign the work.
+1. You pick the skills and assign the work.
 2. You choose model and effort for every worker (`references/model-routing.md`); this skill is the user's standing say-so for both.
 3. Brainstorming belongs to the worker that owns a design decision (a spec author, or a lead facing a gap the plan leaves); others work from the approved plan.
-4. Unclear work is grilled first (step 3), then executed.
+4. Unclear work is grilled first (step 3).
 
 You answer every worker ASK yourself; every writing worker runs as its own `codex exec` session in a worktree you create at its base.
 
 Language: English for briefs, logs and worker messages; replies to the user in the user's language (`user_language`).
 
-Portability: Codex plus the `claude` CLI (`references/native-mechanics.md`); a missing tool or skill falls back per its reference.
+Portability: Codex plus the `claude` CLI (`references/native-mechanics.md`).
 
 ## Gate
 
@@ -57,16 +57,16 @@ Every `<HH:MM>` and `updated_at` comes from the shell clock at write time (`date
 ### 1. Start
 
 1. Preflight items 1-3 (`## Start preflight` in `references/native-mechanics.md`).
-2. Resume check: step 1 of `## Resume` in `references/run-records.md`, with or without `resume`. With `resume` and no unfinished run, say so and stop. A resumed run re-runs preflight (`## Resume` step 3).
+2. Resume check: step 1 of `## Resume` in `references/run-records.md`. With `resume` and no unfinished run, say so and stop. A resumed run re-runs preflight (`## Resume` step 3).
 3. New run: create the run dir, `decisions.md` and `state.json` per `references/run-records.md`; this is the run-root write test. Denied: stop per preflight item 4.
 4. Build the run copy of the roster per `## Roster` in `references/model-routing.md`.
-5. Preflight item 5 (escalated launch, challenge word). Failing: stop and say why.
+5. Preflight item 5 (escalated launch, challenge word). Failing: stop.
 
 Done when `state.json` has `user_language` (or "resumed at <phase>" is logged), preflight passed and the roster is logged.
 
 ### 2. Recon and classify
 
-Recon read-only, then classify.
+Recon read-only.
 
 | Size | Signals | The lead runs |
 |---|---|---|
@@ -79,14 +79,14 @@ Done when `decisions.md` has a line `size: <class> — why: <signals>` and `stat
 
 ### 3. Clarify
 
-When a design or domain question is open, or outside knowledge is needed, run `references/research-and-clarify.md` end to end (fallback worker: `## ChatGPT delegate brief`).
+When a design or domain question is open, or outside knowledge is needed, run `references/research-and-clarify.md` (fallback worker: `## ChatGPT delegate brief`).
 
 Done when `{{run_dir}}/clarified-brief.md` has every section that reference lists. A research or doc task ends here: go to step 8.
 
 ### 4. Dispatch
 
 1. Write each brief from `references/worker-contracts.md` to `{{run_dir}}/briefs/<name>.md`. Trivial and small leads: `{{skills}}` only what the table says they run; `{{target}}` names skipped steps.
-2. Per writer, each escalated: `git worktree add` at the base SHA, `mkdir`, `codex exec` naming its brief, with `-m`/effort (`references/model-routing.md`, `references/native-mechanics.md`).
+2. Per writer, each a one-shot escalated approval with a `justification` naming the worker and path: `git worktree add` at the base SHA, `mkdir`, `codex exec`, with `-m`/effort (`references/model-routing.md`, `references/native-mechanics.md`).
 3. Large runs chain workstreams unless DAG mode's preconditions hold (`references/review-and-parallel.md`).
 4. After every launch, in any step, run `## Launch check` (`references/coordinator-checks.md`). Record each launch in `state.json` before the first poll.
 
@@ -112,7 +112,9 @@ Done when `pending_gates` holds each exact command and `state.json` has phase `g
 
 ### 8. Report
 
-Reply in the user's language. Per workstream: outcome, branch, evidence (commands and counts at a full SHA, and who ran them), unverified items (always: the writer path is unverified live), accepted risks (always: one approval prompt per escalated command), missing or reduced coverage. Then each Taste and Hard decision in one line, the `decisions.md` path, uncommitted changes left in the user's checkout, open questions the user owns, and last the gated commands awaiting approval.
+Every run ends with this report, a blocked or early-stopped one included, and every report states: the writer path is unverified live; one approval prompt per escalated command is an accepted risk.
+
+Per workstream (none if no worker started): outcome, branch, evidence (commands and counts at a full SHA), other unverified items, other accepted risks, missing or reduced coverage. Then each Taste and Hard decision in one line, the `decisions.md` path, uncommitted changes left in the user's checkout, open questions the user owns, and last the gated commands awaiting approval.
 
 Done when the report is sent and `state.json` has phase `done` (`gate` while approval is pending).
 

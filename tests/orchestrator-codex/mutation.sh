@@ -55,6 +55,8 @@ REMOVE=(
   "skill_body|$SKILL_MD|references/native-mechanics.md"
   "skill_body|$SKILL_MD|never acts as a coordinator"
   "skill_body|$SKILL_MD|codex exec"
+  "skill_body|$SKILL_MD|Every run ends with this report, a blocked or early-stopped one included, and every report states: the writer path is unverified live; one approval prompt per escalated command is an accepted risk."
+  "skill_body|$SKILL_MD|each a one-shot escalated approval with a \`justification\` naming the worker and path:"
   "coordinator|$REF/coordinator-checks.md|## Stopped without reporting"
   "coordinator|$REF/coordinator-checks.md|fresh reviewer"
   "coordinator|$REF/coordinator-checks.md|## Advisor caps"
@@ -106,6 +108,7 @@ REMOVE=(
   "routing|$REF/model-routing.md|is known and not \`excluded\`"
   "routing|$REF/model-routing.md|passes its effective tier's level"
   "routing|$REF/model-routing.md|a cheap \`high\` is a routing failure"
+  "routing|$REF/model-routing.md|then the step 8 report"
   "contracts|$REF/worker-contracts.md|reply-only workers (no worktree) keep it in the ASK"
   "contracts|$REF/worker-contracts.md|and write no file. Spec and plan approvals"
   "review|$REF/review-and-parallel.md|git merge-base --is-ancestor"
@@ -223,12 +226,12 @@ expected_count() {
   case "$1" in
     frontmatter) echo 1 ;;
     gate) echo 1 ;;
-    routing) echo 12 ;;
+    routing) echo 13 ;;
     portable) echo 1 ;;
     contracts) echo 8 ;;
     review) echo 7 ;;
     records) echo 29 ;;
-    skill_body) echo 3 ;;
+    skill_body) echo 5 ;;
     coordinator) echo 9 ;;
     audit_rules) echo 6 ;;
     native) echo 43 ;;

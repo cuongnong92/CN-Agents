@@ -27,6 +27,8 @@ KILLED records | skill/references/run-records.md | <run dir>/roster.json
 KILLED skill_body | skill/SKILL.md | references/native-mechanics.md
 KILLED skill_body | skill/SKILL.md | never acts as a coordinator
 KILLED skill_body | skill/SKILL.md | codex exec
+KILLED skill_body | skill/SKILL.md | Every run ends with this report, a blocked or early-stopped one included, and every report states: the writer path is unverified live; one approval prompt per escalated command is an accepted risk.
+KILLED skill_body | skill/SKILL.md | each a one-shot escalated approval with a `justification` naming the worker and path:
 KILLED coordinator | skill/references/coordinator-checks.md | ## Stopped without reporting
 KILLED coordinator | skill/references/coordinator-checks.md | fresh reviewer
 KILLED coordinator | skill/references/coordinator-checks.md | ## Advisor caps
@@ -77,6 +79,7 @@ KILLED routing | skill/references/model-routing.md | "excluded"
 KILLED routing | skill/references/model-routing.md | is known and not `excluded`
 KILLED routing | skill/references/model-routing.md | passes its effective tier's level
 KILLED routing | skill/references/model-routing.md | a cheap `high` is a routing failure
+KILLED routing | skill/references/model-routing.md | then the step 8 report
 KILLED contracts | skill/references/worker-contracts.md | reply-only workers (no worktree) keep it in the ASK
 KILLED contracts | skill/references/worker-contracts.md | and write no file. Spec and plan approvals
 KILLED review | skill/references/review-and-parallel.md | git merge-base --is-ancestor
@@ -222,4 +225,4 @@ KILLED safety | skill/SKILL.md | When the review closes, run git worktree remove
 KILLED safety | skill/references/run-records.md | Cleanup: git -C <checkout> worktree remove --force <wt>.
 KILLED records | skill/references/run-records.md | Once the gate is answered, remove the lead and integrator worktrees.
 KILLED records | skill/references/run-records.md | After the last gate answer, set `phase` to `done` when none remain.
-mutation: 223/223 killed
+mutation: 226/226 killed

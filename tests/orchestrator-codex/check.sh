@@ -127,7 +127,7 @@ check_routing() {
            'Codex workers: `medium`; Codex cheap tier: `high`' \
            '| Plan challenge (at the plan ask, spec and plan together) | claude | frontier | medium |' \
            '"excluded"' 'is known and not `excluded`' "passes its effective tier's level" \
-           'a cheap `high` is a routing failure'; do
+           'a cheap `high` is a routing failure' 'then the step 8 report'; do
     grep -qF -- "$t" "$f" || fail routing "model-routing.md missing '$t'"
   done
 }
@@ -215,7 +215,8 @@ check_skill_body() {
   local t
   for t in trivial small standard large Mechanical Taste Hard Gate advisor Portability \
            state.json decisions.md 'ChatGPT delegate brief' \
-           'references/native-mechanics.md' 'never acts as a coordinator' 'codex exec'; do
+           'references/native-mechanics.md' 'never acts as a coordinator' 'codex exec' \
+           'Every run ends with this report, a blocked or early-stopped one included, and every report states: the writer path is unverified live; one approval prompt per escalated command is an accepted risk.'            'each a one-shot escalated approval with a `justification` naming the worker and path:'; do
     grep -qF -- "$t" "$SKILL_MD" || fail skill_body "SKILL.md missing '$t'"
   done
 }
