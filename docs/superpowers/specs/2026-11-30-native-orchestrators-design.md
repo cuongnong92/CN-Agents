@@ -337,7 +337,8 @@ session in a worktree you create at its base."
    path). Then remove that worktree (plain remove; refused: kept and reported). Refused or failing: stop and tell the user why the skill needs it; never fall
    back to writers in the shared workspace.
 6. Escalation (condition 4 and wave-1 finding 2): every escalated command (worktree creation, its `mkdir`, launch, resume,
-   outside review, check-runner) is a one-shot approval requested with a `justification`. The skill never offers a `prefix_rule`: a reusable
+   outside review, check-runner) is a one-shot approval requested with a `justification` naming the worker and path
+   (stated per writer at dispatch: worktree add, `mkdir`, launch). The skill never offers a `prefix_rule`: a reusable
    prefix would match any target or policy. The launched command always fixes `-s workspace-write`; outside reviews
    get read tools only (8.7). Never `--dangerously-bypass-approvals-and-sandbox`, `danger-full-access`,
    `--approve-for-me` or `--dangerously-skip-permissions`. Persisting any rule is the user's own choice (global config,
@@ -378,7 +379,9 @@ session in a worktree you create at its base."
 - The brief's Start block has no base switch (the coordinator set the base); it checks the toplevel is the worktree it
   was given, merge-base and `pwd`, and fails closed with an ASK as in 7.3.
 - The Codex writer path (escalated launch from an interactive coordinator) is unverified until an interactive Codex
-  run exists; README, scenarios and the final report say so.
+  run exists; README, scenarios and the final report say so. Every run ends with the step 8 report, a blocked or
+  early-stopped one included, and every report carries two standing lines: the writer path is unverified live; one
+  approval prompt per escalated command is an accepted risk.
 
 ### 8.5 Waiting
 
@@ -565,8 +568,12 @@ is the SHA under review (the reply of a reviewer whose worktree is gone is valid
 session, or after compaction):
 1. Find runs with `phase != "done"` under the skill's run root, keeping only runs whose `repo` and `common_dir` equal
    this checkout's (canonical, absolute).
-2. Read `state.json`, the run copy of the roster and each worktree passively (`git log -1`, report, ask file).
-3. Reconcile liveness first, for every workstream, review (and Codex check-runner). Exit confirmed (above): a report
+2. Read `state.json`, the run copy of the roster and each worktree passively (`git log -1`, report, ask file). Codex: a
+   resumed session is a new Codex session, so before any launch it re-runs preflight items 1, 2, 4 (writing this run's
+   `state.json`, not creating a run dir) and 5 (8.3).
+3. Reconcile liveness first, for every unsettled workstream, review (and Codex check-runner); settled entries are not
+   re-validated: a `done` workstream whose worktree cleanup removed is checked only by `git rev-parse <branch>` equal
+   to `head_sha`, and a closed review needs nothing. Exit confirmed (above): a report
    counts only if it is that attempt's (its branch and worktree match `state.json`) and its head SHA equals `git
    rev-parse <branch>` (reviews: their `sha`), even when `head_sha` is set; validate it. No report: a workstream is
    resumed in place with the re-entry line and the Restart facts (Claude: `SendMessage`, only for an agent id of this session; Codex: `codex exec resume
