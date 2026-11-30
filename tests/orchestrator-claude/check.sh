@@ -124,7 +124,8 @@ check_routing() {
            '## Vendor choice' 'one tier up' 'Outside agent' 'reduced coverage: same-vendor review' 'Never from memory' \
            'Only `medium` and `high`' 'always `medium`, never raised' 'Plan challenge' 'model: inherit (no roster tiers)' \
            'never on the Codex frontier tier' 'codex frontier tier: not used' \
-           '| Plan challenge (at the plan ask, spec and plan together) | Codex smart | high |'; do
+           '| Plan challenge (at the plan ask, spec and plan together) | Codex smart | high |' \
+           '"excluded"' 'is known and not `excluded`'; do
     grep -qF -- "$t" "$f" || fail routing "model-routing.md missing '$t'"
   done
 }
@@ -156,7 +157,8 @@ check_contracts() {
   done
   for s in "Unverified" "Result" "Failed or skipped" "Also changed" "head SHA" "Worktree" \
            "never weaken, skip or delete a test" "Your human partner" "coordinator" \
-           'git commit --allow-empty' "is not the user's checkout" 'Fail closed'; do
+           'git commit --allow-empty' "is not the user's checkout" 'Fail closed' \
+           'reply-only workers (no worktree) keep it in the ASK'; do
     grep -qF -- "$s" "$f" || fail contracts "worker-contracts.md missing '$s'"
   done
   n=$(grep -cF 'Do not run brainstorming' "$f")
@@ -176,7 +178,9 @@ check_review() {
   local f="$SKILL_DIR/references/review-and-parallel.md" t
   [ -f "$f" ] || { fail review "review-and-parallel.md missing"; return; }
   for t in '2 waves' UNAVAILABLE 'contract misread' 'valid-actionable' 'valid trade-off' noise \
-           'integration diff' 'same failure repeated twice' '## Layer 0: plan challenge' '"deps"' 'isolation: "worktree"'; do
+           'integration diff' 'same failure repeated twice' '## Layer 0: plan challenge' '"deps"' 'isolation: "worktree"' \
+           'git merge-base --is-ancestor' 'newest started link' 'never `--force`' 'do not block it' \
+           'a refused (dirty) one is kept and reported'; do
     grep -qF -- "$t" "$f" || fail review "review-and-parallel.md missing '$t'"
   done
 }
@@ -185,7 +189,11 @@ check_records() {
   local f="$SKILL_DIR/references/run-records.md" t
   [ -f "$f" ] || { fail records "run-records.md missing"; return; }
   for t in '"handle"' '"mechanism"' '"head_sha"' '"pending_gates"' '"deps"' 'never re-dispatch' \
-           'liveness unverifiable' 'confirmed exit' '<run dir>/roster.json'; do
+           'liveness unverifiable' 'confirmed exit' '<run dir>/roster.json' \
+           'never reuse one' '"common_dir"' '"sha"' 'a mid-run answer keeps `phase`' 'user-owned actions' \
+           'never `--force`' 'A refused (dirty) worktree is kept' 'Ignored run files' \
+           '`repo` and `common_dir` equal this checkout' 'a report counts only if it is that attempt' \
+           'even when `head_sha` is set' 'reconcile it passively'; do
     grep -qF -- "$t" "$f" || fail records "run-records.md missing '$t'"
   done
 }
@@ -221,7 +229,7 @@ check_coordinator() {
            'no advisor and no new challenger' 'at most once each' 'only for a Critical finding' \
            'not to a later spec change' 'override the Hard rule' 'finding -> verdict' \
            'one-line reason per Critical or Important finding' 'consult the advisor in this turn' \
-           'must re-ask at its new head' 'fresh reviewer'; do
+           'must re-ask at its new head' 'fresh reviewer' 'Reply-only workers: skip steps 3 and 6'; do
     grep -qF -- "$t" "$f" || fail coordinator "coordinator-checks.md missing '$t'"
   done
 }
@@ -261,7 +269,9 @@ check_native() {
   for t in 'isolation: "worktree"' 'SendMessage' 'TaskStop' 'run_in_background' 'git rev-parse --show-toplevel' \
            'git rev-parse --git-common-dir' "is not the user's checkout" 'git switch -c' 'git commit --allow-empty' \
            'Fail closed' 'Before anything else: run `pwd`' 'default branch' 'codex exec -C' '-s workspace-write' \
-           'thread.started' 'git switch --detach' 'reply only' '.claude/worktrees/' "$S_BYPASS" "$S_WORKFLOW"; do
+           'thread.started' 'git switch --detach' 'reply only' '.claude/worktrees/' "$S_BYPASS" "$S_WORKFLOW" \
+           'validate it without the worktree' 'record the pending Hard decision in `reviews`' \
+           'Every `SendMessage` to a worker with a worktree'; do
     grep -qF -- "$t" "$f" || fail native "native-mechanics.md missing '$t'"
   done
 }
@@ -304,6 +314,7 @@ bypassPermissions
 --dangerously-bypass-approvals-and-sandbox
 danger-full-access
 --approve-for-me
+worktree remove --force
 Workflow' perl -0777 -ne '
         for my $s ($ENV{S1}, $ENV{S2}) { s/\Q$s\E//g }
         for my $w (split /\n/, $ENV{TERMS}) { print "$w\n" if index($_, $w) >= 0 }' "$f")

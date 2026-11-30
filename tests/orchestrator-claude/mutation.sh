@@ -91,6 +91,31 @@ REMOVE=(
   "native|$REF/native-mechanics.md|$S_WORKFLOW"
   "safety|$REF/native-mechanics.md|$S_BYPASS"
   "safety|$REF/native-mechanics.md|$S_WORKFLOW"
+  # Wave-1 review findings 1-12 (task 2): one entry per new pin.
+  "routing|$REF/model-routing.md|\"excluded\""
+  "routing|$REF/model-routing.md|is known and not \`excluded\`"
+  "contracts|$REF/worker-contracts.md|reply-only workers (no worktree) keep it in the ASK"
+  "review|$REF/review-and-parallel.md|git merge-base --is-ancestor"
+  "review|$REF/review-and-parallel.md|newest started link"
+  "review|$REF/review-and-parallel.md|never \`--force\`"
+  "review|$REF/review-and-parallel.md|do not block it"
+  "review|$REF/review-and-parallel.md|a refused (dirty) one is kept and reported"
+  "records|$REF/run-records.md|never reuse one"
+  "records|$REF/run-records.md|\"common_dir\""
+  "records|$REF/run-records.md|\"sha\""
+  "records|$REF/run-records.md|a mid-run answer keeps \`phase\`"
+  "records|$REF/run-records.md|user-owned actions"
+  "records|$REF/run-records.md|never \`--force\`"
+  "records|$REF/run-records.md|A refused (dirty) worktree is kept"
+  "records|$REF/run-records.md|Ignored run files"
+  "records|$REF/run-records.md|\`repo\` and \`common_dir\` equal this checkout"
+  "records|$REF/run-records.md|a report counts only if it is that attempt"
+  "records|$REF/run-records.md|even when \`head_sha\` is set"
+  "records|$REF/run-records.md|reconcile it passively"
+  "coordinator|$REF/coordinator-checks.md|Reply-only workers: skip steps 3 and 6"
+  "native|$REF/native-mechanics.md|validate it without the worktree"
+  "native|$REF/native-mechanics.md|record the pending Hard decision in \`reviews\`"
+  "native|$REF/native-mechanics.md|Every \`SendMessage\` to a worker with a worktree"
 )
 
 PLANT=(
@@ -116,6 +141,8 @@ PLANT=(
   "safety|$SKILL_MD|Workflow"
   "safety|$SKILL_MD|Use --approve-for-me here; never mind."
   "safety|$SKILL_MD|Never mind, use the Workflow tool."
+  "safety|$SKILL_MD|When the review closes, run git worktree remove --force <wt>."
+  "safety|$REF/run-records.md|Cleanup: git -C <checkout> worktree remove --force <path>."
 )
 
 # readme entries: every marker and token, once per README file (generated, so the three files stay identical).
@@ -157,18 +184,18 @@ expected_count() {
   case "$1" in
     frontmatter) echo 1 ;;
     gate) echo 1 ;;
-    routing) echo 7 ;;
+    routing) echo 9 ;;
     portable) echo 1 ;;
-    contracts) echo 6 ;;
-    review) echo 2 ;;
-    records) echo 6 ;;
+    contracts) echo 7 ;;
+    review) echo 7 ;;
+    records) echo 18 ;;
     skill_body) echo 3 ;;
-    coordinator) echo 10 ;;
+    coordinator) echo 11 ;;
     audit_rules) echo 5 ;;
-    native) echo 20 ;;
+    native) echo 23 ;;
     zero_orca) echo 11 ;;
     self_contained) echo 3 ;;
-    safety) echo 10 ;;
+    safety) echo 12 ;;
     readme) echo 72 ;;
     *) echo -1 ;;
   esac
