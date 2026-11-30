@@ -2,7 +2,7 @@
 
 ## Run directory
 
-`~/.orchestrator-codex/runs/<repo-slug>/<YYYYMMDD-HHMM>-<task-slug>/` (this is `{{run_dir}}` in the briefs, `<run dir>` elsewhere). On Windows `~` is `%USERPROFILE%`; use the absolute long path everywhere, never temp.
+`~/.orchestrator-codex/runs/<repo-slug>/<YYYYMMDD-HHMM>-<task-slug>/` (this is `{{run_dir}}` in the briefs, `<run dir>` elsewhere). On Windows `~` is `%USERPROFILE%`; use the absolute long path, never temp.
 
 - `<repo-slug>`: the repo's top-level directory name, lowercased, non-alphanumerics replaced by `-`.
 - `<task-slug>`: 3 to 6 English words from the request (translate a non-English one), same rule; it becomes branch names (`<run>`).
@@ -14,7 +14,7 @@ Create the directory, `decisions.md`, `state.json` and `<run dir>/roster.json` a
 
 ## decisions.md
 
-One line per entry, appended in time order, in the template under `## Log` in SKILL.md: shell-clock times, written with your file tool. Re-read it after a compaction or resume.
+One line per entry, appended in time order, in the template under `## Log` in SKILL.md. Re-read it after a compaction or resume.
 
 - Mechanical entries are optional; Taste, Hard and Gate entries are required.
 - Hard entries log `advisor: none (orchestrator-codex has no advisor)` and the evidence weighed.
@@ -36,19 +36,19 @@ One line per entry, appended in time order, in the template under `## Log` in SK
 
 Field notes:
 
-- `repo`: canonical absolute path of the user's checkout (`git rev-parse --show-toplevel`); `common_dir`: its absolute `git rev-parse --git-common-dir`. `task`: the request, one line. `user_language`: the request's language, for every message to the user.
+- `repo`: canonical absolute path of the user's checkout (`git rev-parse --show-toplevel`); `common_dir`: its absolute `git rev-parse --git-common-dir`. `task`: the request. `user_language`: the request's language.
 - `mechanism`: `codex-exec` (headless, check-runners included), `spawn` or `claude-p`. `handle`: the launch record and `thread_id`, the spawn handle, or the `claude -p` session id; never the only record.
 - `base_sha`: the first workstream's start SHA; `base_ref`: each worktree's creation SHA (full).
 - `branch` and `worktree`: yours, confirmed by the worker's report. `head_sha`: the validated head; empty until then.
 - `status`: `asking`, its session ended with an ASK; `parked`, the whole workstream waits on a gate item or Hard decision (a lead that parked one item stays `running`). `review_waves`: layer-3 waves sent to that lead.
-- `reviews`: every non-lead worker (reviewers, check-runners, specialists, delegates) and what it covers; `sha`: the reviewed SHA; `reduced`: a same-vendor fallback ran it; optional `"workstream"` (reviewed) and `"fixed_by"` (the chained workstream fixing its findings).
-- `updated_at`: ISO 8601 with timezone, from the shell clock at write time, never estimated.
+- `reviews`: every non-lead worker (reviewers, check-runners, specialists, delegates); `sha`: the reviewed SHA; `reduced`: a same-vendor fallback ran it; optional `"workstream"` (reviewed) and `"fixed_by"` (the chained workstream fixing its findings).
+- `updated_at`: ISO 8601 with timezone, from the shell clock at write time.
 
-Write after every dispatch and settle: each start, ASK, validated or rejected report, each approval reply, review wave, phase change, gate asked or answered. After layer 0, `phase` returns to `dispatch`. Rewrite the whole file each time.
+Write after every dispatch and settle: each start, ASK, validated or rejected report, each approval reply, review wave, phase change, gate asked or answered. After layer 0, `phase` returns to `dispatch`.
 
 Gate answers: log the answer and clear the item from `pending_gates`; a mid-run answer keeps `phase`. You run an approved command only for run work (push, PR, merge, a worker's shared-state action); user-owned actions (install scripts, persisted rules or permissions, global config, credentials) go to the user as exact commands. `phase` becomes `done` only after the final report, with nothing pending.
 
-Cleanup, only after the terminal review closed and every worker's exit is confirmed: archive each worktree's declared artifacts (report, `last.md`) into `reports/`, then plain `git -C <user's checkout> worktree remove <wt>` (escalated) for each lead and integrator worktree (and any review worktree left) this run created, never `--force`; branches stay. Ignored run files (`.orchestrator-codex/` in info/exclude) do not block it. A refused (dirty) worktree is kept, logged, and listed in the final report with its contents and remove command (cache-only leftovers listed separately).
+Cleanup, only after the terminal review closed and every worker's exit is confirmed: archive each worktree's declared artifacts (report, `last.md`) into `reports/`, then plain `git -C <user's checkout> worktree remove <wt>` (escalated) for each lead and integrator worktree (and any review worktree left) this run created, never `--force`; branches stay. Ignored run files (`.orchestrator-codex/` in info/exclude) do not block it. A refused (dirty) worktree is kept, logged, and listed in the final report with its contents and remove command.
 
 ## Lifetime rules
 
@@ -68,10 +68,11 @@ When `/orchestrator-codex` may continue an interrupted run:
    - With `resume`: take the newest `updated_at`. None: tell the user, in their language, and stop.
    - Without `resume`: take only a run whose `task` matches the request; none matches, start a new run.
 2. Read `state.json`, `<run dir>/roster.json` and the tail of `decisions.md`, then, passively, each worker's `git rev-parse <branch>`, report, `ask.md` and `last.md` by path.
-3. Reconcile liveness first, for every workstream, review and check-runner:
+3. A resumed session is a new Codex session, so before any launch it re-runs every preflight item except run-dir creation: tools (1), shell (2), the run-root write test (4: write this run's `state.json`), the challenge-word launch (5).
+4. Reconcile liveness first, for every workstream, review and check-runner:
    - Exit confirmed (lifetime rules): a report counts only if it is that attempt's (branch and worktree match `state.json`) and its head SHA equals `git rev-parse <branch>` (reviews: their `sha`). Save it and run `## Validating a report`, even when `head_sha` is set; mark it `done` or `failed`. No report: workstreams, `<codex> exec resume <thread_id>` with the re-entry line; reviews, check-runners and spawned workers: a fresh one.
    - Exit unconfirmed: liveness unverifiable; never accept its report or check output. A review or check-runner: a fresh one in a new detached worktree at its `sha`.
    - Worktree gone: its Restart brief in a fresh worker. `pending` with no `handle`: start it normally.
-4. Re-ask every `pending_gates` item the user has not answered.
-5. Continue from `phase`, and never re-dispatch settled work: a `done` workstream keeps its branch and head; a `failed` one is retried only through `## Escalation` (`references/model-routing.md`).
-6. Log a `Mechanical` entry "resumed at <phase>" and write `state.json`.
+5. Re-ask every `pending_gates` item the user has not answered.
+6. Continue from `phase`, and never re-dispatch settled work: a `failed` one is retried only through `## Escalation` (`references/model-routing.md`).
+7. Log a `Mechanical` entry "resumed at <phase>" and write `state.json`.

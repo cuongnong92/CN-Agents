@@ -57,7 +57,7 @@ Every `<HH:MM>` and `updated_at` comes from the shell clock at write time (`date
 ### 1. Start
 
 1. Preflight items 1-3 (`## Start preflight` in `references/native-mechanics.md`).
-2. Resume check: step 1 of `## Resume` in `references/run-records.md`, with or without `resume`. With `resume` and no unfinished run, say so and stop.
+2. Resume check: step 1 of `## Resume` in `references/run-records.md`, with or without `resume`. With `resume` and no unfinished run, say so and stop. A resumed run re-runs preflight (`## Resume` step 3).
 3. New run: create the run dir, `decisions.md` and `state.json` per `references/run-records.md`; this is the run-root write test. Denied: stop per preflight item 4.
 4. Build the run copy of the roster per `## Roster` in `references/model-routing.md`.
 5. Preflight item 5 (escalated launch, challenge word). Failing: stop and say why.

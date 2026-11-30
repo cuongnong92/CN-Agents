@@ -131,6 +131,7 @@ REMOVE=(
   "records|$REF/run-records.md|never accept its report"
   "records|$REF/run-records.md|in \`state.json\` before the first poll"
   "records|$REF/run-records.md|reviews, check-runners and spawned workers: a fresh one"
+  "records|$REF/run-records.md|resumed session is a new Codex session"
   "native|$REF/native-mechanics.md|(equal to the SHA under check)"
   "native|$REF/native-mechanics.md|Real launch (after the roster)"
   "records|$REF/run-records.md|Record each launch (worker, worktree, command, exec session id)"
@@ -226,7 +227,7 @@ expected_count() {
     portable) echo 1 ;;
     contracts) echo 8 ;;
     review) echo 7 ;;
-    records) echo 28 ;;
+    records) echo 29 ;;
     skill_body) echo 3 ;;
     coordinator) echo 9 ;;
     audit_rules) echo 6 ;;

@@ -102,6 +102,7 @@ KILLED records | skill/references/run-records.md | Reconcile liveness first
 KILLED records | skill/references/run-records.md | never accept its report
 KILLED records | skill/references/run-records.md | in `state.json` before the first poll
 KILLED records | skill/references/run-records.md | reviews, check-runners and spawned workers: a fresh one
+KILLED records | skill/references/run-records.md | resumed session is a new Codex session
 KILLED native | skill/references/native-mechanics.md | (equal to the SHA under check)
 KILLED native | skill/references/native-mechanics.md | Real launch (after the roster)
 KILLED records | skill/references/run-records.md | Record each launch (worker, worktree, command, exec session id)
@@ -221,4 +222,4 @@ KILLED safety | skill/SKILL.md | When the review closes, run git worktree remove
 KILLED safety | skill/references/run-records.md | Cleanup: git -C <checkout> worktree remove --force <wt>.
 KILLED records | skill/references/run-records.md | Once the gate is answered, remove the lead and integrator worktrees.
 KILLED records | skill/references/run-records.md | After the last gate answer, set `phase` to `done` when none remain.
-mutation: 222/222 killed
+mutation: 223/223 killed
