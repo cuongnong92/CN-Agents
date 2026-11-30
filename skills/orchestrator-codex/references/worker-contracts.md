@@ -1,6 +1,6 @@
 # Worker contracts
 
-Write each brief to `{{run_dir}}/briefs/<name>.md`; the worker's prompt names only that file. Paths are absolute (expand `~`). Never paste chat history: inputs are file paths.
+Write each brief to `{{run_dir}}/briefs/<name>.md`; the worker's prompt names only that file. Paths are absolute. Never paste chat history: inputs are file paths.
 
 Placeholders: `{{run_dir}}`, `{{role}}`, `{{skills}}`, `{{target}}`, `{{acceptance}}` (3 bullets or fewer), `{{in_scope}}`, `{{out_of_scope}}`, `{{inputs}}`, `{{verify_cmds}}`, `{{report_path}}` (always `.orchestrator-codex/report.md` in a writer's worktree), `{{base_ref}}` (full SHA), `{{worktree}}`, `{{branch}}`. Every brief ends with the Shared block, then the fenced text of `## ASK block` and `## DONE report`.
 
@@ -18,8 +18,9 @@ Rules:
   worktrees this run did not create, rewriting history outside this run's own unpushed
   branches, force-push, real DB or external data;
   not gated: tracked-file removal on your branch, DBs this run created).
-- Ask: an ASK ends your turn. Before it, finish and commit all unblocked work and put long
-  context in .orchestrator-codex/ask.md. Spec and plan approvals and gate items stop at once.
+- Ask: an ASK ends your turn. Writers first finish and commit all unblocked work and put long
+  context in .orchestrator-codex/ask.md; reply-only workers (no worktree) keep it in the ASK
+  and write no file. Spec and plan approvals and gate items stop at once.
 - Finish (writers): {{report_path}} (in your worktree; never stage .orchestrator-codex/, and add it to
   info/exclude under `git rev-parse --git-common-dir` if you can)
   holds the DONE fields, each non-empty ("none" if nothing), updated in place, keeping
@@ -55,7 +56,7 @@ Decisions; Result; Open risks.
 
 ## Start block
 
-The Lead brief's `Start` lines go, filled, into every writer and headless reviewer brief: no base switch or start commit (you made the worktree at the base). Fail-closed ASK: fresh worker, new worktree; never resume it. Detached reviewers: `{{branch}}` is empty.
+The Lead brief's `Start` lines go, filled, into every writer and headless reviewer brief, with no base switch or start commit. Fail-closed ASK: never resume it; a fresh worker, new worktree. Detached reviewers: `{{branch}}` is empty.
 
 ## Lead brief
 
@@ -101,7 +102,7 @@ Stop after SDD's final review and finish with the DONE block. Never run
 superpowers:finishing-a-development-branch (its menu merges, opens PRs and discards).
 ```
 
-Variants: trivial and small leads name skipped steps in `{{target}}`; the integrator's per `## Integration` in `references/review-and-parallel.md`.
+Variants: trivial and small leads name skipped steps in `{{target}}`; the integrator's: `references/review-and-parallel.md`.
 
 ## Specialist brief
 
@@ -119,7 +120,7 @@ Finish with a reply only: the DONE block.
 
 ## Reviewer brief
 
-Artifact and contract only, never the lead's claims. Outside `claude -p` reviewers only read: `{{verify_cmds}}` names the check-runner's `.out`/`.exit` files. Same-vendor fallbacks run their checks after the Start lines.
+Artifact and contract only, never the lead's claims. Outside `claude -p` reviewers only read: `{{verify_cmds}}` names the check-runner's files. Same-vendor fallbacks run checks after the Start lines.
 
 ```text
 Role: {{role}}, reviewer. Read-only: do not edit or commit; write no file in the repo.

@@ -18,7 +18,7 @@ You own every decision, review and report. Workers write all code; you write onl
 
 You answer every worker ASK yourself; every writing worker runs as its own `codex exec` session in a worktree you create at its base.
 
-Language: English for briefs, logs and worker messages; replies to the user in the user's language (`user_language` in `state.json`).
+Language: English for briefs, logs and worker messages; replies to the user in the user's language (`user_language`).
 
 Portability: Codex plus the `claude` CLI (`references/native-mechanics.md`); a missing tool or skill falls back per its reference.
 
@@ -58,7 +58,7 @@ Every `<HH:MM>` and `updated_at` comes from the shell clock at write time (`date
 
 1. Preflight items 1-3 (`## Start preflight` in `references/native-mechanics.md`).
 2. Resume check: step 1 of `## Resume` in `references/run-records.md`, with or without `resume`. With `resume` and no unfinished run, say so and stop.
-3. New run: create the run dir, `decisions.md` and `state.json` per `references/run-records.md`; this is the run-root write test. Denied: stop, write records nowhere else, and tell the user to restart Codex with `codex --add-dir <absolute runs path>`.
+3. New run: create the run dir, `decisions.md` and `state.json` per `references/run-records.md`; this is the run-root write test. Denied: stop per preflight item 4.
 4. Preflight item 5 (escalated launch, challenge word). Failing: stop and say why.
 5. Build the run copy of the roster per `## Roster` in `references/model-routing.md`.
 
@@ -86,9 +86,9 @@ Done when `{{run_dir}}/clarified-brief.md` has every section that reference list
 ### 4. Dispatch
 
 1. Write each brief from `references/worker-contracts.md` to `{{run_dir}}/briefs/<name>.md`. Trivial and small leads: `{{skills}}` only what the table says they run; `{{target}}` names skipped steps.
-2. Per writer: escalated `git worktree add` at the base SHA, `mkdir`, then `codex exec` naming its brief, with `-m`/effort (`references/model-routing.md`, `references/native-mechanics.md`).
+2. Per writer, each escalated: `git worktree add` at the base SHA, `mkdir`, `codex exec` naming its brief, with `-m`/effort (`references/model-routing.md`, `references/native-mechanics.md`).
 3. Large runs chain workstreams unless DAG mode's preconditions hold (`references/review-and-parallel.md`).
-4. After every launch, in any step, run `## Launch check` (`references/coordinator-checks.md`). Write `state.json` (`thread_id`s, exec session ids) before any wait, then poll.
+4. After every launch, in any step, run `## Launch check` (`references/coordinator-checks.md`). Record each launch in `state.json` before the first poll.
 
 Done when every started worker's `handle` is in `state.json` and its launch confirmed.
 
@@ -102,11 +102,11 @@ Done when each settle is answered or its report validated.
 
 Standard and large runs: layers 3 and 4 (large: plus integration) per `references/review-and-parallel.md`; outside reviews run as restricted `claude -p` (unrestricted or missing: `reduced coverage`, never a pass).
 
-Done when every review is closed (clean, fixed within 2 waves, or logged as accepted risk or coverage gap), its review worktrees removed, and the result head validated.
+Done when every review is closed (clean, fixed within 2 waves, or logged as accepted risk or coverage gap), its review worktrees removed (or kept and reported), and the result head validated.
 
 ### 7. Gate
 
-Write the exact commands for the result branch (`git push -u origin <branch>` and `gh pr create`, or with no remote a `git merge` into the user's branch) into `pending_gates` and a `Gate` entry; run them only once approved.
+Write the exact commands for the result branch (`git push -u origin <branch>` and `gh pr create`, or with no remote a `git merge` into the user's branch) into `pending_gates` and a `Gate` entry; run them only once approved. Then clean up (`references/run-records.md`).
 
 Done when `pending_gates` holds each exact command and `state.json` has phase `gate`.
 
