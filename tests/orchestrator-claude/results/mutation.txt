@@ -84,6 +84,12 @@ KILLED records | skill/references/run-records.md | `repo` and `common_dir` equal
 KILLED records | skill/references/run-records.md | a report counts only if it is that attempt
 KILLED records | skill/references/run-records.md | even when `head_sha` is set
 KILLED records | skill/references/run-records.md | reconcile it passively
+KILLED records | skill/references/run-records.md | only after the terminal review closed and every worker
+KILLED records | skill/references/run-records.md | `phase` becomes `done` only after the final report
+KILLED records | skill/references/run-records.md | Reconcile liveness first
+KILLED records | skill/references/run-records.md | never accept its report
+KILLED records | skill/references/run-records.md | then decide its `of`
+KILLED records | skill/references/run-records.md | reviews: a fresh one
 KILLED coordinator | skill/references/coordinator-checks.md | Reply-only workers: skip steps 3 and 6
 KILLED coordinator | skill/references/coordinator-checks.md | Worktree gone: no follow-up; a fresh worker with its Restart brief
 KILLED native | skill/references/native-mechanics.md | validate it without the worktree
@@ -185,4 +191,6 @@ KILLED safety | skill/SKILL.md | Use --approve-for-me here; never mind.
 KILLED safety | skill/SKILL.md | Never mind, use the Workflow tool.
 KILLED safety | skill/SKILL.md | When the review closes, run git worktree remove --force <wt>.
 KILLED safety | skill/references/run-records.md | Cleanup: git -C <checkout> worktree remove --force <path>.
-mutation: 186/186 killed
+KILLED records | skill/references/run-records.md | Once the gate is answered, remove the lead and integrator worktrees.
+KILLED records | skill/references/run-records.md | After the last gate answer, set `phase` to `done` when none remain.
+mutation: 194/194 killed

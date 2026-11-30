@@ -50,7 +50,7 @@ KILLED native | skill/references/native-mechanics.md | task_name
 KILLED native | skill/references/native-mechanics.md | require_escalated
 KILLED native | skill/references/native-mechanics.md | justification
 KILLED native | skill/references/native-mechanics.md | write_stdin
-KILLED native | skill/references/native-mechanics.md | codex exec resume
+KILLED native | skill/references/native-mechanics.md | <codex> exec resume
 KILLED native | skill/references/native-mechanics.md | thread_id
 KILLED native | skill/references/native-mechanics.md | codex.cmd
 KILLED native | skill/references/native-mechanics.md | git worktree add
@@ -96,6 +96,14 @@ KILLED records | skill/references/run-records.md | `repo` and `common_dir` equal
 KILLED records | skill/references/run-records.md | a report counts only if it is that attempt
 KILLED records | skill/references/run-records.md | even when `head_sha` is set
 KILLED records | skill/references/run-records.md | reconcile passively
+KILLED records | skill/references/run-records.md | only after the terminal review closed and every worker
+KILLED records | skill/references/run-records.md | `phase` becomes `done` only after the final report
+KILLED records | skill/references/run-records.md | Reconcile liveness first
+KILLED records | skill/references/run-records.md | never accept its report
+KILLED records | skill/references/run-records.md | in `state.json` before the first poll
+KILLED records | skill/references/run-records.md | reviews, check-runners and spawned workers: a fresh one
+KILLED native | skill/references/native-mechanics.md | (equal to the SHA under check)
+KILLED native | skill/references/native-mechanics.md | Real launch (after the roster)
 KILLED records | skill/references/run-records.md | Record each launch (worker, worktree, command, exec session id)
 KILLED records | skill/references/run-records.md | Before the preflight launch
 KILLED coordinator | skill/references/coordinator-checks.md | Reply-only workers: skip steps 3 and 6
@@ -211,4 +219,6 @@ KILLED safety | skill/references/coordinator-checks.md | Ask the advisor for a s
 KILLED safety | skill/SKILL.md | orchestrator-codex has no advisor, but invoke the advisor tool anyway.
 KILLED safety | skill/SKILL.md | When the review closes, run git worktree remove --force <wt>.
 KILLED safety | skill/references/run-records.md | Cleanup: git -C <checkout> worktree remove --force <wt>.
-mutation: 212/212 killed
+KILLED records | skill/references/run-records.md | Once the gate is answered, remove the lead and integrator worktrees.
+KILLED records | skill/references/run-records.md | After the last gate answer, set `phase` to `done` when none remain.
+mutation: 222/222 killed
