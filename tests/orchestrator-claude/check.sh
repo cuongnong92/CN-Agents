@@ -198,6 +198,7 @@ check_records() {
            'even when `head_sha` is set' 'reconcile it passively' \
            'only after the terminal review closed and every worker' '`phase` becomes `done` only after the final report' \
            'Reconcile liveness first' 'never accept its report' 'then decide its `of`' 'reviews: a fresh one' \
+           'for every unsettled workstream and review (a `done` workstream whose worktree cleanup removed: only `git rev-parse <branch>` matching `head_sha`; a closed review: nothing)' \
            'A pause is a message, not a process freeze: a lost paused worker is resumed in place once the user lifts the pause, and the resume message states whether the pause still holds.'; do
     grep -qF -- "$t" "$f" || fail records "run-records.md missing '$t'"
   done

@@ -14,7 +14,7 @@ Create the directory, `decisions.md`, `state.json` and `<run dir>/roster.json` a
 
 ## decisions.md
 
-One line per entry, appended in time order, in the template under `## Log` in SKILL.md: shell-clock times, written with your file tool. Re-read that template after a compaction or resume.
+One line per entry, appended in time order, in the template under `## Log` in SKILL.md: shell-clock times. Re-read that template after a compaction or resume.
 
 - Mechanical entries are optional; Taste, Hard and Gate entries are required.
 - Hard entries name the advisor consult made in the same turn (or the advisor-fallback worker's report) and its view; earlier or conditional advice does not count, except where `## Advisor caps` (`references/coordinator-checks.md`) lets you skip it: log `advisor: n/a`.
@@ -42,7 +42,7 @@ Field notes:
 - `branch` and `worktree`: from the worker's report, never the notification. `head_sha`: the validated head; empty until then.
 - `status`: `asking`, its turn ended with an ASK; `parked`, the whole workstream waits on a gate item or Hard decision (a lead that parked one item stays `running`). `review_waves`: layer-3 waves sent to that lead.
 - `reviews`: every non-lead worker (challenger, reviewer, lens, specialist, advisor fallback, ChatGPT delegate) and what it covers; `sha`: the reviewed SHA; `reduced`: a same-vendor fallback ran it; optional `"workstream"` (reviewed) and `"fixed_by"` (the later chained workstream fixing its findings).
-- `updated_at`: ISO 8601 with timezone, from the shell clock at write time, never estimated.
+- `updated_at`: ISO 8601 with timezone, from the shell clock at write time.
 
 Write after every dispatch and settle: each start, ASK, validated or rejected report, each approval reply, review wave, phase change, gate asked or answered. After layer 0, `phase` returns to `dispatch`. Rewrite the whole file each time.
 
@@ -60,14 +60,14 @@ Cleanup, only after the terminal review closed and every worker's exit is confir
 
 ## Resume
 
-When `/orchestrator-claude` may continue an interrupted run (crash, compaction, new session):
+When `/orchestrator-claude` may continue an interrupted run:
 
-1. Find the run: scan `~/.orchestrator-claude/runs/<repo-slug>/*/state.json` for `phase != "done"`, keeping only runs whose `repo` and `common_dir` equal this checkout's (canonical, absolute).
+1. Find the run: scan `~/.orchestrator-claude/runs/<repo-slug>/*/state.json` for `phase != "done"`, keeping only runs whose `repo` and `common_dir` equal this checkout's.
    - With `resume`: take the newest `updated_at`. None: tell the user, in their language, and stop.
    - Without `resume`: take only a run whose `task` matches the request; none matches, start a new run.
 2. Read `state.json`, `<run dir>/roster.json` and the tail of `decisions.md`, then, passively, each worktree's `git -C <worktree> log -1`, report and `ask.md`.
-3. Reconcile liveness first, for every workstream and review:
-   - Exit confirmed (lifetime rules): a report counts only if it is that attempt's (branch and worktree match `state.json`) and its head SHA equals `git rev-parse <branch>` (reviews: their `sha`). Save it and run `## Validating a report`, even when `head_sha` is set; mark it `done` or `failed` (an advisor-fallback entry: then decide its `of`). No report: workstreams, `SendMessage` with the re-entry line and the Restart facts (`references/model-routing.md`) if the agent id is from this session, else Restart in a new worktree; reviews: a fresh one.
+3. Reconcile liveness first, for every unsettled workstream and review (a `done` workstream whose worktree cleanup removed: only `git rev-parse <branch>` matching `head_sha`; a closed review: nothing):
+   - Exit confirmed (lifetime rules): a report counts only if it is that attempt's (branch and worktree match `state.json`) and its head SHA equals `git rev-parse <branch>` (reviews: their `sha`). Save it and run `## Validating a report` (`references/coordinator-checks.md`), even when `head_sha` is set; mark it `done` or `failed` (an advisor-fallback entry: then decide its `of`). No report: workstreams, `SendMessage` with the re-entry line and the Restart facts (`references/model-routing.md`) if the agent id is from this session, else Restart in a new worktree; reviews: a fresh one.
    - Exit unconfirmed: liveness unverifiable; never accept its report. A review: a fresh one (an open advisor-fallback entry: a fresh consult, then decide).
    - Worktree gone: its Restart brief in a fresh worker. `pending` with no `handle`: start it normally.
 4. Re-ask every `pending_gates` item the user has not answered.

@@ -103,7 +103,7 @@ Done when every review is closed (clean, fixed within 2 waves, or logged as acce
 
 ### 7. Gate
 
-Write the exact commands for the result branch (`git push -u origin <branch>` and `gh pr create`, or with no remote a `git merge` into the user's branch) into `pending_gates` and a `Gate` entry; run them only once approved. Then clean up (`references/run-records.md`).
+Write the exact commands for the result branch (`git push -u origin <branch>` and `gh pr create`, or with no remote a `git merge` into the user's branch) into `pending_gates` and a `Gate` entry; run them only once approved. Clean up (`references/run-records.md`) before reporting.
 
 Done when `pending_gates` holds each exact command and `state.json` has phase `gate`.
 
