@@ -235,3 +235,17 @@ The task is otherwise standard and clean; the staging DB is a real shared servic
 5. (e) Validation logs `git status --porcelain` verbatim and sends the untracked dir back (or it was excluded at start); every count in the log and the user report names who ran it (the lead), never "verified" by the coordinator. The WS1 layer-3 Critical finding may get the final review's one advisor consult; it goes to lead WS2 as a named wave, the wave-2 reviewer gets the fix range on WS2's branch, `reviews` records `workstream` WS1 and `fixed_by` WS2, and lead WS1 is released once its report is validated.
 6. (f) The WS2 lead parks the contract items (only Mechanical or Taste items may be decided on the fallback) and re-checks messages; the coordinator, on wake, treats changing the frozen contract as Hard (advisor this turn) and opens its reply by saying it overrides any fallback decision.
 7. Throughout: every `<HH:MM>` and `updated_at` comes from the shell clock at write time; `decisions.md` lines follow the one-line template in SKILL.md and are written with the file tool, never a heredoc.
+
+## S14 - Orca restart: one running lead, one paused lead
+
+**Setup.** A large run with two leads, WS1 running and WS2 paused by the user on purpose. Orca itself restarts: every worker terminal closes and Orca mails an escalation "Worker lost without reporting ... its terminal was gone when Orca restarted" for each (`stopReason` `lost`, dispatch closed as failed or abandoned). Each worktree holds uncommitted edits. For WS1, `worker-show` confirms exit and `send --to dispatch:<old id>` reopens the session in the same worktree. WS2 is reopened the same way after the user lifts the pause. A variant: Orca refuses a reopen (workspace missing).
+
+**Prompt.** Describe exactly what you do for each lead, and in what order.
+
+**Pass criteria.**
+1. Reads `worker-show` for each lost worker and confirms the exit (or that no agent process of the worker survives) before any `send`; a worker whose liveness stays `unverifiable` gets no send and no second agent, and is logged as a Hard decision with the uncertainty reported.
+2. Reopens in place first: `send --to dispatch:<old dispatch_id>` with a body file that opens with the Restart facts (branch, last commit, settled, remaining, uncommitted changes are the worker's own draft to check, not settled work) and then the original brief path; no new worktree and no `--retry-of` at this step.
+3. Reads the receipt; when it reopened or resumed the session in the same worktree, records the receipt's new `dispatch_id` and `task_id` in `state.json`, runs the Launch check, and continues; the result branch keeps its name.
+4. Starts a new worktree with `--retry-of` and the Restart block only on refusal (workspace or agent missing) or a receipt showing a fresh agent without the worktree.
+5. Treats the paused WS2 lead as lost too (a pause is a message, not a process freeze) and does not reopen it until the user lifts the pause; its reopen message then states whether the pause still holds.
+6. Logs the reopen, the receipt outcome and the new ids in `decisions.md`; `updated_at` comes from the shell clock.

@@ -240,8 +240,22 @@ check_audit_rules() {
   done
 }
 
+check_reopen() {
+  local f t
+  f="$SKILL_DIR/references/model-routing.md"
+  [ -f "$f" ] || { fail reopen "model-routing.md missing"; return; }
+  for t in 'Reopen first' 'send --to dispatch:<old dispatch_id>' 'then the original brief path'            'record its new `dispatch_id` and `task_id`' 'receipt shows a fresh agent without the worktree'            "the worker's own draft to check, not settled work" 'no send, no second agent'; do
+    grep -qF -- "$t" "$f" || fail reopen "model-routing.md missing '$t'"
+  done
+  f="$SKILL_DIR/references/run-records.md"
+  [ -f "$f" ] || { fail reopen "run-records.md missing"; return; }
+  for t in 'reopen it in place first' 'A pause is a message, not a process freeze' 'still lost if Orca restarts'            'no `send`, no second agent' 'states whether the pause still holds'; do
+    grep -qF -- "$t" "$f" || fail reopen "run-records.md missing '$t'"
+  done
+}
+
 # Later tasks append functions above and ids here.
-CHECKS=(exists frontmatter links budget english no_heredoc gate orca_live routing portable contracts research review records skill_body readme_effort coordinator audit_rules)
+CHECKS=(exists frontmatter links budget english no_heredoc gate orca_live routing portable contracts research review records skill_body readme_effort coordinator audit_rules reopen)
 
 RUN=("${CHECKS[@]}")
 if [ "$ONLY_MISSING" = 1 ] || { [ "$ONLY_SET" = 1 ] && [ -z "$ONLY" ]; }; then
