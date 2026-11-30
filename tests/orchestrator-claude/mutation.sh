@@ -144,8 +144,10 @@ REMOVE=(
   "coordinator|$REF/coordinator-checks.md|\`git -C <worktree> log\` and \`--no-optional-locks status --porcelain\`"
   "contracts|$REF/worker-contracts.md|Attempt: {{attempt}} (or a later message's)"
   "contracts|$REF/worker-contracts.md|Attempt (as in ASK); Status"
-  "contracts|$REF/worker-contracts.md|\`{{attempt}}\` (\`attempt\`; others 1)"
+  "contracts|$REF/worker-contracts.md|\`{{attempt}}\` (current \`attempt\`, refilled per new brief; others 1)"
   "native|$REF/native-mechanics.md|the reply id, the new \`Attempt: <n>\`"
+  # Wave-2 task 1 fix round 1 (I1 pin replaced in place above; M1, M4).
+  "records|$REF/run-records.md|pause set or lifted"
 )
 
 PLANT=(
@@ -220,7 +222,7 @@ expected_count() {
     portable) echo 1 ;;
     contracts) echo 11 ;;
     review) echo 7 ;;
-    records) echo 36 ;;
+    records) echo 37 ;;
     skill_body) echo 3 ;;
     coordinator) echo 16 ;;
     audit_rules) echo 5 ;;

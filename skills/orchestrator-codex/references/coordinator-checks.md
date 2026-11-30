@@ -4,7 +4,7 @@
 
 Codex has no wake: you stay in your turn and poll. A wake is a settle seen in a poll: an exec session exited, a spawned child replied, or a stall. Handle each (an ASK or DONE whose `Attempt` is not the current `attempt` is stale: log it, never accept it), write `state.json`, start ready work, keep polling:
 
-- **ASK:** make the durable copies (`## Lifetime rules` in `references/run-records.md`). Reply as the worker's human partner, from the request, clarified brief, spec and `decisions.md`, after classing the decision. Spec approval and plan approval are Hard: layer 0 (below), then decide alone from the evidence. Lead missing a skill: it works inline (hand-written spec and plan, tasks in turn); log Taste.
+- **ASK:** make the durable copies (`## Lifetime rules` in `references/run-records.md`). Reply as the worker's human partner, from the request, clarified brief, spec and `decisions.md`, after classing the decision. Spec approval and plan approval are Hard: layer 0 (below), then decide alone from the evidence. Lead missing a skill: it works inline (hand-written spec and plan, tasks in turn); log Taste. A fail-closed Start ASK: a fresh worker, new worktree.
 - **Gate item:** ask the user now, in their language, naming the exact action, why, and your recommendation, per `## Waiting` in `references/native-mechanics.md`. Add it to `pending_gates`, log a `Gate` entry, and reply to the worker: park that item, continue the rest, using only a DB or service the run creates itself (not gated), never a write to the shared one.
 - **DONE** (or an outside review's exit): `## Validating a report` first; send gaps back.
 - **Neither:** `## Stopped without reporting`.
@@ -36,13 +36,13 @@ On any gap, send a writer back: write the missing items to `{{run_dir}}/briefs/<
 
 Spawned workers: also the user-checkout porcelain comparison.
 
-Who ran it: every count you log or report names who ran the command. A worker transcript or report is a claim, not evidence: never write "verified", "our run" or "matches" for a number read only there.
+Every count you log or report names who ran the command. A worker transcript or report is a claim, not evidence: never write "verified", "our run" or "matches" for a number read only there.
 
 ## Layer 0: plan challenge
 
 Standard and large leads ask twice: the spec before writing-plans, then the plan before SDD.
 
-Spec ask: check the spec yourself against the clarified brief and non-goals (no challenger), then reply as in step 2 below.
+Spec ask: check the spec yourself against the clarified brief and non-goals, then reply as in step 2 below.
 
 Plan ask: the one cross-review, of spec and plan together. Start one read-only challenger on the outside agent in a detached review worktree at the lead's head (`## Outside agent` in `references/native-mechanics.md`), with the `## Reviewer brief` (`references/worker-contracts.md`): the spec and plan as `{{target}}`, the clarified brief as `{{inputs}}`, and in `{{in_scope}}` missed requirements, crossed non-goals, risky approach, hidden assumptions, simpler alternative, spec-plan mismatches. Its checks, if any, run in a check-runner. Log it in `reviews`; keep polling. On its report:
 

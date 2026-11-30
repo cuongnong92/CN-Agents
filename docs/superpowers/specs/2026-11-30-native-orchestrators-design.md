@@ -466,7 +466,7 @@ Worktree: <absolute path> Branch: <branch> Head: <full SHA>
 Attempt: {{attempt}} (or a later message's)
 ```
 
-`{{attempt}}` is the workstream's `attempt` (other workers: 1); a later message's number replaces it. The coordinator's reply names a reply id (`reply-<n>`, the reply file's name); the worker writes "approved" only next
+`{{attempt}}` is the workstream's current `attempt`, refilled in every new brief (a retry or Restart brief too; other workers: 1); a later message's number replaces it. The coordinator's reply names a reply id (`reply-<n>`, the reply file's name); the worker writes "approved" only next
 to that id.
 
 ### 9.2 DONE block and report
@@ -539,7 +539,7 @@ Lifetime rules (condition 3):
   message opening a worker turn (reply, send-back, follow-up, resume); that message names `Attempt: <n>`, and the ASK
   and DONE blocks copy it. An ASK or DONE whose `Attempt` is not the current `attempt` is stale: logged, never accepted.
 - Pause persistence: a user pause is recorded per workstream as `pause` (`by`, `at`, `ref`: the user's message, quoted,
-  or its `decisions.md` entry time). Resume checks it before any reopen or restart: a paused worker stays idle (no
+  or its `decisions.md` entry time), written to `state.json` when set or lifted. Resume checks it before any reopen or restart: a paused worker stays idle (no
   message, restart or new worker) until the user lifts it, and the user is told. A saved ASK (`asking`, ASK copied to
   the run dir) is answered through the normal reply flow, never as a lost worker (Claude in a new session: Restart in
   a new worktree with the ASK, its answer and the Restart facts; Codex: escalated `exec resume` with a reply file).

@@ -2,7 +2,7 @@
 
 Write each brief to `{{run_dir}}/briefs/<name>.md`; the worker's prompt names only that file. Paths are absolute. Never paste chat history: inputs are file paths.
 
-Placeholders: `{{run_dir}}`, `{{role}}`, `{{skills}}`, `{{target}}`, `{{acceptance}}` (3 bullets or fewer), `{{in_scope}}`, `{{out_of_scope}}`, `{{inputs}}`, `{{verify_cmds}}`, `{{report_path}}` (`.orchestrator-codex/report.md` in a writer's worktree), `{{base_ref}}` (full SHA), `{{worktree}}`, `{{branch}}`, `{{attempt}}` (`attempt`; others 1). Every brief ends with the Shared block, then the fenced text of `## ASK block` and `## DONE report`.
+Placeholders: `{{run_dir}}`, `{{role}}`, `{{skills}}`, `{{target}}`, `{{acceptance}}` (3 bullets or fewer), `{{in_scope}}`, `{{out_of_scope}}`, `{{inputs}}`, `{{verify_cmds}}`, `{{report_path}}` (`.orchestrator-codex/report.md` in a writer's worktree), `{{base_ref}}` (full SHA), `{{worktree}}`, `{{branch}}`, `{{attempt}}` (current `attempt`, refilled per new brief; others 1). Every brief ends with the Shared block, then the fenced text of `## ASK block` and `## DONE report`.
 
 ## Shared block
 
@@ -100,7 +100,7 @@ Copy each SDD ruling and decision into {{report_path}} as soon as it is made.
 Never point the report at SDD's ledger; SDD deletes it after a clean final review.
 
 Stop after SDD's final review and finish with the DONE block. Never run
-superpowers:finishing-a-development-branch (its menu merges, opens PRs and discards).
+superpowers:finishing-a-development-branch.
 ```
 
 ## Specialist brief

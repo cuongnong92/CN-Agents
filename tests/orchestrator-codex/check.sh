@@ -166,7 +166,7 @@ check_contracts() {
            'and write no file. Spec and plan approvals' \
            "Attempt: {{attempt}} (or a later message's)" \
            'Attempt (as in ASK); Status' \
-           '`{{attempt}}` (`attempt`; others 1)'; do
+           '`{{attempt}}` (current `attempt`, refilled per new brief; others 1)'; do
     grep -qF -- "$s" "$f" || fail contracts "worker-contracts.md missing '$s'"
   done
   n=$(grep -cF 'Do not run brainstorming' "$f")
@@ -211,6 +211,7 @@ check_records() {
            '`attempt`: 1 at launch, +1 per relaunch or message opening a worker turn.' \
            "\`ref\` (the user's message, quoted, or its \`decisions.md\` time)" \
            '`pause` set: idle (no message, restart or new worker) until the user lifts it; tell them.' \
+           'pause set or lifted' \
            'A saved ASK (`asking`): answer it (`## On wake`), never as a lost worker' \
            '(`Attempt`, branch and worktree match `state.json`)' \
            '(status only with `--no-optional-locks`)'; do
@@ -260,7 +261,8 @@ check_coordinator() {
            'Worktree gone: no follow-up; a fresh worker with its Restart brief' \
            'an ASK or DONE whose `Attempt` is not the current `attempt` is stale: log it, never accept it' \
            '`Attempt` is current' \
-           'the re-entry line, the new `Attempt`'; do
+           'the re-entry line, the new `Attempt`' \
+           'A fail-closed Start ASK: a fresh worker, new worktree.'; do
     grep -qF -- "$t" "$f" || fail coordinator "coordinator-checks.md missing '$t'"
   done
 }

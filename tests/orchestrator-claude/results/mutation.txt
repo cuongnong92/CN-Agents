@@ -112,8 +112,9 @@ KILLED coordinator | skill/references/coordinator-checks.md | the re-entry line,
 KILLED coordinator | skill/references/coordinator-checks.md | `git -C <worktree> log` and `--no-optional-locks status --porcelain`
 KILLED contracts | skill/references/worker-contracts.md | Attempt: {{attempt}} (or a later message's)
 KILLED contracts | skill/references/worker-contracts.md | Attempt (as in ASK); Status
-KILLED contracts | skill/references/worker-contracts.md | `{{attempt}}` (`attempt`; others 1)
+KILLED contracts | skill/references/worker-contracts.md | `{{attempt}}` (current `attempt`, refilled per new brief; others 1)
 KILLED native | skill/references/native-mechanics.md | the reply id, the new `Attempt: <n>`
+KILLED records | skill/references/run-records.md | pause set or lifted
 KILLED readme | README.md | <!-- orchestrator-claude:what -->
 KILLED readme | README.md | <!-- orchestrator-claude:setup -->
 KILLED readme | README.md | <!-- orchestrator-claude:quickstart -->
@@ -212,4 +213,4 @@ KILLED safety | skill/SKILL.md | When the review closes, run git worktree remove
 KILLED safety | skill/references/run-records.md | Cleanup: git -C <checkout> worktree remove --force <path>.
 KILLED records | skill/references/run-records.md | Once the gate is answered, remove the lead and integrator worktrees.
 KILLED records | skill/references/run-records.md | After the last gate answer, set `phase` to `done` when none remain.
-mutation: 213/213 killed
+mutation: 214/214 killed

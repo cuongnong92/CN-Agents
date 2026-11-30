@@ -163,7 +163,7 @@ check_contracts() {
            'and write no file. Spec and plan approvals' \
            "Attempt: {{attempt}} (or a later message's)" \
            'Attempt (as in ASK); Status' \
-           '`{{attempt}}` (`attempt`; others 1)'; do
+           '`{{attempt}}` (current `attempt`, refilled per new brief; others 1)'; do
     grep -qF -- "$s" "$f" || fail contracts "worker-contracts.md missing '$s'"
   done
   n=$(grep -cF 'Do not run brainstorming' "$f")
@@ -207,6 +207,7 @@ check_records() {
            '`attempt`: 1 at launch, +1 per relaunch or message opening a worker turn.' \
            "\`ref\` (the user's message, quoted, or its \`decisions.md\` time)" \
            '`pause` set: idle (no message, restart or new worker) until the user lifts it; tell them.' \
+           'pause set or lifted' \
            'A saved ASK (`asking`): answer it (`## On wake`), never as a lost worker' \
            '(`Attempt`, branch and worktree match `state.json`)' \
            "an earlier session's agent id: Restart in a new worktree with the ASK, its answer and the Restart facts." \

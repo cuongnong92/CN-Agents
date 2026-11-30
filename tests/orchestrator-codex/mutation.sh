@@ -169,8 +169,11 @@ REMOVE=(
   "coordinator|$REF/coordinator-checks.md|the re-entry line, the new \`Attempt\`"
   "contracts|$REF/worker-contracts.md|Attempt: {{attempt}} (or a later message's)"
   "contracts|$REF/worker-contracts.md|Attempt (as in ASK); Status"
-  "contracts|$REF/worker-contracts.md|\`{{attempt}}\` (\`attempt\`; others 1)"
+  "contracts|$REF/worker-contracts.md|\`{{attempt}}\` (current \`attempt\`, refilled per new brief; others 1)"
   "native|$REF/native-mechanics.md|opening with the re-entry line and the new \`Attempt: <n>\`"
+  # Wave-2 task 1 fix round 1 (I1 pin replaced in place above; M1, M4).
+  "records|$REF/run-records.md|pause set or lifted"
+  "coordinator|$REF/coordinator-checks.md|A fail-closed Start ASK: a fresh worker, new worktree."
 )
 
 PLANT=(
@@ -250,9 +253,9 @@ expected_count() {
     portable) echo 1 ;;
     contracts) echo 11 ;;
     review) echo 7 ;;
-    records) echo 38 ;;
+    records) echo 39 ;;
     skill_body) echo 5 ;;
-    coordinator) echo 12 ;;
+    coordinator) echo 13 ;;
     audit_rules) echo 6 ;;
     native) echo 44 ;;
     zero_orca) echo 11 ;;

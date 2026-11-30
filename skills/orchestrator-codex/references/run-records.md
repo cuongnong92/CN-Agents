@@ -8,7 +8,7 @@
 - `<task-slug>`: 3 to 6 English words from the request (translate a non-English one), same rule; it becomes branch names (`<run>`).
 - A directory that already exists gets `-2`, `-3`, ... appended; never reuse one.
 
-Contents: `decisions.md`, `state.json`, `roster.json`, `briefs/` (everything sent), `reports/`, `docs-drafts/`, `frontier.md`, `clarified-brief.md` (`references/research-and-clarify.md`), `contract-base.txt` (DAG).
+Contents: `decisions.md`, `state.json`, `briefs/` (everything sent), `reports/`, `docs-drafts/`, `frontier.md`, `clarified-brief.md` (`references/research-and-clarify.md`), `contract-base.txt` (DAG).
 
 Create the directory, `decisions.md`, `state.json` and `<run dir>/roster.json` at step 1 (Start), before any worker. Before the preflight launch, add `.orchestrator-codex/` to `<git common dir>/info/exclude` (file tool; denied: log it, and expect every plain remove refused). Write every run record and brief with your file-writing tool, never with a heredoc, a script fed by one, or an escalated command. Workers never write into the run dir.
 
@@ -45,7 +45,7 @@ Field notes:
 - `reviews`: every non-lead worker; `sha`: the reviewed SHA; `reduced`: a same-vendor fallback ran it; optional `"workstream"` (reviewed) and `"fixed_by"` (the chained fixing workstream).
 - `updated_at`: ISO 8601 with timezone, from the shell clock at write time.
 
-Write after every dispatch and settle: each start, exit, ASK, report verdict, each approval reply, review wave, phase change, gate asked or answered.
+Write after every dispatch and settle: each start, exit, ASK, report verdict, each approval reply, review wave, phase change, gate asked or answered, pause set or lifted.
 
 Gate answers: log the answer and clear the item from `pending_gates`; a mid-run answer keeps `phase`. You run an approved command only for run work (push, PR, merge, a worker's shared-state action); user-owned actions (install scripts, persisted rules or permissions, global config, credentials) go to the user as exact commands. `phase` becomes `done` only after the final report, with nothing pending.
 
@@ -70,7 +70,7 @@ Cleanup, only after the terminal review closed and every worker's exit is confir
 3. A resumed session is a new Codex session, so before any launch it re-runs preflight items 1, 2, 4 and 5.
 4. Reconcile liveness first, for every unsettled workstream, review and check-runner (a `done` workstream whose worktree cleanup removed: only `git rev-parse <branch>` matching `head_sha`; a closed review: nothing):
    - `pause` set: idle (no message, restart or new worker) until the user lifts it; tell them.
-   - Exit confirmed (lifetime rules): a report counts only if it is that attempt's (`Attempt`, branch and worktree match `state.json`) and its head SHA equals `git rev-parse <branch>` (reviews: their `sha`). Save it and run `## Validating a report` (`references/coordinator-checks.md`), even when `head_sha` is set; mark it `done` or `failed`. A saved ASK (`asking`): answer it (`## On wake`), never as a lost worker. No report: workstreams, `<codex> exec resume <thread_id>` with the re-entry line and the Restart facts (`references/model-routing.md`); reviews, check-runners and spawned workers: a fresh one.
+   - Exit confirmed (lifetime rules): a report counts only if it is that attempt's (`Attempt`, branch and worktree match `state.json`) and its head SHA equals `git rev-parse <branch>` (reviews: their `sha`). Save it and run `## Validating a report`, even when `head_sha` is set; mark it `done` or `failed`. A saved ASK (`asking`): answer it (`## On wake`), never as a lost worker. No report: workstreams, `<codex> exec resume <thread_id>` with the re-entry line and the Restart facts (`references/model-routing.md`); reviews, check-runners and spawned workers: a fresh one.
    - Exit unconfirmed: liveness unverifiable; never accept its report or check output. A review or check-runner: a fresh one in a new detached worktree at its `sha`.
    - Worktree gone: its Restart brief in a fresh worker. `pending` with no `handle`: start it normally.
 5. Re-ask every unanswered `pending_gates` item.

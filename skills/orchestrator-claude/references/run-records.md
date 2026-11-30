@@ -45,7 +45,7 @@ Field notes:
 - `reviews`: every non-lead worker and what it covers; `sha`: the reviewed SHA; `reduced`: a same-vendor fallback ran it; optional `"workstream"` (reviewed) and `"fixed_by"` (the chained fixing workstream).
 - `updated_at`: ISO 8601 with timezone, from the shell clock at write time.
 
-Write after every dispatch and settle: each start, ASK, report verdict, each approval reply, review wave, phase change, gate asked or answered. Rewrite the whole file each time.
+Write after every dispatch and settle: each start, ASK, report verdict, each approval reply, review wave, phase change, gate asked or answered, pause set or lifted. Rewrite the whole file each time.
 
 Gate answers: log the answer and clear the item from `pending_gates`; a mid-run answer keeps `phase`. You run an approved command only for run work (push, PR, merge, a worker's shared-state action); user-owned actions (install scripts, persisted rules or permissions, global config, credentials) go to the user as exact commands. `phase` becomes `done` only after the final report, with nothing pending.
 
@@ -60,8 +60,6 @@ Cleanup, only after the terminal review closed and every worker's exit is confir
 - A pause is a message, not a process freeze: a lost paused worker is resumed in place once the user lifts the pause, and the resume message states whether the pause still holds.
 
 ## Resume
-
-When `/orchestrator-claude` may continue an interrupted run:
 
 1. Find the run: scan `~/.orchestrator-claude/runs/<repo-slug>/*/state.json` for `phase != "done"`, keeping only runs whose `repo` and `common_dir` equal this checkout's.
    - With `resume`: take the newest `updated_at`.

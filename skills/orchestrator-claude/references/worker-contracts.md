@@ -2,7 +2,7 @@
 
 Write each brief to `{{run_dir}}/briefs/<name>.md`; the worker's prompt names only that file. Paths are absolute. Never paste chat history: inputs are file paths.
 
-Placeholders: `{{run_dir}}`, `{{role}}`, `{{skills}}`, `{{target}}`, `{{acceptance}}` (3 bullets or fewer), `{{in_scope}}`, `{{out_of_scope}}`, `{{inputs}}`, `{{verify_cmds}}`, `{{report_path}}` (always `.orchestrator-claude/report.md` in a writer's worktree), `{{base_ref}}` (full SHA), `{{attempt}}` (`attempt`; others 1), and the Start block's (`references/native-mechanics.md`). Every brief ends with the Shared block, then the fenced text of `## ASK block` and `## DONE report`.
+Placeholders: `{{run_dir}}`, `{{role}}`, `{{skills}}`, `{{target}}`, `{{acceptance}}` (3 bullets or fewer), `{{in_scope}}`, `{{out_of_scope}}`, `{{inputs}}`, `{{verify_cmds}}`, `{{report_path}}` (always `.orchestrator-claude/report.md` in a writer's worktree), `{{base_ref}}` (full SHA), `{{attempt}}` (current `attempt`, refilled per new brief; others 1), and the Start block's (`references/native-mechanics.md`). Every brief ends with the Shared block, then the fenced text of `## ASK block` and `## DONE report`.
 
 ## Shared block
 
@@ -155,5 +155,5 @@ Used without an `advisor` tool; send no reasoning or preferred answer.
 Role: advisor. Read-only. Do not run brainstorming.
 Question: {{target}}
 Relevant files: {{inputs}}
-Return, as a reply only: a recommendation, the reasons for it, and its risks (what breaks if it is wrong).
+Return, as a reply only: a recommendation, the reasons for it, and its risks.
 ```
