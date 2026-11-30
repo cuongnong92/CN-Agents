@@ -125,7 +125,8 @@ check_routing() {
            'Only `medium` and `high`' 'always `medium`, never raised' 'Plan challenge' 'model: inherit (no roster tiers)' \
            'never on the Codex frontier tier' 'codex frontier tier: not used' \
            '| Plan challenge (at the plan ask, spec and plan together) | Codex smart | high |' \
-           '"excluded"' 'is known and not `excluded`' \n           'A lost worker whose exit is confirmed is resumed in place first; a new worktree only when that resume is impossible.'; do
+           '"excluded"' 'is known and not `excluded`' \
+           'A lost worker whose exit is confirmed is resumed in place first; a new worktree only when that resume is impossible.'; do
     grep -qF -- "$t" "$f" || fail routing "model-routing.md missing '$t'"
   done
 }
@@ -196,7 +197,8 @@ check_records() {
            '`repo` and `common_dir` equal this checkout' 'a report counts only if it is that attempt' \
            'even when `head_sha` is set' 'reconcile it passively' \
            'only after the terminal review closed and every worker' '`phase` becomes `done` only after the final report' \
-           'Reconcile liveness first' 'never accept its report' 'then decide its `of`' 'reviews: a fresh one' \n           'A pause is a message, not a process freeze: a lost paused worker is resumed in place once the user lifts the pause, and the resume message states whether the pause still holds.'; do
+           'Reconcile liveness first' 'never accept its report' 'then decide its `of`' 'reviews: a fresh one' \
+           'A pause is a message, not a process freeze: a lost paused worker is resumed in place once the user lifts the pause, and the resume message states whether the pause still holds.'; do
     grep -qF -- "$t" "$f" || fail records "run-records.md missing '$t'"
   done
   # Finding 1's original defect must not come back: cleanup or phase done on a gate answer.
