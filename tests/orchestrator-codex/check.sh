@@ -198,9 +198,16 @@ check_records() {
            'never `--force`' 'A refused (dirty) worktree is kept' 'Ignored run files' \
            '`repo` and `common_dir` equal this checkout' 'a report counts only if it is that attempt' \
            'even when `head_sha` is set' 'reconcile passively' \
+           'only after the terminal review closed and every worker' '`phase` becomes `done` only after the final report' \
+           'Reconcile liveness first' 'never accept its report' 'in `state.json` before the first poll' 'reviews, check-runners and spawned workers: a fresh one' \
            'Record each launch (worker, worktree, command, exec session id)' 'Before the preflight launch'; do
     grep -qF -- "$t" "$f" || fail records "run-records.md missing '$t'"
   done
+  # Finding 1's original defect must not come back: cleanup or phase done on a gate answer.
+  for t in 'Once the gate is answered, remove' 'set `phase` to `done` when none remain'; do
+    grep -qF -- "$t" "$f" && fail records "run-records.md contains forbidden '$t'"
+  done
+  return 0
 }
 
 check_skill_body() {
@@ -273,7 +280,7 @@ check_native() {
   local f="$SKILL_DIR/references/native-mechanics.md" t
   [ -f "$f" ] || { fail native "native-mechanics.md missing"; return; }
   for t in 'spawn_agent' 'wait_agent' 'followup_task' 'interrupt_agent' 'list_agents' 'fork_turns' 'task_name' \
-           'require_escalated' 'justification' 'write_stdin' 'codex exec resume' 'thread_id' 'codex.cmd' \
+           'require_escalated' 'justification' 'write_stdin' '<codex> exec resume' 'thread_id' 'codex.cmd' \
            'git worktree add' '--add-dir' '~/.orchestrator-codex/runs' 'briefs/preflight.md' 'safe.directory' \
            'request_user_input_async' 'never ends a turn while' 'check-runner' '.exit' 'claude -p' \
            '--tools "Read,Grep,Glob"' '--strict-mcp-config' 'outside reviewer tools not restricted' '-s workspace-write' \
@@ -281,7 +288,7 @@ check_native() {
            '<codex> exec -C' '`codex.cmd` on Windows, `codex` elsewhere' '(`exec resume` takes no `-s`)' \
            '<codex> exec resume <thread_id> --json -o <wt>/.orchestrator-codex/last.md -m <id> -c model_reasoning_effort=<lvl>' \
            'claude -p --safe-mode' 'managed-plugin hooks' 'a missing or non-zero `.exit`' \
-           'a changed HEAD or tracked file voids the run' 'Only on a handle from your own session' \
+           'a changed HEAD or tracked file voids the run' 'Only on a handle from your own session' '(equal to the SHA under check)' 'Real launch (after the roster)' \
            '`followup_task`, no re-entry line'; do
     grep -qF -- "$t" "$f" || fail native "native-mechanics.md missing '$t'"
   done

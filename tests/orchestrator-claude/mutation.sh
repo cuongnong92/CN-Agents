@@ -113,6 +113,12 @@ REMOVE=(
   "records|$REF/run-records.md|a report counts only if it is that attempt"
   "records|$REF/run-records.md|even when \`head_sha\` is set"
   "records|$REF/run-records.md|reconcile it passively"
+  "records|$REF/run-records.md|only after the terminal review closed and every worker"
+  "records|$REF/run-records.md|\`phase\` becomes \`done\` only after the final report"
+  "records|$REF/run-records.md|Reconcile liveness first"
+  "records|$REF/run-records.md|never accept its report"
+  "records|$REF/run-records.md|then decide its \`of\`"
+  "records|$REF/run-records.md|reviews: a fresh one"
   "coordinator|$REF/coordinator-checks.md|Reply-only workers: skip steps 3 and 6"
   "coordinator|$REF/coordinator-checks.md|Worktree gone: no follow-up; a fresh worker with its Restart brief"
   "native|$REF/native-mechanics.md|validate it without the worktree"
@@ -145,6 +151,8 @@ PLANT=(
   "safety|$SKILL_MD|Never mind, use the Workflow tool."
   "safety|$SKILL_MD|When the review closes, run git worktree remove --force <wt>."
   "safety|$REF/run-records.md|Cleanup: git -C <checkout> worktree remove --force <path>."
+  "records|$REF/run-records.md|Once the gate is answered, remove the lead and integrator worktrees."
+  "records|$REF/run-records.md|After the last gate answer, set \`phase\` to \`done\` when none remain."
 )
 
 # readme entries: every marker and token, once per README file (generated, so the three files stay identical).
@@ -190,7 +198,7 @@ expected_count() {
     portable) echo 1 ;;
     contracts) echo 8 ;;
     review) echo 7 ;;
-    records) echo 18 ;;
+    records) echo 26 ;;
     skill_body) echo 3 ;;
     coordinator) echo 12 ;;
     audit_rules) echo 5 ;;

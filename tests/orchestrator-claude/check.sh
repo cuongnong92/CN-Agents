@@ -194,9 +194,16 @@ check_records() {
            'never reuse one' '"common_dir"' '"sha"' 'a mid-run answer keeps `phase`' 'user-owned actions' \
            'never `--force`' 'A refused (dirty) worktree is kept' 'Ignored run files' \
            '`repo` and `common_dir` equal this checkout' 'a report counts only if it is that attempt' \
-           'even when `head_sha` is set' 'reconcile it passively'; do
+           'even when `head_sha` is set' 'reconcile it passively' \
+           'only after the terminal review closed and every worker' '`phase` becomes `done` only after the final report' \
+           'Reconcile liveness first' 'never accept its report' 'then decide its `of`' 'reviews: a fresh one'; do
     grep -qF -- "$t" "$f" || fail records "run-records.md missing '$t'"
   done
+  # Finding 1's original defect must not come back: cleanup or phase done on a gate answer.
+  for t in 'Once the gate is answered, remove' 'set `phase` to `done` when none remain'; do
+    grep -qF -- "$t" "$f" && fail records "run-records.md contains forbidden '$t'"
+  done
+  return 0
 }
 
 check_skill_body() {

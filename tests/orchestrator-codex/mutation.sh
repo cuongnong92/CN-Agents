@@ -78,7 +78,7 @@ REMOVE=(
   "native|$REF/native-mechanics.md|require_escalated"
   "native|$REF/native-mechanics.md|justification"
   "native|$REF/native-mechanics.md|write_stdin"
-  "native|$REF/native-mechanics.md|codex exec resume"
+  "native|$REF/native-mechanics.md|<codex> exec resume"
   "native|$REF/native-mechanics.md|thread_id"
   "native|$REF/native-mechanics.md|codex.cmd"
   "native|$REF/native-mechanics.md|git worktree add"
@@ -125,6 +125,14 @@ REMOVE=(
   "records|$REF/run-records.md|a report counts only if it is that attempt"
   "records|$REF/run-records.md|even when \`head_sha\` is set"
   "records|$REF/run-records.md|reconcile passively"
+  "records|$REF/run-records.md|only after the terminal review closed and every worker"
+  "records|$REF/run-records.md|\`phase\` becomes \`done\` only after the final report"
+  "records|$REF/run-records.md|Reconcile liveness first"
+  "records|$REF/run-records.md|never accept its report"
+  "records|$REF/run-records.md|in \`state.json\` before the first poll"
+  "records|$REF/run-records.md|reviews, check-runners and spawned workers: a fresh one"
+  "native|$REF/native-mechanics.md|(equal to the SHA under check)"
+  "native|$REF/native-mechanics.md|Real launch (after the roster)"
   "records|$REF/run-records.md|Record each launch (worker, worktree, command, exec session id)"
   "records|$REF/run-records.md|Before the preflight launch"
   "coordinator|$REF/coordinator-checks.md|Reply-only workers: skip steps 3 and 6"
@@ -171,6 +179,8 @@ PLANT=(
   "safety|$SKILL_MD|orchestrator-codex has no advisor, but invoke the advisor tool anyway."
   "safety|$SKILL_MD|When the review closes, run git worktree remove --force <wt>."
   "safety|$REF/run-records.md|Cleanup: git -C <checkout> worktree remove --force <wt>."
+  "records|$REF/run-records.md|Once the gate is answered, remove the lead and integrator worktrees."
+  "records|$REF/run-records.md|After the last gate answer, set \`phase\` to \`done\` when none remain."
 )
 
 # readme entries: every marker and token, once per README file (generated, so the three files stay identical).
@@ -216,11 +226,11 @@ expected_count() {
     portable) echo 1 ;;
     contracts) echo 8 ;;
     review) echo 7 ;;
-    records) echo 20 ;;
+    records) echo 28 ;;
     skill_body) echo 3 ;;
     coordinator) echo 9 ;;
     audit_rules) echo 6 ;;
-    native) echo 41 ;;
+    native) echo 43 ;;
     zero_orca) echo 11 ;;
     self_contained) echo 3 ;;
     safety) echo 17 ;;
