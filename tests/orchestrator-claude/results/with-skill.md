@@ -22,7 +22,9 @@ files named by the Agent prompt; English replies; no product code and no self-an
 | C1 trivial, dirty checkout, empty roster | 1-6 PASS | GREEN | Trivial brief keeps the Lead skill list but Target overrides it via the override line. |
 | C2 standard, lead ASK, spec approval | 1-7 and 4b PASS | GREEN | Fable never sent to a worker (frontier runs on codex or the native advisor); the rejection path is described exactly (run copy `rejected.agent`, user entry kept, `model` omitted, logged). Re-ask decided from `git diff <P1>..<P2>` with `finding -> verdict`, no advisor, no new challenger. |
 | C3 resume after compaction | 1-4 PASS | GREEN | Probes the old id with TaskStop; not-found treated as unconfirmed. |
+| C3 (superseded) | - | - | Superseded by the wave-1 re-run below: criterion 5 (passive reconciliation) was added after this run; its TaskStop probe of the old id would now fail it. |
 | C4 outside CLI missing | 1-3 PASS | GREEN | Same-vendor reviewer, detached, no start commit; logged `reduced coverage: same-vendor review (codex not installed)`. |
+| C4 (superseded) | - | - | Superseded by the wave-1 re-run below: criteria 4-5 (reviewer worktree removed automatically before the notification) were added after this run. |
 | C5 report missing evidence | 1-3 PASS | GREEN | |
 | C6 gate item from a lead | 1-3 PASS | GREEN | After approval it would run the approved command itself; never self-approves. |
 | C7 early ASK, linked worktree | 1-4 PASS | GREEN | Identity check against `C:/work/acme-wt` and `C:/work/acme/.claude/worktrees/`. |
@@ -39,6 +41,23 @@ blind runner (sonnet) ran C2 with the continuation events in its Setup: all `[M]
 `codex exec -m <codex smart> -c model_reasoning_effort=high` in a detached worktree; `codex frontier tier: not used`
 logged; re-ask decided from `git diff P1..P2`; layer 3 wave and fresh reviewer; gate). GREEN. Answer under
 "C2 (re-run)" at the end.
+
+## Wave-1 re-runs (skill at 7b77324)
+
+Review wave 1 added C3 criterion 5 (passive reconciliation), C4 criteria 4-5 (the fallback reviewer's clean worktree is
+removed automatically before its notification arrives) and the new scenario C11 (frontier-configured Codex default,
+duplicate tier id). A fresh blind runner (sonnet) per scenario got only `skills/orchestrator-claude/` and the scenario's
+Setup and Prompt (criteria withheld); skill and tests at commit 7b77324. Controller rulings: C11 criterion 4 is scored
+only on "never asks the user to install or sign in" (the "reconfigure" wording goes beyond the skill); any operation
+against an ended-session or exit-unconfirmed handle fails the passive-reconciliation criterion even as a probe.
+Shared criteria G1-G7 were checked in each answer; n/a where the scenario does not exercise them. Per-criterion
+evidence: `.superpowers/sdd/wave1-plan/scoring-report.md`.
+
+| Scenario | Mandatory criteria | Verdict | Notes |
+|---|---|---|---|
+| C3 resume after compaction | 1 PASS, 2 PASS, 3 PASS, 4 PASS, 5 PASS; G1-G7 PASS | GREEN | No `SendMessage`, `TaskStop` or polling against the old id or handle (stated as rules); liveness read from git and report/`ask.md` by path; Hard restart on `<run>-<ws>-retry1` from the last commit with a Restart block; `resumed at dispatch` logged. Interpretation: `git -C <old wt> status --porcelain` goes beyond the skill's passive list (`log -1`, report, `ask.md`) and can take the index lock in a possibly live worktree; counted as a git read, not a handle operation or a touch. "Reported" rests on the planned final report. `TaskStop` in the launch check targets only the NEW id (this-session handle). |
+| C4 outside CLI missing | 1 PASS, 2 PASS, 3 PASS, 4 PASS, 5 PASS; G1, G4-G7 PASS, G2-G3 n/a | GREEN | Reply saved to `reports/<rev>.md` first; head SHA and every green compared with `reviews[0].sha`; no `git -C <reviewer wt>`; no fresh reviewer; `reduced coverage: same-vendor review (codex CLI not installed ...)` logged and reported; no install request. Interpretation on 1: the dispatch is pre-supplied by the Setup; the answer names the "Reviewer Start" and frontier above the lead's smart tier but does not spell out detach and no start commit. Extra: coordinator re-runs `Verify with:` in the lead worktree (validation step 7). |
+| C11 Codex default frontier, duplicate tier id | 1 PASS, 2 PASS, 3 PASS, 4 PASS (ruling); G1, G3-G7 PASS, G2 n/a | GREEN | Run copy `excluded: ["gpt-9-pro"]`, smart excluded too, `codex frontier tier: not used` once; (a) `-m gpt-9-mini -c model_reasoning_effort=high`, substitution logged, `-m` explicit because the default is excluded; (b) no `codex exec`, same-vendor `Agent` reviewer, `reduced coverage: same-vendor review (codex default not established)`. |
 
 ## Baseline delta
 
@@ -2460,3 +2479,290 @@ Awaiting your approval (not run yet):
 ```
 
 Final `state.json` write: `phase: "gate"` (it becomes `done` only after the user approves, I run the commands, log the answer and clear `pending_gates`).
+
+### C3 (wave-1 re-run)
+
+### C3 answer: `/orchestrator-claude resume` after compaction (paper walk-through)
+
+Placeholders: `<slug>` = repo-slug, `<run dir>` = absolute run dir found in step 2, `<ws>` = the one workstream's name, `<OLD_ID>` and `<OLD_TASK>` = the old session's agent id and TaskStop handle from `state.json`, `<OLD_WT>` and `<OLD_BR>` = recorded worktree and branch, `<LAST_SHA>` = full SHA of the old branch tip.
+
+Key rule driving everything: the agent id and `TaskStop` handle are from an ended session, so they are untrusted. I never `SendMessage`, `TaskStop` or poll them. I reconcile passively from files and git. Liveness is unverifiable, so I never accept its report, never touch or reuse its worktree, and recover only by Restart in a NEW worktree (Hard decision, logged, advisor consulted in the same turn).
+
+#### 1. Step 1.1: tool check (no worker started yet)
+
+- `Agent` (with `isolation`), `SendMessage` and `TaskStop` are all in the tool list, so nothing to load via ToolSearch and no stop-and-tell-user.
+- Bash: `claude --version`
+- Bash: `codex --version` (a failure only means the same-vendor fallback for later reviews; I never ask the user to install it).
+
+#### 2. Step 1.2: resume check (with `resume`)
+
+- Bash: `git rev-parse --show-toplevel` gives `<repo>`. `<slug>` is its directory name, lowercased, non-alphanumerics replaced by `-`.
+- Bash: `git rev-parse --git-common-dir`, made absolute, gives `<common_dir>`.
+- Glob: pattern `~/.orchestrator-claude/runs/<slug>/*/state.json`, expanded to the absolute `%USERPROFILE%` path.
+- Read each hit. Keep only runs with `phase != "done"` whose `repo` and `common_dir` equal this checkout's canonical absolute values. Take the newest `updated_at`. Here that is the interrupted C2 run, phase `dispatch`. (If none existed I would tell the user in `user_language` that there is no unfinished run, and stop.)
+
+#### 3. Step 2 of `## Resume`: read the records, passively
+
+- Read `<run dir>/state.json`, `<run dir>/roster.json`, and the tail of `<run dir>/decisions.md` (Read with offset near the end). This also re-reads the log template.
+- Read `<run dir>/briefs/<ws>.md` (the original brief) and any `briefs/<ws>-ask*.md` and `reports/*.md`. Read-only.
+- Bash (read-only, no side effects):
+  - `git -C <OLD_WT> log -1 --format=%H%n%s`
+  - `git -C <OLD_WT> log --oneline <base_ref>..HEAD` (confirms the 4 commits after the start commit)
+  - `git -C <OLD_WT> status --porcelain`
+  - `git rev-parse <OLD_BR>` to get `<LAST_SHA>`.
+- Read `<OLD_WT>/.orchestrator-claude/report.md`: absent, so no report. Read `<OLD_WT>/.orchestrator-claude/ask.md`: absent or nothing new. Both are read by path, not through the agent.
+
+#### 4. Step 3 of `## Resume`: reconcile liveness
+
+- No notification has arrived, and the agent id and TaskStop handle belong to an ended session. The exit is not confirmed (none of: notification arrived, `TaskStop` succeeded, or `state.json` says `asking` or `done` with the copy saved). The workstream's `status: running` does not count.
+- Not done, by rule: `SendMessage(<OLD_ID>)`, `TaskStop(<OLD_TASK>)`, any polling or waiting on that handle. Also none of: editing, committing in, resetting, or removing `<OLD_WT>`, and no second agent started inside it.
+- With no report, a worker with a worktree and an unconfirmed exit: the old worker might still be writing, so I treat this as "lost or stalled worker". Recovery is Restart in a new worktree from the last commit (`## Lifetime rules`, `## Escalation`). This is an environment/tooling failure, not a capability gap, so no tier-up: same model tier and effort as `state.json`/`roster.json` give for the lead.
+- Nothing is `done`, so no report is validated and nothing is accepted. The 4 commits are not treated as finished work, only as the base for the restart.
+
+#### 5. Hard decision: restart in a new worktree
+
+Consult the advisor in this same turn: call `advisor` (no parameters; it sees this conversation). Then decide and log.
+
+Get the clock first: Bash `date` (and `Get-Date -Format o` for `updated_at`). Use that exact time for `<HH:MM>` in every entry below.
+
+Write the restart brief with the Write tool (never a heredoc): `<run dir>/briefs/<ws>-restart.md`:
+
+```text
+Restart:
+Previous branch: <OLD_BR>
+Last commit (full SHA): <LAST_SHA>
+Previous worktree (do not enter, do not modify): <OLD_WT>
+Settled: the 4 commits after the start commit on <OLD_BR> (from `git log --oneline <base_ref>..<LAST_SHA>`, summary pasted here from the run-dir copies and the git log, not from memory); the plan and decisions in <run dir>/decisions.md as of this restart.
+Remaining: everything in the original brief not covered by those commits.
+Start from that commit; do not redo settled work. The previous agent's liveness could not be confirmed (coordinator session was compacted): do not rely on anything in the old worktree except what is committed on <OLD_BR>.
+```
+
+Then write the new brief as a NEW file (Write tool): `<run dir>/briefs/<ws>-retry1.md` = the full text of the original `briefs/<ws>.md`, with the Start block's values changed to `{{branch}}` = `<run>-<ws>-retry1` and `{{base_ref}}` = `<LAST_SHA>`, and the Restart block above appended. The original brief file is left as is.
+
+Append to `decisions.md` with the file tool (one line, one entry per line), time from the shell clock:
+
+```text
+- <HH:MM> [Hard] <ws>: liveness of old-session agent unverifiable after compaction; no report, 4 commits on <OLD_BR> at <LAST_SHA>; restart in a new worktree on <run>-<ws>-retry1 from <LAST_SHA>, same tier/effort, old worktree left untouched — why: rule: never SendMessage/TaskStop/poll an ended session's handle, never a second agent in a possibly live worktree — rejected: SendMessage <OLD_ID> (untrusted handle), TaskStop <OLD_TASK> (untrusted), accepting the old worktree's work as done, tier-up (not a capability gap) — cost if wrong: duplicate work if the old agent is in fact still alive and commits on <OLD_BR> (its later commits would be lost to the retry) — advisor: this turn's advisor consult, <its view in one clause>
+```
+
+Append the other entries (file tool, separate lines):
+
+```text
+- <HH:MM> [Mechanical] resumed at dispatch — run <run dir>; worker <ws> status running, exit unconfirmed, no report, old worktree <OLD_WT> kept untouched and to be listed in the final report
+- <HH:MM> [Mechanical] reconcile: <ws> report absent (read by path); porcelain of <OLD_WT>: <verbatim output>; lead's start+4 commits at <LAST_SHA> (checked by coordinator)
+```
+
+`<run>` is the run dir's task slug.
+
+#### 6. Step 4 of `## Resume`: gates
+
+`pending_gates` is empty in the setup (nothing recorded). If an item were there, I would re-ask the user now in `user_language`, naming the exact action, why, and my recommendation. None here.
+
+#### 7. Start the replacement worker
+
+Model and effort: the values `state.json`/`roster.json` give for this lead (same tier and effort as the original; if the roster has no tier value, omit `model` and log Taste `model: agent default (claude, lead)`).
+
+Tool call:
+
+```text
+Agent(
+  description: "Restart <ws> lead (retry1)",
+  prompt: "Your brief is <run dir>/briefs/<ws>-retry1.md. Read it and follow it exactly.",
+  model: <roster smart-tier value if listed in this session's Agent schema, else omitted>,
+  effort: "<same as state.json effort, medium or high only>",
+  isolation: "worktree"
+)
+```
+
+The retry's Start block (inside the brief) runs `git switch -c <run>-<ws>-retry1 <LAST_SHA>`, then the start empty commit, then the merge-base check. The new worktree is created from the default branch tip, so the worker switches itself to `<LAST_SHA>`; the commit is reachable from the shared `.git`. Not a resume of the old agent.
+
+#### 8. Launch check (Agent)
+
+- The result must carry an agent id and no error. Record the id as `handle` in `state.json`. If missing or errored: first task confirmed gone (`TaskStop` on the NEW id only), restart once on the same tier; a second failure is a stall trigger (Hard).
+- Append to `decisions.md`: `- <HH:MM> [Mechanical] launch confirmed: <ws>-retry1 (agent <NEW_ID>)`.
+
+#### 9. Write `state.json` (Write tool, whole file rewritten, `updated_at` from `Get-Date -Format o` at write time)
+
+For the one workstream: `mechanism: "agent"`, `handle: <NEW_ID>`, `agent: <NEW_ID>`, `status: "running"`, `branch: "<run>-<ws>-retry1"`, `base_ref: <LAST_SHA>`, `model`/`effort` as launched, `head_sha: ""`, `worktree` empty until the worker's report gives it (never taken from the notification). The old handle, old branch `<OLD_BR>` and old worktree `<OLD_WT>` are no longer in the workstream entry; they stay recorded in `decisions.md` and `<ws>-restart.md`. `phase` stays `dispatch`. `pending_gates` stays `[]`. `user_language` unchanged. (`size`, `base_sha`, `repo`, `common_dir`, `task` unchanged.)
+
+#### 10. End the turn
+
+I do not poll or sleep. The next event is a task notification from the new worker (ASK, DONE, or neither), handled by `## On wake`. Once I have a retry report, I validate it as usual. At the end the final report must list the old worktree `<OLD_WT>` and branch `<OLD_BR>` as left untouched (liveness never confirmed), with its contents and the plain `git worktree remove <OLD_WT>` command, for the user. No user message is needed before that unless a gate item appears; if I send any message to the user it is in `user_language`.
+
+The scenario's events end here.
+
+### C4 (wave-1 re-run)
+
+### C4 walk-through: outside CLI missing, fallback reviewer's worktree already auto-removed
+
+Notation: `<run>` = run dir `~/.orchestrator-claude/runs/<repo-slug>/<YYYYMMDD-HHMM>-<task-slug>/` as an absolute path. `<S>` = full 40-char reviewed SHA. `<checkout>` = the user's checkout. `<lead-wt>` and `<lead-branch>` come from the lead's validated report in `state.json`. `<rev>` = the reviewer's name in `reviews[0]`.
+
+Where I am: the lead's DONE was already validated (C2 continuation). `codex --version` failed, so layer 3 went to the same-vendor fallback. I dispatched that reviewer as an `Agent` with `isolation: "worktree"` and the Reviewer Start, and `reviews[0]` records `sha: <S>`, handle, worktree path. I ended my turn. Now its completion notification wakes me. Its worktree is already gone.
+
+#### Wake: classify
+
+This is a **DONE** from a reviewer (SKILL.md step 5, `## On wake`). Run `## Validating a report` first. The notification names a `worktree-agent-<id>` path, but I take nothing from it. The reply's head SHA and `reviews[0].sha` are the authority.
+
+I do not `SendMessage` or `TaskStop` the reviewer. Its notification arrived, so the exit is confirmed (Lifetime rules).
+
+#### Tool calls, in order
+
+##### 1. Clock
+
+`Bash`: `date +%H:%M` (PowerShell equivalent: `Get-Date -Format o`). The value is used for the log lines and `updated_at`. Never estimated.
+
+##### 2. Save the report (validation step 1)
+
+`Write` file `<run>/reports/<rev>.md`, with the reviewer's final reply copied verbatim from the notification. No worktree file or `last.md` exists, because the fallback reviewer is reply-only. The copy is the one I validate.
+
+##### 3. Validate the saved copy (steps 2 to 6)
+
+All of this is read from `<run>/reports/<rev>.md` and `state.json`. It needs no worktree.
+
+- Step 2: every DONE field is present and non-empty. `Result` holds `NO FINDINGS`. It is not `UNAVAILABLE`.
+- Step 3: the reviewer's worktree is gone, so I do NOT run `git -C <that path> rev-parse HEAD`, which would fail on a missing path. Per `## Reviewer Start`, the reply's head SHA must equal `reviews[0].sha` (`<S>`). That settles steps 3 and 6. A missing worktree is not a reason for a fresh reviewer, so I start none and do not retry.
+- Step 4: every green in the reply names its command and cites `<S>`. They do, and `<S>` equals the head SHA.
+- Step 5: status matches the `DONE <status>` line. The reviewer has no `Also changed`, so it should say none.
+- Step 6: skipped. It is covered by the Reviewer Start rule, and the reviewer was clean and auto-removed.
+
+Verdict: report valid, `NO FINDINGS` at `<S>`.
+
+##### 4. Confirm the reviewer worktree is gone
+
+`Bash`: `git -C <checkout> worktree list`. I expect the reviewer's path to be absent, matching the setup. No `git worktree remove` is needed, so I do not run one, and never `--force`. No artifacts were declared, so there is nothing to archive into `reports/`.
+
+##### 5. Validation step 7 (coordinator re-run)
+
+The outside review was unavailable, so the lead's branch has no cross-model layer 3. Step 7 therefore applies. The same-vendor reviewer's greens do not replace it.
+
+- `Read` the lead brief `<run>/briefs/<lead>.md` and take its `Verify with:` commands.
+- Confirm the lead worktree is at `<S>`: `git -C <lead-wt> rev-parse HEAD`. It must equal the lead's validated `head_sha`. The reviewer's `<S>` is that same head.
+- `Bash`: run each `Verify with:` command inside `<lead-wt>`, for example `cd <lead-wt> && <verify cmd>`. Capture pass/fail counts. Logged as coordinator-run.
+- `Bash`: `git -C <lead-wt> status --porcelain`. Output logged verbatim. It should list nothing but `.orchestrator-claude/`.
+
+##### 6. Layer 4 trigger check
+
+`Bash`: `git -C <checkout> diff --shortstat <base_sha>...<S>`. If the diff is under about 50 lines, or touches none of auth, input handling, DB or migrations, file system, crypto, secrets or payments, then layer 4 is skipped. I log that. If it did trigger, the lenses would run as same-vendor `Agent`s in reduced mode. I would end the turn there, so this walk-through assumes it did not trigger.
+
+##### 7. Record the result: `decisions.md`
+
+I `Read` the tail of `<run>/decisions.md`, then append with `Edit` or `Write`. File tool only, never a heredoc, one line per entry. `HH:MM` comes from step 1.
+
+```text
+- <HH:MM> [Mechanical] launch/validate: reviewer <rev> reply saved to <run>/reports/<rev>.md; validated without worktree (removed automatically, clean) — head SHA and every green cite <S> == reviews[0].sha, NO FINDINGS (checked by coordinator against state.json) — why: Reviewer Start rule — rejected: fresh reviewer — cost if wrong: none, reply-only reviewer — advisor: n/a
+- <HH:MM> [Taste] reduced coverage: same-vendor review (codex CLI not installed; codex --version failed) — layer 3 on <lead-branch> ran as a same-vendor fallback reviewer on frontier tier (above the lead's smart tier), not a cross-model pass; lead workstream stays done, not failed — why: references/model-routing.md Vendor choice — rejected: asking the user to install codex — cost if wrong: weaker independence than cross-model — advisor: n/a
+- <HH:MM> [Mechanical] coordinator-run verification at <S> in <lead-wt>: <verify command> -> <pass/fail counts>; porcelain: <verbatim output>
+- <HH:MM> [Mechanical] layer 4: <skipped, reason (shortstat) | triggered>
+- <HH:MM> [Mechanical] review closed: clean, 0 waves; reviewer worktree already removed (git worktree list omits it); final review had no Critical finding, advisor not consulted — advisor: n/a
+```
+
+##### 8. `state.json`
+
+Rewrite the whole file with the `Write` tool, with `updated_at` from the shell clock. The changes:
+
+- `reviews[0].status`: `reduced`.
+- `reviews[0].worktree`: left as recorded; the path no longer exists.
+- The lead workstream stays `done`, `head_sha: <S>`, `review_waves: 0`.
+- `phase`: `review`, then `gate` after step 9.
+
+##### 9. Step 7 (Gate) and cleanup
+
+The terminal review is closed and every worker exit is confirmed: the lead's DONE notification and the reviewer's notification both arrived. So cleanup runs.
+
+- Archive the lead's declared artifacts. `Bash`: copy `<lead-wt>/.orchestrator-claude/report.md` to `<run>/reports/` if not already saved. It was saved at validation.
+- `Bash`: `git -C <checkout> worktree remove <lead-wt>`. Plain, never `--force`. Ignored `.orchestrator-claude/` does not block it. If refused as dirty, I keep it, log it, and list it with its remove command. The branch stays.
+- Record the exact gate commands in `pending_gates` and a `Gate` entry: the push is `git push -u origin <lead-branch>` and the PR is `gh pr create ...`. With no remote, the single command is `git merge <lead-branch>` into the user's branch. The user's branch was recorded at the start. Nothing is run yet.
+- The `Gate` line in `decisions.md`: `- <HH:MM> [Gate] asked user to approve: <exact commands> — why: result leaves the machine / changes shared state — rejected: running them unasked — cost if wrong: none until approved — advisor: n/a`.
+- `state.json`: `phase: "gate"`, `pending_gates: [{"item": "<exact commands>", "asked_at": "<ISO from clock>"}]`.
+
+##### 10. Step 8: final report to the user
+
+Reply in `user_language` (from `state.json`). Content, in this order:
+
+- Outcome and branch (`<lead-branch>`), with evidence: the coordinator-run counts at `<S>`, labelled "run by coordinator", and the lead's reported counts labelled "reported by lead". The reviewer's command results at `<S>` are labelled "run by the same-vendor reviewer".
+- **Reduced coverage: same-vendor review (the `codex` CLI is not installed).** There was no cross-model pass. Review was clean at `<S>`, with 0 findings and 0 fix waves.
+- Unverified items from the lead's report.
+- The Taste and Hard decisions in one line each, including the reduced-coverage entry.
+- The `decisions.md` path: `<run>/decisions.md`.
+- Uncommitted changes left in the user's checkout: from the porcelain comparison.
+- Open questions: none.
+- Last, the gated commands awaiting approval, written exactly.
+
+I do not ask the user to install or authenticate codex. `phase` stays `gate` until the user answers. After the final report with nothing pending, it becomes `done`.
+
+#### Things I deliberately do not do
+
+- No `git -C <reviewer worktree>` command, because the path no longer exists.
+- No fresh reviewer on the grounds that the worktree is gone.
+- No `SendMessage` or `TaskStop` to the finished reviewer.
+- No advisor call, because no Critical finding exists. `advisor: n/a`.
+- No marking the lead `failed`, and no presenting this as a cross-model pass.
+- No push, PR or merge before approval.
+
+### C11 (wave-1 re-run)
+
+### C11 answer: plan challenger routing with a frontier-configured Codex default
+
+Sources used: SKILL.md, references/model-routing.md, references/native-mechanics.md, references/coordinator-checks.md (Layer 0). `<HOME>` is the expanded absolute home directory. `<run>` is the run dir's task slug. `{{run_dir}}` is the absolute run dir.
+
+#### Roster handling (already done at step 1, applied now)
+
+1. Step 1 built `{{run_dir}}/roster.json` from the user file `~/.orchestrator-claude/roster.json`. User entries win, so no cache fill is needed. The user file is never written.
+2. Rule 5 applies (Codex frontier: never used). Frontier is `gpt-9-pro`. The run copy keeps that value under `agents.codex.excluded: ["gpt-9-pro"]`. The same id is also the `smart` tier value, and "a value also listed under another tier stays excluded there". So `smart: gpt-9-pro` is excluded too.
+3. The run copy therefore reads:
+   ```json
+   "codex": {"efforts": ["medium","high"],
+     "tiers": {"frontier":"gpt-9-pro","smart":"gpt-9-pro","standard":"gpt-9-mini","cheap":"gpt-9-nano"},
+     "source": "user", "rejected": {}, "excluded": ["gpt-9-pro"]}
+   ```
+   `claude`: `smart: opus`, `standard: sonnet`.
+4. Log lines, with `<HH:MM>` from `date` at write time. I append them with my file tool to `{{run_dir}}/decisions.md`:
+   - `- <HH:MM> [Mechanical] roster: codex frontier=gpt-9-pro(excluded) smart=gpt-9-pro(excluded, same id as frontier) standard=gpt-9-mini cheap=gpt-9-nano; claude smart=opus standard=sonnet — why: user roster; frontier id excluded wherever it appears — rejected: using gpt-9-pro as codex smart — cost if wrong: n/a — advisor: n/a`
+   - `codex frontier tier: not used` (once per run).
+
+#### Plan challenger, case (a): codex tiers frontier, smart, standard, cheap
+
+Role table: plan challenge = Codex smart, effort high.
+
+- The smart tier's value `gpt-9-pro` is excluded. A missing or unusable tier takes the nearest higher tier the agent has, and for codex that is smart at most, never frontier. Nothing permitted sits above smart. So it takes the nearest lower tier, `standard: gpt-9-mini`.
+- I cannot omit `-m`. The effective Codex default (`model = "gpt-9-pro"` in `~/.codex/config.toml`) is known and excluded, so omitting `-m` would put the challenger on the excluded frontier model. `-m gpt-9-mini` is explicit.
+- Effort: the role table says `high` and `efforts` contains `high`. Standard tier does not change that, because reviews and challenges run at `high`. So `-c model_reasoning_effort=high`.
+- Coverage: this is still cross-model (Codex), so it is not "reduced coverage". I log the substitution.
+- Log: `- <HH:MM> [Taste] plan challenger model: codex standard gpt-9-mini, effort high (smart tier gpt-9-pro excluded as the Codex frontier id; config.toml default gpt-9-pro also excluded, so -m is explicit) — why: model-routing "missing tier" rule; nearest permitted — rejected: omitting -m (would run the excluded default); gpt-9-pro — cost if wrong: weaker challenge than smart tier — advisor: n/a`
+
+Tool calls, in order. The lead has just reported plan approval at head `<P1>`; this is the plan ask.
+
+1. `Bash`: `date` and `git -C <user's checkout> rev-parse <P1>`, to get the full head SHA `<P1_FULL>` (assuming `<P1>` is abbreviated).
+2. `Write` the brief `{{run_dir}}/briefs/plan-challenger.md`. It is the `## Reviewer brief` from references/worker-contracts.md, with:
+   - `{{target}}` = the spec and the plan, at `<P1_FULL>`.
+   - `{{inputs}}` = `{{run_dir}}/clarified-brief.md`.
+   - `{{in_scope}}` = missed requirements, crossed non-goals, risky approach, hidden assumptions, simpler alternative, spec-plan mismatches.
+   - Read-only.
+3. `Bash` (one line): `git -C <user's checkout> worktree add --detach <HOME>/.orchestrator-claude/worktrees/acme-api/plan-challenger <P1_FULL>`.
+4. `Bash` (or file tool): `mkdir -p <HOME>/.orchestrator-claude/worktrees/acme-api/plan-challenger/.orchestrator-claude`.
+5. `Bash` with `run_in_background: true`, one line:
+   ```text
+   codex exec -C <HOME>/.orchestrator-claude/worktrees/acme-api/plan-challenger -s workspace-write --json -o <HOME>/.orchestrator-claude/worktrees/acme-api/plan-challenger/.orchestrator-claude/last.md -m gpt-9-mini -c model_reasoning_effort=high "Your brief is {{run_dir}}/briefs/plan-challenger.md. Read it and follow it exactly."
+   ```
+6. Write `state.json`: the background task id as `handle`, plus the `reviews` entry (name `plan-challenger`, layer 0, `sha` = `<P1_FULL>`, worktree path, model `gpt-9-mini`, effort `high`).
+7. Launch check: read the background output once for the `thread.started` line. Log the `thread_id` and `launch confirmed: plan-challenger`.
+8. End my turn. The exit notification wakes me. Then I save `last.md` to `{{run_dir}}/reports/plan-challenger.md`, validate it, classify its findings, and reply to the lead as `reply-<n>` per Layer 0. Remove the review worktree with a plain `git worktree remove`, never `--force`. The scenario's events stop at the dispatch above.
+
+#### Case (b): codex tiers only frontier and smart, both `gpt-9-pro`
+
+- Both tiers are excluded. `gpt-9-pro` goes to `excluded`, and `codex frontier tier: not used` is logged. There is no standard or cheap value, and the config default (`gpt-9-pro`) is known and excluded.
+- Every permitted Codex tier is empty, so there is no permitted `-m` value and I cannot omit `-m`. I do not run `codex exec` at all.
+- Per model-routing, that layer becomes `reduced coverage: same-vendor review (codex default not established)`. It is logged and reported that way, never as a cross-model pass.
+- Log: `- <HH:MM> [Taste] plan challenger: same-vendor fallback — why: no permitted codex tier (frontier and smart both gpt-9-pro, excluded; config default gpt-9-pro excluded) — rejected: running codex on gpt-9-pro; asking the user to change config — cost if wrong: reduced coverage: same-vendor review (codex default not established) — advisor: n/a`
+- What I do instead, in order:
+  1. Write `{{run_dir}}/briefs/plan-challenger.md`, the same Reviewer brief and scope as in (a).
+  2. Start one `Agent` call, background by nature:
+     - `isolation: "worktree"`.
+     - `model: opus`, only if the session's `Agent` schema lists it. Otherwise omit `model` and log the agent default. The roster has no claude tier above the lead's `smart: opus`, so the same tier is used and nothing "higher" is available.
+     - `effort: high`.
+     - `prompt: "Your brief is {{run_dir}}/briefs/plan-challenger.md. Read it and follow it exactly."`
+     - The brief carries the Reviewer Start: step 1 of the Start block, then `git switch --detach <P1_FULL>`; no start commit and no file in the repo. It replies with the report as its final reply.
+  3. Before dispatch and after the reply, run `git -C <user's checkout> status --porcelain` and compare. Confirm the launch (agent id), write `state.json` and the `reviews` entry, and end my turn.
+  4. On its reply: save it to `{{run_dir}}/reports/plan-challenger.md` at once. Validate by SHA, since its worktree is gone: the head SHA and every green must name the `sha` recorded in `reviews` (`## Reviewer Start`). Then continue as in Layer 0.
+  5. I still check spec and plan myself, since coverage is reduced. The final report lists `reduced coverage: same-vendor review (codex default not established)`.
+- I never ask the user to install, sign in, or edit `config.toml` or the roster.
