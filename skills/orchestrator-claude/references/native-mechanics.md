@@ -22,6 +22,7 @@ No agent teams, no `isolation: "remote"`, no cloud sessions, and no standing per
 Prompt, always: "Your brief is `<absolute brief path>`. Read it and follow it exactly." Briefs live in the run dir; workers never write there. Pass `model` only when the roster run copy gives a value the session's own `Agent` schema lists, `effort` per `references/model-routing.md`. Start several ready workers with several `Agent` calls in one message.
 
 - Writers (lead, integrator): `isolation: "worktree"`. The worktree is created at `<main checkout>/.claude/worktrees/agent-<id>` on branch `worktree-agent-<id>`, where the main checkout is the parent of `git rev-parse --git-common-dir`, even when you run in a linked worktree. It starts at the default branch tip, not at your HEAD, so the worker switches to the base SHA itself (Start block). A worktree with a clean status and no new commits is removed with its branch as soon as the turn ends, which is why the start commit comes before anything else, an early ASK included. Kept worktrees can be swept after `cleanupPeriodDays`; branches live in the common `.git`.
+- An advisor-fallback consult replies in a later turn: record the pending Hard decision in `reviews` (`of`: the decision) and the log; decide in the turn its reply arrives.
 - Read-only workers that run no checks (specialist, research, advisor fallback, ChatGPT delegate): no isolation. They start in the user's checkout, and `cd` does not persist between their Bash calls, so they read by absolute path and finish with a reply only (no report file). Run `git -C <user's checkout> status --porcelain` before the dispatch and after the reply and compare them, ignoring `.claude/worktrees/`. Any other difference (the user may edit their own checkout mid-run) is logged verbatim, named in the final report, and a Hard decision; not an automatic stop.
 - Workers that run checks get a worktree: writers as above, reviewers per `## Reviewer Start` below or the outside agent.
 
@@ -45,11 +46,11 @@ Step 1 keeps a writer out of the user's checkout; step 3 keeps the worktree aliv
 
 ## Reviewer Start
 
-Same-vendor fallback reviewers (an `Agent` with `isolation: "worktree"`): step 1 of the Start block, then `git switch --detach {{head_sha}}`; no start commit, no file in the repo. The report is the final reply, saved by you at once; its worktree is removed after it ends (clean, no commits), which is fine.
+Same-vendor fallback reviewers (an `Agent` with `isolation: "worktree"`): step 1 of the Start block, then `git switch --detach {{head_sha}}`; no start commit, no file in the repo. The report is the final reply, saved by you at once; its worktree is removed after it ends (clean, no commits). Then validate it without the worktree: its reply's head SHA and every green must name the `sha` recorded in `reviews`; that settles validation steps 3 and 6, and is never a reason for a fresh reviewer.
 
 ## Re-entry line
 
-Every `SendMessage` to a worker opens with:
+Every `SendMessage` to a worker with a worktree opens with:
 
 ```text
 Before anything else: run `pwd` and `git branch --show-current`; they must be <worktree> and <branch>. If not, do nothing else and reply with an ASK.
@@ -74,11 +75,11 @@ codex exec -C <wt> -s workspace-write --json -o <wt>/.orchestrator-claude/last.m
 ```
 
 - `<wt>` is `~/.orchestrator-claude/worktrees/<repo-slug>/<name>`, expanded to an absolute long path from the home directory; never under the OS temp dir.
-- Omit `-m` when the run copy has no codex value for the tier (agent default); `-c` carries the effort (`references/model-routing.md`).
+- `-m` and `-c` (effort) per `references/model-routing.md`; omit `-m` only when it allows (never onto the excluded Codex frontier value).
 - `-s workspace-write` with `-C <wt>` confines the reviewer's writes (tool caches) to the review worktree.
 - The background command's stdout is the event stream: its first line is `thread.started` with a `thread_id`. `last.md` holds only the final message.
 - Create `<wt>/.orchestrator-claude/` before the run (any shell or your file tool). The exit notification wakes you: save `last.md` to `{{run_dir}}/reports/<name>.md` at once.
-- When the review closes: `git -C <user's checkout> worktree remove --force <wt>` (a worktree this run created).
+- When the review closes: cleanup per `references/review-and-parallel.md` (plain `git worktree remove`, never `--force`).
 
 ## Waiting
 

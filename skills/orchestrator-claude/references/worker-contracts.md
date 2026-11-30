@@ -1,6 +1,6 @@
 # Worker contracts
 
-Write each brief to `{{run_dir}}/briefs/<name>.md`; the worker's prompt names only that file. Paths are absolute (expand `~`). Never paste chat history: inputs are file paths.
+Write each brief to `{{run_dir}}/briefs/<name>.md`; the worker's prompt names only that file. Paths are absolute. Never paste chat history: inputs are file paths.
 
 Placeholders: `{{run_dir}}`, `{{role}}`, `{{skills}}`, `{{target}}`, `{{acceptance}}` (3 bullets or fewer), `{{in_scope}}`, `{{out_of_scope}}`, `{{inputs}}`, `{{verify_cmds}}`, `{{report_path}}` (always `.orchestrator-claude/report.md` in a writer's worktree), `{{base_ref}}` (full SHA), and the Start block's (`references/native-mechanics.md`). Every brief ends with the Shared block, then the fenced text of `## ASK block` and `## DONE report`.
 
@@ -18,8 +18,9 @@ Rules:
   worktrees this run did not create, rewriting history outside this run's own unpushed
   branches, force-push, real DB or external data;
   not gated: tracked-file removal on your branch, DBs this run created).
-- Ask: an ASK ends your turn. Before it, finish and commit all unblocked work and put long
-  context in .orchestrator-claude/ask.md. Spec and plan approvals and gate items stop at once.
+- Ask: an ASK ends your turn. Writers first finish and commit all unblocked work and put long
+  context in .orchestrator-claude/ask.md; reply-only workers (no worktree) keep it in the ASK
+  and write no file. Spec and plan approvals and gate items stop at once.
 - Finish (writers): {{report_path}} (in your worktree, never committed; first make sure
   .orchestrator-claude/ is a line of info/exclude under `git rev-parse --git-common-dir`)
   holds the DONE fields, each non-empty ("none" if nothing), updated in place, keeping
@@ -100,7 +101,7 @@ Stop after SDD's final review and finish with the DONE block. Never run
 superpowers:finishing-a-development-branch (its menu merges, opens PRs and discards).
 ```
 
-Variants: trivial and small leads name skipped steps in `{{target}}`; the integrator's per `## Integration` in `references/review-and-parallel.md`.
+Variants: trivial and small leads name skipped steps in `{{target}}`; the integrator's: `references/review-and-parallel.md`.
 
 ## Specialist brief
 

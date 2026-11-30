@@ -1,33 +1,20 @@
 # Run records
 
-What the coordinator writes for every run, the lifetime rules for workers, and how a new session resumes a run.
-
 ## Run directory
 
 `~/.orchestrator-claude/runs/<repo-slug>/<YYYYMMDD-HHMM>-<task-slug>/` (this is `{{run_dir}}` in the briefs, `<run dir>` elsewhere). On Windows `~` is `%USERPROFILE%`; use the absolute path everywhere.
 
 - `<repo-slug>`: the repo's top-level directory name, lowercased, non-alphanumerics replaced by `-`.
 - `<task-slug>`: 3 to 6 English words from the request (translate a non-English one), same rule; it becomes branch names (`<run>`).
+- A directory that already exists gets `-2`, `-3`, ... appended; never reuse one.
 
-Contents:
+Contents: `decisions.md` (the log), `state.json` (run state), `roster.json` (the roster run copy, `references/model-routing.md`), `briefs/` (every brief, reply, fix-up, restart and wave message as sent, ASK copies `<name>-ask<n>.md`), `reports/` (saved reports `<name>.md`, archived artifacts), and `docs-drafts/`, `frontier.md`, `clarified-brief.md` (`references/research-and-clarify.md`), `contract-base.txt` (DAG).
 
-| Path | Holds |
-|---|---|
-| `decisions.md` | The decision log (format below). |
-| `state.json` | Run state for resume (schema below). |
-| `roster.json` | The run copy of the roster (`references/model-routing.md`). |
-| `briefs/` | Every worker brief, reply, fix-up, restart and review-wave message, as sent, and each ASK copy (`<name>-ask<n>.md`). |
-| `reports/` | The saved report per worker (`<name>.md`). |
-| `docs-drafts/` | Glossary and ADR drafts (`references/research-and-clarify.md`, `## 6. Docs drafts`). |
-| `frontier.md` | Every self-grill frontier round, with each question's route. |
-| `clarified-brief.md` | The research and clarify outcome. |
-| `contract-base.txt` | DAG runs: the frozen contract head SHA. |
-
-Create the directory, `decisions.md`, `state.json` and `<run dir>/roster.json` at step 1 (Start), before any worker starts; the run dir is the run (no separate run id). Write every run record and brief with your file-writing tool, never with a heredoc or a script fed by one. Workers never write into the run dir.
+Create the directory, `decisions.md`, `state.json` and `<run dir>/roster.json` at step 1 (Start), before any worker, and add a `.orchestrator-claude/` line to `<git common dir>/info/exclude` (writers also do at Finish). Write every run record and brief with your file-writing tool, never with a heredoc or a script fed by one. Workers never write into the run dir.
 
 ## decisions.md
 
-One line per entry, appended in time order, in the template under `## Log` in SKILL.md: shell-clock times, written with your file tool (rewrite or Edit). Re-read that template after a compaction or resume.
+One line per entry, appended in time order, in the template under `## Log` in SKILL.md: shell-clock times, written with your file tool. Re-read that template after a compaction or resume.
 
 - Mechanical entries are optional; Taste, Hard and Gate entries are required.
 - Hard entries name the advisor consult made in the same turn (or the advisor-fallback worker's report) and its view; earlier or conditional advice does not count, except where `## Advisor caps` (`references/coordinator-checks.md`) lets you skip it: log `advisor: n/a`.
@@ -37,53 +24,52 @@ One line per entry, appended in time order, in the template under `## Log` in SK
 ## state.json
 
 ```json
-{"repo": "", "task": "", "user_language": "", "phase": "recon|clarify|dispatch|review|integrate|gate|done",
+{"repo": "", "common_dir": "", "task": "", "user_language": "", "phase": "recon|clarify|dispatch|review|integrate|gate|done",
  "size": "trivial|small|standard|large|research", "base_sha": "",
  "workstreams": [{"name": "", "mechanism": "", "handle": "", "agent": "", "model": "", "effort": "",
    "branch": "", "worktree": "", "base_ref": "", "deps": [], "head_sha": "",
    "status": "pending|running|asking|done|failed|parked", "review_waves": 0}],
- "reviews": [{"name": "", "mechanism": "", "handle": "", "of": "", "worktree": "",
+ "reviews": [{"name": "", "mechanism": "", "handle": "", "of": "", "sha": "", "worktree": "",
    "status": "running|done|unavailable|reduced", "workstream": "", "fixed_by": ""}],
  "pending_gates": [{"item": "", "asked_at": ""}], "updated_at": ""}
 ```
 
 Field notes:
 
-- `repo`: absolute path of the user's checkout. `task`: the user's request, one line. `user_language`: the language of that request (e.g. `en`, `ja`); every message to the user uses it, after a resume too.
-- `mechanism`: `agent` (an `Agent` subagent) or `bash-codex` (a background `codex exec`). `handle`: the agent id, or the background task id; a convenience, never the only record.
-- `base_sha`: full SHA the first workstream started from; `base_ref`: the full SHA each workstream's Start block switched to.
-- `branch` and `worktree`: from the worker's report, never from the notification. `head_sha`: the validated head; empty until then.
-- `status`: `asking` means the worker's turn ended with an ASK; `parked` means the whole workstream waits on a gate item or a Hard decision; a lead that parked one item and keeps working stays `running`.
-- `review_waves`: layer-3 waves sent to that lead (at most 2; `references/review-and-parallel.md`).
-- `reviews`: every non-lead worker (challenger, reviewer, lens, specialist, advisor fallback, ChatGPT delegate) and what it covers. `reduced`: a same-vendor fallback ran it. Optional `"workstream"`: the workstream it reviews; `"fixed_by"`: the later chained workstream whose lead fixes its findings.
-- `updated_at`: ISO 8601 with timezone, from the shell clock at write time (`date`; `Get-Date -Format o`), never estimated.
+- `repo`: canonical absolute path of the user's checkout (`git rev-parse --show-toplevel`); `common_dir`: its absolute `git rev-parse --git-common-dir`. `task`: the request, one line. `user_language`: the request's language, for every message to the user, after a resume too.
+- `mechanism`: `agent` or `bash-codex` (a background `codex exec`). `handle`: the agent id or background task id; a convenience, never the only record.
+- `base_sha`: the first workstream's start SHA; `base_ref`: each Start block's SHA (full).
+- `branch` and `worktree`: from the worker's report, never the notification. `head_sha`: the validated head; empty until then.
+- `status`: `asking`, its turn ended with an ASK; `parked`, the whole workstream waits on a gate item or Hard decision (a lead that parked one item stays `running`). `review_waves`: layer-3 waves sent to that lead.
+- `reviews`: every non-lead worker (challenger, reviewer, lens, specialist, advisor fallback, ChatGPT delegate) and what it covers; `sha`: the reviewed SHA; `reduced`: a same-vendor fallback ran it; optional `"workstream"` (reviewed) and `"fixed_by"` (the later chained workstream fixing its findings).
+- `updated_at`: ISO 8601 with timezone, from the shell clock at write time, never estimated.
 
-Write after every dispatch and settle: each start, each ASK, each validated or rejected report, each approval reply, each review wave, each phase change, each gate asked or answered. After layer 0, `phase` returns to `dispatch`. Rewrite the whole file each time, and set `updated_at`.
+Write after every dispatch and settle: each start, each ASK, each validated or rejected report, each approval reply, each review wave, each phase change, each gate asked or answered. After layer 0, `phase` returns to `dispatch`. Rewrite the whole file each time.
 
-After the user approves a gate item: run the command, record the answer in `decisions.md`, clear the item from `pending_gates`, and set `phase` to `done` when none remain. Once the gate is answered, remove the lead and integrator worktrees this run created (`git worktree remove <path>`; not gated); branches stay. The final report lists any left with its remove command.
+Gate answers: log the answer and clear the item from `pending_gates`; a mid-run answer keeps `phase`. You run an approved command only for run work (push, PR, merge, a worker's shared-state action); user-owned actions (install scripts, persisted rules or permissions, global config, credentials) go to the user as exact commands. `phase` becomes `done` only after the final report, with nothing pending.
+
+Cleanup, only after the terminal review closed and every worker's exit is confirmed: archive each worktree's declared artifacts (report, `last.md`) into `reports/`, then plain `git worktree remove <path>` for each lead and integrator worktree (and any review worktree left) this run created, never `--force`; branches stay. Ignored run files (`.orchestrator-claude/` in info/exclude) do not block it. A refused (dirty) worktree is kept, logged, and listed in the final report with its contents and remove command.
 
 ## Lifetime rules
 
 - Write each worker's `handle`, `mechanism`, worktree and branch into `state.json` before ending the turn.
-- Durable state lives in the run dir, not in ignored worktree files: at every handoff (each ASK, each report, each reviewer exit) copy the ASK text and its context file to `briefs/<name>-ask<n>.md`, every report to `reports/<name>.md`, and the branch and head SHA to `state.json`.
-- Agent ids work for `SendMessage` only within this coordinator session; assume none survive into a new session.
-- Same-worktree resume only after a confirmed exit: `SendMessage` to a worker only when its old turn is confirmed gone (the notification arrived, or `TaskStop` succeeded).
-- Liveness unverifiable (no notification to read, exit not confirmed, e.g. after a crash or in a new session): leave that worktree untouched, never start or resume a second agent in it, log and report it. Recovery is the Restart procedure (`references/model-routing.md`) in a NEW worktree from the branch's last commit (Hard decision, logged), never in the old one.
-- Missing worktree (swept, deleted, or a crash): reconstruct it from the branch, never from memory: a fresh `Agent` with `isolation: "worktree"` whose Start block switches to `<branch head SHA>` on a new `-retry<n>` branch, plus a Restart block built from the run-dir copies.
+- Durable copies in the run dir, never only in worktree files: at every handoff (each ASK, each report, each reviewer exit) copy the ASK text and its context file to `briefs/<name>-ask<n>.md`, every report to `reports/<name>.md`, and the branch and head SHA to `state.json`.
+- Agent ids work only within this coordinator session. `SendMessage` a worker only after a confirmed exit: the notification arrived, `TaskStop` succeeded, or `state.json` records it `asking` or `done` with its ASK or report copied into the run dir. Never `SendMessage`, `TaskStop` or poll an untrusted handle (an ended session's, or exit unconfirmed): reconcile it passively, from files and git.
+- Liveness unverifiable (exit not confirmed): leave that worktree untouched, never start or resume a second agent in it, log and report it. Recovery is the Restart procedure (`references/model-routing.md`) in a NEW worktree from the branch's last commit (Hard decision, logged).
+- Missing worktree (swept, deleted, a crash): a fresh `Agent` with `isolation: "worktree"` whose Start block switches to `<branch head SHA>` on a new `-retry<n>` branch, plus a Restart block from the run-dir copies, never from memory.
 
 ## Resume
 
-Run this when a session starts `/orchestrator-claude` and may be continuing an interrupted run (crash, compaction, new session).
+When `/orchestrator-claude` may continue an interrupted run (crash, compaction, new session):
 
-1. Find the run: scan `~/.orchestrator-claude/runs/<repo-slug>/*/state.json` for `phase != "done"`.
-   - With `resume`: take the newest `updated_at`. If none, tell the user (in the language of their message) and stop.
-   - Without `resume` (a task is given): take only a run whose `task` matches the request. If none matches, start a new run.
-2. Read `state.json`, `<run dir>/roster.json` and the tail of `decisions.md`. Then read each workstream's worktree: `git -C <worktree> log -1`, its report and `ask.md`.
-3. Reconcile each workstream:
-   - `reports/<name>.md` saved, or a complete report in the worktree: save it and re-run `## Validating a report` (`references/coordinator-checks.md`) if `head_sha` is empty, then mark it `done` or `failed`.
-   - Reachable (an agent id from this same session, exit confirmed): resume it with `SendMessage` and the re-entry line.
-   - Otherwise: liveness unverifiable, per the lifetime rules above.
-   - `pending` with no `handle`: start it normally.
+1. Find the run: scan `~/.orchestrator-claude/runs/<repo-slug>/*/state.json` for `phase != "done"`, keeping only runs whose `repo` and `common_dir` equal this checkout's (canonical, absolute).
+   - With `resume`: take the newest `updated_at`. None: tell the user, in their language, and stop.
+   - Without `resume`: take only a run whose `task` matches the request; none matches, start a new run.
+2. Read `state.json`, `<run dir>/roster.json` and the tail of `decisions.md`, then, passively, each worktree's `git -C <worktree> log -1`, report and `ask.md`.
+3. Reconcile liveness first, for every workstream and review:
+   - Exit confirmed (lifetime rules): a report counts only if it is that attempt's (branch and worktree match `state.json`) and its head SHA equals `git rev-parse <branch>` (reviews: their `sha`). Save it and run `## Validating a report` (`references/coordinator-checks.md`), even when `head_sha` is set; mark it `done` or `failed`. No report: `SendMessage` with the re-entry line if the agent id is from this session, else Restart in a new worktree.
+   - Exit unconfirmed: liveness unverifiable; never accept its report. A review: a fresh one (an open advisor-fallback entry: a fresh consult, then decide).
+   - Worktree gone: its Restart brief in a fresh worker. `pending` with no `handle`: start it normally.
 4. Re-ask every `pending_gates` item the user has not answered.
-5. Continue from `phase`, and never re-dispatch settled work: a `done` workstream keeps its branch and head, and a `failed` one is retried only through the normal escalation (`references/model-routing.md`, `## Escalation`).
+5. Continue from `phase`, and never re-dispatch settled work: a `done` workstream keeps its branch and head; a `failed` one is retried only through `## Escalation` (`references/model-routing.md`).
 6. Log a `Mechanical` entry "resumed at <phase>" and write `state.json`.

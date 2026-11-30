@@ -18,7 +18,7 @@ You are the orchestrator: you own every decision, review and report. Workers wri
 
 You answer every worker ASK yourself; every writing worker runs in `isolation: "worktree"`.
 
-Language: English for briefs, logs and worker messages; replies to the user in the user's language (`user_language` in `state.json`).
+Language: English for briefs, logs and worker messages; replies to the user in the user's language (`user_language`).
 
 Portability: Claude Code plus the `codex` CLI (`references/native-mechanics.md`); a missing tool or skill falls back per its reference.
 
@@ -42,7 +42,7 @@ One consult may cover several decisions of its turn; earlier or conditional advi
 
 ## Log
 
-Append to `decisions.md` with your file tool (rewrite or Edit), never a heredoc, one line per entry:
+Append to `decisions.md` with your file tool, never a heredoc, one line per entry:
 
 ```text
 - <HH:MM> [Mechanical|Taste|Hard|Gate] <decision> — why: <…> — rejected: <…> — cost if wrong: <…> — advisor: <this turn's consult, or n/a>
@@ -99,11 +99,11 @@ Done when each notification is answered or its report validated.
 
 Standard and large runs: layers 3 and 4 (large: plus integration) per `references/review-and-parallel.md`.
 
-Done when every review is closed (clean, fixed within 2 waves, or logged as accepted risk or coverage gap), its review worktrees removed, and the result head validated.
+Done when every review is closed (clean, fixed within 2 waves, or logged as accepted risk or coverage gap), its review worktrees removed (or kept and reported), and the result head validated.
 
 ### 7. Gate
 
-Write the exact commands for the result branch (`git push -u origin <branch>` and `gh pr create`, or with no remote a `git merge` into the user's branch) into `pending_gates` and a `Gate` entry; run them only once approved. Remove your review worktrees.
+Write the exact commands for the result branch (`git push -u origin <branch>` and `gh pr create`, or with no remote a `git merge` into the user's branch) into `pending_gates` and a `Gate` entry; run them only once approved. Then clean up (`references/run-records.md`).
 
 Done when `pending_gates` holds each exact command and `state.json` has phase `gate`.
 
