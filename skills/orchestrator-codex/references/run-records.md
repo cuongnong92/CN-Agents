@@ -8,7 +8,7 @@
 - `<task-slug>`: 3 to 6 English words from the request (translate a non-English one), same rule; it becomes branch names (`<run>`).
 - A directory that already exists gets `-2`, `-3`, ... appended; never reuse one.
 
-Contents: `decisions.md`, `state.json`, `roster.json` (run copy), `briefs/` (everything sent, `preflight.md`, ASK copies `<name>-ask<n>.md`), `reports/` (reports, diffs `<name>.diff`, check output `<name>-check<n>/`, archived artifacts), `docs-drafts/`, `frontier.md`, `clarified-brief.md` (`references/research-and-clarify.md`), `contract-base.txt` (DAG).
+Contents: `decisions.md`, `state.json`, `roster.json`, `briefs/` (everything sent, `preflight.md`, ASK copies `<name>-ask<n>.md`), `reports/` (reports, diffs `<name>.diff`, check output `<name>-check<n>/`, archived artifacts), `docs-drafts/`, `frontier.md`, `clarified-brief.md` (`references/research-and-clarify.md`), `contract-base.txt` (DAG).
 
 Create the directory, `decisions.md`, `state.json` and `<run dir>/roster.json` at step 1 (Start), before any worker; writing `state.json` is the run-root write test. Before the preflight launch, add `.orchestrator-codex/` to `<git common dir>/info/exclude` (file tool; denied: log it, and expect every plain remove refused). Write every run record and brief with your file-writing tool, never with a heredoc, a script fed by one, or an escalated command. Workers never write into the run dir.
 
@@ -19,7 +19,7 @@ One line per entry, appended in time order, in the template under `## Log` in SK
 - Mechanical entries are optional; Taste, Hard and Gate entries are required.
 - Hard entries log `advisor: none (orchestrator-codex has no advisor)` and the evidence weighed.
 - Gate entries record what was asked, when, how (`request_user_input_async` or end of turn), and the answer.
-- Also log: size class, preflight result and tool names, rejected reports, ChatGPT not consulted and the research route, missing or reduced review coverage, accepted risks, stall triggers, launch checks, user-checkout porcelain differences, and `finding -> verdict` per checked fix.
+- Also log: size class, preflight result and tool names, rejected reports, missing or reduced review coverage, accepted risks, stall triggers, user-checkout porcelain differences, and `finding -> verdict` per checked fix.
 
 ## state.json
 
@@ -44,7 +44,7 @@ Field notes:
 - `reviews`: every non-lead worker (reviewers, check-runners, specialists, delegates); `sha`: the reviewed SHA; `reduced`: a same-vendor fallback ran it; optional `"workstream"` (reviewed) and `"fixed_by"` (the chained workstream fixing its findings).
 - `updated_at`: ISO 8601 with timezone, from the shell clock at write time.
 
-Write after every dispatch and settle: each start, ASK, validated or rejected report, each approval reply, review wave, phase change, gate asked or answered. After layer 0, `phase` returns to `dispatch`.
+Write after every dispatch and settle: each start, exit, ASK, validated or rejected report, each approval reply, review wave, phase change, gate asked or answered.
 
 Gate answers: log the answer and clear the item from `pending_gates`; a mid-run answer keeps `phase`. You run an approved command only for run work (push, PR, merge, a worker's shared-state action); user-owned actions (install scripts, persisted rules or permissions, global config, credentials) go to the user as exact commands. `phase` becomes `done` only after the final report, with nothing pending.
 
@@ -54,11 +54,11 @@ Cleanup, only after the terminal review closed and every worker's exit is confir
 
 - Record each launch (worker, worktree, command, exec session id) in `state.json` before the first poll; add the `thread_id` when `thread.started` appears.
 - Durable copies in the run dir, never only in worktree files: at every handoff (ASK, report, reviewer exit) copy the ASK text and its context file to `briefs/<name>-ask<n>.md`, every report to `reports/<name>.md`, and the branch and head SHA to `state.json`.
-- A `thread_id` stays resumable (`codex exec resume`) from any later session; exec sessions, spawned children and headless workers die with yours.
-- Same-worktree resume only after a confirmed exit: its exec session reported exit, a stop was confirmed, or `state.json` records it `asking` or `done` with its ASK or report copied into the run dir. An ended coordinator session alone confirms nothing.
+- A `thread_id` stays resumable from any later session; exec sessions, spawned children and headless workers die with yours.
+- Same-worktree resume only after a confirmed exit: its exec session reported exit (also one recorded in `state.json`), a stop was confirmed, or `state.json` records it `asking` or `done` with its ASK or report copied into the run dir. An ended coordinator session alone confirms nothing.
 - Untrusted handle (an ended session's exec session or child, or exit unconfirmed): never `write_stdin`, Ctrl-C, `interrupt_agent` or `codex exec resume` it; reconcile passively, from files and git.
 - Liveness unverifiable (exit not confirmed): leave that worktree untouched, never start or resume a second agent in it, log and report it. Recovery is the Restart procedure (`references/model-routing.md`) in a NEW worktree from the branch's last commit (Hard decision, logged).
-- Missing worktree: `git worktree add -b <branch>-retry<n> <wt> <branch head SHA>`, plus a Restart block from the run-dir copies, never from memory.
+- A pause is a message, not a process freeze: a lost paused worker is resumed in place once the user lifts the pause, and the resume message states whether the pause still holds.
 
 ## Resume
 
@@ -70,7 +70,7 @@ When `/orchestrator-codex` may continue an interrupted run:
 2. Read `state.json`, `<run dir>/roster.json` and the tail of `decisions.md`, then, passively, each worker's `git rev-parse <branch>`, report, `ask.md` and `last.md` by path.
 3. A resumed session is a new Codex session, so before any launch it re-runs every preflight item except run-dir creation: tools (1), shell (2), the run-root write test (4: write this run's `state.json`), the challenge-word launch (5).
 4. Reconcile liveness first, for every workstream, review and check-runner:
-   - Exit confirmed (lifetime rules): a report counts only if it is that attempt's (branch and worktree match `state.json`) and its head SHA equals `git rev-parse <branch>` (reviews: their `sha`). Save it and run `## Validating a report`, even when `head_sha` is set; mark it `done` or `failed`. No report: workstreams, `<codex> exec resume <thread_id>` with the re-entry line; reviews, check-runners and spawned workers: a fresh one.
+   - Exit confirmed (lifetime rules): a report counts only if it is that attempt's (branch and worktree match `state.json`) and its head SHA equals `git rev-parse <branch>` (reviews: their `sha`). Save it and run `## Validating a report`, even when `head_sha` is set; mark it `done` or `failed`. No report: workstreams, `<codex> exec resume <thread_id>` with the re-entry line and the Restart facts (`references/model-routing.md`); reviews, check-runners and spawned workers: a fresh one.
    - Exit unconfirmed: liveness unverifiable; never accept its report or check output. A review or check-runner: a fresh one in a new detached worktree at its `sha`.
    - Worktree gone: its Restart brief in a fresh worker. `pending` with no `handle`: start it normally.
 5. Re-ask every `pending_gates` item the user has not answered.

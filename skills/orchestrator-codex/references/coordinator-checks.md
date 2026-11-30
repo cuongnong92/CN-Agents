@@ -49,7 +49,7 @@ Plan ask: the one cross-review, of spec and plan together. Start one read-only c
 1. Validate it, then classify each finding as in layer 3 (`references/review-and-parallel.md`), with a one-line reason per Critical or Important finding in the log or reply; never a blanket "all valid".
 2. Decide alone (`## Advisor caps`). Then reply: approve (in reply `reply-<n>`, citing the ask copy), or the findings to fix first (in the plan ask, spec or plan), blocking ones marked, and that the lead must re-ask at its new head before continuing. Spec fixes the plan ask requests belong to that ask, not to a later spec change.
 
-Re-check after "fix first": never let the lead proceed without that re-ask. You decide it alone, with no advisor and no new challenger, even after a redesign: read `git diff <old>..<new>` against each blocking finding, log `finding -> verdict` per finding, and log the approval as Hard with `advisor: none (orchestrator-codex has no advisor)`. A self-reported fix table is a claim, not evidence. At most 2 fix rounds per ask; anything still open after that you rule yourself: name the fix, or approve with logged accepted risks.
+Re-check after "fix first": never let the lead proceed without that re-ask. You decide it alone, with no advisor and no new challenger, even after a redesign: read `git diff <old>..<new>` against each blocking finding, log `finding -> verdict` per finding, and log the approval as Hard. A self-reported fix table is a claim, not evidence. At most 2 fix rounds per ask; anything still open after that you rule yourself: name the fix, or approve with logged accepted risks.
 
 A later change to an approved spec or frozen contract is Hard: the lead asks first; check its diff as above.
 
@@ -66,5 +66,5 @@ orchestrator-codex has no advisor (the user's decision), so you decide every Har
 A writer session ending with neither an ASK block nor a complete report (reviewers: a fresh reviewer; spawned reply-only workers: one `followup_task` asking for the DONE block, then a fresh worker):
 
 1. Read its state: `git log <branch>` from your checkout and the `safe.directory` porcelain, plus `.orchestrator-codex/report.md`, `ask.md` and `last.md` by path. Worktree gone: no follow-up; a fresh worker with its Restart brief.
-2. Send one follow-up with `<codex> exec resume`: the re-entry line and exactly what is missing.
+2. Send one follow-up, the in-place resume with `<codex> exec resume`: the re-entry line, the Restart facts (`references/model-routing.md`) and exactly what is missing.
 3. If that session also ends without either, apply the stall triggers: a Hard decision.

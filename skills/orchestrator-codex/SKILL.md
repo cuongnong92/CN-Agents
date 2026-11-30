@@ -60,7 +60,7 @@ Every `<HH:MM>` and `updated_at` comes from the shell clock at write time (`date
 2. Resume check: step 1 of `## Resume` in `references/run-records.md`. With `resume` and no unfinished run, say so and stop. A resumed run re-runs preflight (`## Resume` step 3).
 3. New run: create the run dir, `decisions.md` and `state.json` per `references/run-records.md`; this is the run-root write test. Denied: stop per preflight item 4.
 4. Build the run copy of the roster per `## Roster` in `references/model-routing.md`.
-5. Preflight item 5 (escalated launch, challenge word). Failing: stop.
+5. Preflight item 5 (escalated launch, challenge word). Failing: stop and say why.
 
 Done when `state.json` has `user_language` (or "resumed at <phase>" is logged), preflight passed and the roster is logged.
 
@@ -88,7 +88,7 @@ Done when `{{run_dir}}/clarified-brief.md` has every section that reference list
 1. Write each brief from `references/worker-contracts.md` to `{{run_dir}}/briefs/<name>.md`. Trivial and small leads: `{{skills}}` only what the table says they run; `{{target}}` names skipped steps.
 2. Per writer, each a one-shot escalated approval with a `justification` naming the worker and path: `git worktree add` at the base SHA, `mkdir`, `codex exec`, with `-m`/effort (`references/model-routing.md`, `references/native-mechanics.md`).
 3. Large runs chain workstreams unless DAG mode's preconditions hold (`references/review-and-parallel.md`).
-4. After every launch, in any step, run `## Launch check` (`references/coordinator-checks.md`). Record each launch in `state.json` before the first poll.
+4. After every launch, run `## Launch check` (`references/coordinator-checks.md`). Record each launch in `state.json` before the first poll.
 
 Done when every started worker's `handle` is in `state.json` and its launch confirmed.
 

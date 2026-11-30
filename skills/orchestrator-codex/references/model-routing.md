@@ -4,7 +4,7 @@ Model and effort for every worker you start, from the roster, never from ids in 
 
 ## Roster
 
-User file: `~/.orchestrator-codex/roster.json` (Windows: `%USERPROFILE%`; use absolute paths). It is read-only to the coordinator. Run copy: `<run dir>/roster.json`: the only roster this run writes, read first on resume.
+User file: `~/.orchestrator-codex/roster.json`. It is read-only to the coordinator. Run copy: `<run dir>/roster.json`: the only roster this run writes, read first on resume.
 
 ```json
 {"verified_at": "",
@@ -25,7 +25,7 @@ Build it at step 1 (Start), before any worker starts:
 
 Starting a worker: `codex exec` gets `-m <value>` and `-c model_reasoning_effort=<level>`; `spawn_agent` gets `model` and `reasoning_effort`; `claude -p` gets `--model <value>` and `--effort <level>`. A tier with no value: omit `-m`, `model` or `--model`; the worker runs on the agent default, logged as a `Taste` entry `model: agent default (<agent>, <role>)`. For Codex, omit only when the effective default (`model` in `~/.codex/config.toml`) is known and not `excluded`; otherwise use the nearest permitted tier's value, and with none the role fails (Hard, decided alone; then the step 8 report).
 
-Rejected value: when a launch fails for an unknown or refused model, record the value under `rejected` for that mechanism in the run copy, keep the user's entry (it may be valid elsewhere), log it, and relaunch per the omit rule above (`claude -p`: without `--model`).
+Rejected value: when a launch fails for an unknown or refused model, record the value under `rejected` for that mechanism in the run copy, keep the user's entry, log it, and relaunch per the omit rule above (`claude -p`: without `--model`).
 
 ## Tiers and roles
 
@@ -43,7 +43,7 @@ Rejected value: when a launch fails for an unknown or refused model, record the 
 | Security lens | claude | smart | high |
 | Other risk lenses (data-migration, API contract) | claude | smart | medium |
 
-A missing tier takes the nearest higher one the agent has, else the nearest lower one; log the substitution. For `codex` the highest tier is smart: never on the Codex frontier tier.
+A missing tier takes the nearest higher one the agent has, else the nearest lower one; log the substitution. For `codex` the highest tier is smart.
 
 ## Effort
 
@@ -62,15 +62,17 @@ Every Codex launch and resume passes its effective tier's level (preflight, chec
 
 ## Escalation
 
-When a worker fails with what looks like a capability gap, retry once, one tier up, with the same brief plus the failure summary, at that tier's effort. One tier up means the next tier's value in the run copy, never on the Codex frontier tier: cheap or standard Codex workers may go up to smart (at `medium`). There is no effort step for Codex workers. A capability failure on a smart Codex worker, or a failed tier-up, goes straight to your Hard decision, made alone from the evidence; if that decision does not settle it, set the workstream `failed` in `state.json`, log it, and list it in the final report as blocked, with its branch and last commit; never as done.
+When a worker fails with what looks like a capability gap, retry once, one tier up. One tier up means the next tier's value in the run copy, never on the Codex frontier tier: cheap or standard Codex workers may go up to smart. A capability failure on a smart Codex worker, or a failed tier-up, goes straight to your Hard decision, made alone; if that decision does not settle it, set the workstream `failed` in `state.json`, log it, and list it in the final report as blocked, with its branch and last commit; never as done.
 
 Environment or tooling failures (worktree lost, tool error, refused approval) get no tier-up: fix the cause, or restart the work once on the same tier. If the restart also fails, set the workstream `failed` (a review: `unavailable`, then the same-vendor fallback above) and report it blocked, as above.
 
+A lost worker whose exit is confirmed is resumed in place first; a new worktree only when that resume is impossible. Lost: no ASK or DONE. Resume: a reply (`references/native-mechanics.md`) with the re-entry line, the Restart facts below and "uncommitted changes are your own unreviewed draft", then `## Launch check`. Impossible: thread not resumable, or worktree missing.
+
 Restart, for a lost or stalled worker: write `{{run_dir}}/briefs/<name>-restart.md`, a `Restart:` block naming the previous branch, its last commit (full SHA), what is settled, what remains, and "start from that commit; do not redo settled work", from the run-dir copies, never from memory.
 
-Retry only after the old session's confirmed exit (`references/run-records.md`); a live stalled worker: stop it first; liveness unverifiable: no second agent.
+Retry only after a confirmed exit (`references/run-records.md`).
 
-Every retry (tier-up or restart) is a new worktree and a new `codex exec`, never a resume of the old one: `git worktree add -b <run>-<workstream>-retry<n> <wt> <last commit SHA>`, that SHA as `{{base_ref}}`, plus `-m`/effort per `## Roster`. Its brief: the original plus the Restart block or failure summary, as a new file.
+Every retry (tier-up, stall or restart) is a new worktree and a new `codex exec`, never a resume of the old one: `git worktree add -b <run>-<workstream>-retry<n> <wt> <last commit SHA>`, that SHA as `{{base_ref}}`, plus `-m`/effort per `## Roster`. Its brief: the original plus the Restart block or failure summary, as a new file.
 
 ## SDD inside a lead
 

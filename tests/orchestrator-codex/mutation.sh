@@ -151,6 +151,9 @@ REMOVE=(
   "native|$REF/native-mechanics.md|a changed HEAD or tracked file voids the run"
   "native|$REF/native-mechanics.md|Only on a handle from your own session"
   "native|$REF/native-mechanics.md|\`followup_task\`, no re-entry line"
+  # Task 2 (lost worker resumed in place first; pause line): one entry per new pin.
+  "routing|$REF/model-routing.md|A lost worker whose exit is confirmed is resumed in place first; a new worktree only when that resume is impossible."
+  "records|$REF/run-records.md|A pause is a message, not a process freeze: a lost paused worker is resumed in place once the user lifts the pause, and the resume message states whether the pause still holds."
 )
 
 PLANT=(
@@ -226,11 +229,11 @@ expected_count() {
   case "$1" in
     frontmatter) echo 1 ;;
     gate) echo 1 ;;
-    routing) echo 13 ;;
+    routing) echo 14 ;;
     portable) echo 1 ;;
     contracts) echo 8 ;;
     review) echo 7 ;;
-    records) echo 29 ;;
+    records) echo 30 ;;
     skill_body) echo 5 ;;
     coordinator) echo 9 ;;
     audit_rules) echo 6 ;;

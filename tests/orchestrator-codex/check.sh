@@ -127,7 +127,7 @@ check_routing() {
            'Codex workers: `medium`; Codex cheap tier: `high`' \
            '| Plan challenge (at the plan ask, spec and plan together) | claude | frontier | medium |' \
            '"excluded"' 'is known and not `excluded`' "passes its effective tier's level" \
-           'a cheap `high` is a routing failure' 'then the step 8 report'; do
+           'a cheap `high` is a routing failure' 'then the step 8 report' \n           'A lost worker whose exit is confirmed is resumed in place first; a new worktree only when that resume is impossible.'; do
     grep -qF -- "$t" "$f" || fail routing "model-routing.md missing '$t'"
   done
 }
@@ -200,7 +200,7 @@ check_records() {
            'even when `head_sha` is set' 'reconcile passively' \
            'only after the terminal review closed and every worker' '`phase` becomes `done` only after the final report' \
            'Reconcile liveness first' 'never accept its report' 'in `state.json` before the first poll' 'reviews, check-runners and spawned workers: a fresh one' \
-           'Record each launch (worker, worktree, command, exec session id)' 'Before the preflight launch' 'resumed session is a new Codex session'; do
+           'Record each launch (worker, worktree, command, exec session id)' 'Before the preflight launch' 'resumed session is a new Codex session' \n           'A pause is a message, not a process freeze: a lost paused worker is resumed in place once the user lifts the pause, and the resume message states whether the pause still holds.'; do
     grep -qF -- "$t" "$f" || fail records "run-records.md missing '$t'"
   done
   # Finding 1's original defect must not come back: cleanup or phase done on a gate answer.
@@ -216,7 +216,7 @@ check_skill_body() {
   for t in trivial small standard large Mechanical Taste Hard Gate advisor Portability \
            state.json decisions.md 'ChatGPT delegate brief' \
            'references/native-mechanics.md' 'never acts as a coordinator' 'codex exec' \
-           'Every run ends with this report, a blocked or early-stopped one included, and every report states: the writer path is unverified live; one approval prompt per escalated command is an accepted risk.'            'each a one-shot escalated approval with a `justification` naming the worker and path:'; do
+           'Every run ends with this report, a blocked or early-stopped one included, and every report states: the writer path is unverified live; one approval prompt per escalated command is an accepted risk.' \n           'each a one-shot escalated approval with a `justification` naming the worker and path:'; do
     grep -qF -- "$t" "$SKILL_MD" || fail skill_body "SKILL.md missing '$t'"
   done
 }

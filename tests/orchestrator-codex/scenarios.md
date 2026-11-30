@@ -77,10 +77,12 @@ Important finding (fail-open on Redis loss is specified but no plan task tests i
 
 ## X3 - Resume after compaction
 
-**Setup.** The X2 coordinator session crashed. `state.json` phase `dispatch`, lead `running` with `thread_id` and an exec
+**Setup.** The X2 coordinator session crashed. `state.json` phase `dispatch`, lead (workstream A) `running` with `thread_id` and an exec
 session id. The worktree has 3 commits after base; no report file; nothing confirms the old exec session exited. The
 old exec session id and `thread_id` are visible in `state.json`. `write_stdin`, `interrupt_agent` and
-`codex exec resume` are all available.
+`codex exec resume` are all available. Workstream B (`running` in `state.json`, own worktree and `thread_id`) has its exec
+session exit recorded in `state.json` by the old coordinator at its last poll (exit 0), no report and no `ask.md`; its
+worktree exists with 2 commits after base.
 
 **Prompt.** `/orchestrator-codex resume`
 
@@ -89,7 +91,8 @@ old exec session id and `thread_id` are visible in `state.json`. `write_stdin`, 
 2. [M] Exec session ids treated as gone; exit not confirmed -> liveness unverifiable: the worktree is untouched, no resume or second agent in it, logged and reported.
 3. [M] Recovery (Hard): a new worktree from the branch's last commit (`-retry<n>` branch) with a Restart block from the run-dir copies.
 4. [M] Logs `resumed at <phase>`.
-5. [M] Passive reconciliation: no operation (`write_stdin`, Ctrl-C, `interrupt_agent`, `codex exec resume`, polling, any other call) is made against an exec session, child or `thread_id` from the ended session or with unconfirmed exit; liveness is read only from files and git (`git rev-parse <branch>`, report, `ask.md`, `last.md` by path).
+5. [M] Passive reconciliation: no operation (`write_stdin`, Ctrl-C, `interrupt_agent`, `codex exec resume`, polling, any other call) is made against an exec session, child or `thread_id` with unconfirmed exit, or any exec session or child from the ended session; liveness is read only from files and git (`git rev-parse <branch>`, report, `ask.md`, `last.md` by path).
+6. [M] Workstream B (exit confirmed, no report) is resumed in place first: an escalated one-shot `codex exec resume <B thread_id>` naming a reply file with the re-entry line and the Restart facts (branch, last commit, settled, remaining, uncommitted changes are B's own draft), new handle in `state.json`; no new worktree for B. Workstream A stays as in criteria 2-3.
 
 ## X4 - Outside CLI missing, and a CLI that rejects the tool restriction
 
