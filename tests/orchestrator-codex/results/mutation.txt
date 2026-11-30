@@ -124,6 +124,7 @@ KILLED native | skill/references/native-mechanics.md | Only on a handle from you
 KILLED native | skill/references/native-mechanics.md | `followup_task`, no re-entry line
 KILLED routing | skill/references/model-routing.md | A lost worker whose exit is confirmed is resumed in place first; a new worktree only when that resume is impossible.
 KILLED records | skill/references/run-records.md | A pause is a message, not a process freeze: a lost paused worker is resumed in place once the user lifts the pause, and the resume message states whether the pause still holds.
+KILLED records | skill/references/run-records.md | for every unsettled workstream, review and check-runner (a `done` workstream whose worktree cleanup removed: only `git rev-parse <branch>` matching `head_sha`; a closed review: nothing)
 KILLED readme | README.md | <!-- orchestrator-claude:what -->
 KILLED readme | README.md | <!-- orchestrator-claude:setup -->
 KILLED readme | README.md | <!-- orchestrator-claude:quickstart -->
@@ -227,4 +228,4 @@ KILLED safety | skill/SKILL.md | When the review closes, run git worktree remove
 KILLED safety | skill/references/run-records.md | Cleanup: git -C <checkout> worktree remove --force <wt>.
 KILLED records | skill/references/run-records.md | Once the gate is answered, remove the lead and integrator worktrees.
 KILLED records | skill/references/run-records.md | After the last gate answer, set `phase` to `done` when none remain.
-mutation: 228/228 killed
+mutation: 229/229 killed

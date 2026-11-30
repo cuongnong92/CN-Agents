@@ -66,7 +66,7 @@ When a worker fails with what looks like a capability gap, retry once, one tier 
 
 Environment or tooling failures (worktree lost, tool error, refused approval) get no tier-up: fix the cause, or restart the work once on the same tier. If the restart also fails, set the workstream `failed` (a review: `unavailable`, then the same-vendor fallback above) and report it blocked, as above.
 
-A lost worker whose exit is confirmed is resumed in place first; a new worktree only when that resume is impossible. Lost: no ASK or DONE. Resume: a reply (`references/native-mechanics.md`) with the re-entry line, the Restart facts below and "uncommitted changes are your own unreviewed draft", then `## Launch check`. Impossible: thread not resumable, or worktree missing.
+A lost worker whose exit is confirmed is resumed in place first; a new worktree only when that resume is impossible. Lost: no ASK or DONE. Resume: a reply (`references/native-mechanics.md`) with the re-entry line, the Restart facts below and "uncommitted changes are your own unreviewed draft", then `## Launch check` (`references/coordinator-checks.md`). Impossible: thread not resumable, or worktree missing.
 
 Restart, for a lost or stalled worker: write `{{run_dir}}/briefs/<name>-restart.md`, a `Restart:` block naming the previous branch, its last commit (full SHA), what is settled, what remains, and "start from that commit; do not redo settled work", from the run-dir copies, never from memory.
 

@@ -202,6 +202,7 @@ check_records() {
            'only after the terminal review closed and every worker' '`phase` becomes `done` only after the final report' \
            'Reconcile liveness first' 'never accept its report' 'in `state.json` before the first poll' 'reviews, check-runners and spawned workers: a fresh one' \
            'Record each launch (worker, worktree, command, exec session id)' 'Before the preflight launch' 'resumed session is a new Codex session' \
+           'for every unsettled workstream, review and check-runner (a `done` workstream whose worktree cleanup removed: only `git rev-parse <branch>` matching `head_sha`; a closed review: nothing)' \
            'A pause is a message, not a process freeze: a lost paused worker is resumed in place once the user lifts the pause, and the resume message states whether the pause still holds.'; do
     grep -qF -- "$t" "$f" || fail records "run-records.md missing '$t'"
   done

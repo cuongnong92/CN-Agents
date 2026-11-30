@@ -53,7 +53,7 @@ Cleanup, only after the terminal review closed and every worker's exit is confir
 ## Lifetime rules
 
 - Record each launch (worker, worktree, command, exec session id) in `state.json` before the first poll; add the `thread_id` when `thread.started` appears.
-- Durable copies in the run dir, never only in worktree files: at every handoff (ASK, report, reviewer exit) copy the ASK text and its context file to `briefs/<name>-ask<n>.md`, every report to `reports/<name>.md`, and the branch and head SHA to `state.json`.
+- Durable copies in the run dir, never only in worktree files: at every handoff copy the ASK text and its context file to `briefs/<name>-ask<n>.md`, every report to `reports/<name>.md`, and the branch and head SHA to `state.json`.
 - A `thread_id` stays resumable from any later session; exec sessions, spawned children and headless workers die with yours.
 - Same-worktree resume only after a confirmed exit: its exec session reported exit (also one recorded in `state.json`), a stop was confirmed, or `state.json` records it `asking` or `done` with its ASK or report copied into the run dir. An ended coordinator session alone confirms nothing.
 - Untrusted handle (an ended session's exec session or child, or exit unconfirmed): never `write_stdin`, Ctrl-C, `interrupt_agent` or `codex exec resume` it; reconcile passively, from files and git.
@@ -64,13 +64,13 @@ Cleanup, only after the terminal review closed and every worker's exit is confir
 
 When `/orchestrator-codex` may continue an interrupted run:
 
-1. Find the run: scan `~/.orchestrator-codex/runs/<repo-slug>/*/state.json` for `phase != "done"`, keeping only runs whose `repo` and `common_dir` equal this checkout's (canonical, absolute).
+1. Find the run: scan `~/.orchestrator-codex/runs/<repo-slug>/*/state.json` for `phase != "done"`, keeping only runs whose `repo` and `common_dir` equal this checkout's.
    - With `resume`: take the newest `updated_at`. None: tell the user, in their language, and stop.
    - Without `resume`: take only a run whose `task` matches the request; none matches, start a new run.
 2. Read `state.json`, `<run dir>/roster.json` and the tail of `decisions.md`, then, passively, each worker's `git rev-parse <branch>`, report, `ask.md` and `last.md` by path.
-3. A resumed session is a new Codex session, so before any launch it re-runs every preflight item except run-dir creation: tools (1), shell (2), the run-root write test (4: write this run's `state.json`), the challenge-word launch (5).
-4. Reconcile liveness first, for every workstream, review and check-runner:
-   - Exit confirmed (lifetime rules): a report counts only if it is that attempt's (branch and worktree match `state.json`) and its head SHA equals `git rev-parse <branch>` (reviews: their `sha`). Save it and run `## Validating a report`, even when `head_sha` is set; mark it `done` or `failed`. No report: workstreams, `<codex> exec resume <thread_id>` with the re-entry line and the Restart facts (`references/model-routing.md`); reviews, check-runners and spawned workers: a fresh one.
+3. A resumed session is a new Codex session, so before any launch it re-runs preflight items 1, 2, 4 (writing this run's `state.json`) and 5.
+4. Reconcile liveness first, for every unsettled workstream, review and check-runner (a `done` workstream whose worktree cleanup removed: only `git rev-parse <branch>` matching `head_sha`; a closed review: nothing):
+   - Exit confirmed (lifetime rules): a report counts only if it is that attempt's (branch and worktree match `state.json`) and its head SHA equals `git rev-parse <branch>` (reviews: their `sha`). Save it and run `## Validating a report` (`references/coordinator-checks.md`), even when `head_sha` is set; mark it `done` or `failed`. No report: workstreams, `<codex> exec resume <thread_id>` with the re-entry line and the Restart facts (`references/model-routing.md`); reviews, check-runners and spawned workers: a fresh one.
    - Exit unconfirmed: liveness unverifiable; never accept its report or check output. A review or check-runner: a fresh one in a new detached worktree at its `sha`.
    - Worktree gone: its Restart brief in a fresh worker. `pending` with no `handle`: start it normally.
 5. Re-ask every `pending_gates` item the user has not answered.

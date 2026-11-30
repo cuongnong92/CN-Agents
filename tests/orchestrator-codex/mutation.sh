@@ -154,6 +154,8 @@ REMOVE=(
   # Task 2 (lost worker resumed in place first; pause line): one entry per new pin.
   "routing|$REF/model-routing.md|A lost worker whose exit is confirmed is resumed in place first; a new worktree only when that resume is impossible."
   "records|$REF/run-records.md|A pause is a message, not a process freeze: a lost paused worker is resumed in place once the user lifts the pause, and the resume message states whether the pause still holds."
+  # Final-review fix I1: resume reconcile scoped to unsettled entries.
+  "records|$REF/run-records.md|for every unsettled workstream, review and check-runner (a \`done\` workstream whose worktree cleanup removed: only \`git rev-parse <branch>\` matching \`head_sha\`; a closed review: nothing)"
 )
 
 PLANT=(
@@ -233,7 +235,7 @@ expected_count() {
     portable) echo 1 ;;
     contracts) echo 8 ;;
     review) echo 7 ;;
-    records) echo 30 ;;
+    records) echo 31 ;;
     skill_body) echo 5 ;;
     coordinator) echo 9 ;;
     audit_rules) echo 6 ;;
