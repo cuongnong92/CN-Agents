@@ -98,7 +98,7 @@ Orchestrator 不是泛泛的"并行跑多个 agent"脚本。它从业内知名�
 ## `orchestrator-claude`
 
 <!-- orchestrator-claude:what -->
-`orchestrator-claude` 是 orca 的协调模式在 Claude Code 原生工具上的版本，不需要 Orca。worker 是以 `isolation: "worktree"` 启动的后台 `Agent` subagent，因此每个 worker 都在自己的 git worktree 中工作；提问和后续指示通过 `SendMessage` 传递。coordinator 只写 brief 和运行记录（`decisions.md`、`state.json`），存放在 `~/.orchestrator-claude/runs/`。外部评审和计划质询由 Codex CLI 通过 `codex exec` 完成。原生 `advisor` 工具是可选的，并有次数上限：在 spec 审批、计划审批和最终评审时各最多一次。
+`orchestrator-claude` 是 orca 的协调模式在 Claude Code 原生工具上的版本，不需要 Orca。worker 是以 `isolation: "worktree"` 启动的后台 `Agent` subagent，因此每个写代码的 worker 都在自己的 git worktree 中工作（reviewer 使用分离的 worktree）；用于调研、专项、advisor 降级和 ChatGPT delegate 的只读辅助 agent 没有 worktree，只负责回复。提问和后续指示通过 `SendMessage` 传递。coordinator 只写 brief 和运行记录（`decisions.md`、`state.json`），存放在 `~/.orchestrator-claude/runs/`。外部评审和计划质询由 Codex CLI 通过 `codex exec` 完成。原生 `advisor` 工具是可选的，并有次数上限：在 spec 审批、计划审批和最终评审时各最多一次，且最终评审的咨询只针对 Critical 级别的发现。其他高难度（Hard）决策（之后对已批准 spec 或已冻结契约的修改、缩减范围、worker 停滞）仍保留咨询。
 
 ### `orchestrator-claude` 设置
 
@@ -119,7 +119,7 @@ Orchestrator 不是泛泛的"并行跑多个 agent"脚本。它从业内知名�
 
 崩溃、上下文压缩或新开会话后：`/orchestrator-claude resume`。
 
-**你会得到：** 一个在 `<main checkout>/.claude/worktrees/` 下的 subagent worktree 中完成的结果分支（worker 会在 `.git/info/exclude` 中加入一行 `.orchestrator-claude/`，只读的辅助 agent 会读取你的工作目录，但不会修改你的文件）、一份用你的语言写成并附带某个 commit SHA 下证据的报告，以及 `~/.orchestrator-claude/runs/` 下的运行记录。push、PR 和 merge 都要等你同意。
+**你会得到：** 一个在 `<main checkout>/.claude/worktrees/` 下的 subagent worktree 中完成的结果分支（worker 会在 `.git/info/exclude` 中加入一行 `.orchestrator-claude/`，只读的辅助 agent 会读取你的工作目录，但不会修改你的文件）、一份用你的语言写成并附带某个 commit SHA 下证据的报告，以及 `~/.orchestrator-claude/runs/` 下的运行记录。最终评审结束后，coordinator 用普通的 `git worktree remove`（绝不加 `--force`）移除 lead 和 integrator 的 worktree；有未提交改动的会被保留，并在报告中列出其内容和移除命令，分支都会保留。push、PR 和 merge 都要等你同意。
 
 ### `orchestrator-claude` 降级方案
 
@@ -138,14 +138,14 @@ Codex CLI 缺失、未登录或重启一次后仍失败时，由一个在独立 
 ## `orchestrator-codex`
 
 <!-- orchestrator-codex:what -->
-`orchestrator-codex` 是同一套协调模式在 Codex 原生工具上的版本，不需要 Orca。写代码的 worker 以及所有运行检查的 worker 都是经过提权的后台 `codex exec` 会话，每个都在 coordinator 按确切基线创建的 worktree 中。只读助手（调研、专项）是 `spawn_agent` 子 agent。运行记录在 `~/.orchestrator-codex/runs/`。外部评审是受限的 `claude -p`，只能使用读取类工具。该 skill 没有 advisor（日志写 `orchestrator-codex has no advisor`）：高难度（Hard）决策由它独自做出；计划质询和外部评审仍是独立的检查。
+`orchestrator-codex` 是同一套协调模式在 Codex 原生工具上的版本，不需要 Orca。写代码的 worker 以及所有运行检查的 worker 都是经过提权的后台 `codex exec` 会话，每个都在 coordinator 按确切基线创建的 worktree 中。只读助手（调研、专项）是 `spawn_agent` 子 agent。运行记录在 `~/.orchestrator-codex/runs/`。外部评审是受限的 `claude -p --safe-mode`，只能使用读取类工具：项目和用户的 hook 会被跳过，但管理员策略的 hook 仍会运行。该 skill 没有 advisor（日志写 `orchestrator-codex has no advisor`）：高难度（Hard）决策由它独自做出；计划质询和外部评审仍是独立的检查。
 
 ### `orchestrator-codex` 设置
 
 <!-- orchestrator-codex:setup -->
 - **Coordinator：** Windows 或 macOS 上的交互式 Codex，在你的仓库中用 `codex --add-dir ~/.orchestrator-codex/runs` 启动，这样 coordinator 才能写入运行记录。
 - **启动预检：** 在开始任何工作之前，skill 会先做一次真实的提权启动（在临时 worktree 中运行一个空操作的 `codex exec`），被拒绝或失败就停止。
-- **审批：** 每条提权命令都是一次审批提示，一次标准运行大约 10-20 次，没有可复用的规则。
+- **审批：** 每条提权命令都是一次审批提示，一次标准运行大约 10-20 次，外加每个 worktree 一次 `mkdir`，没有可复用的规则。
 - **外部评审（可选）：** 已安装并登录的 `claude` CLI。
 - **模型：** `~/.orchestrator-codex/roster.json` 按 agent 和档位记录模型 id；coordinator 只读、从不写入。没有任何档位时，日志写 `model: inherit (no roster tiers)`，worker 使用 agent 的默认模型。
 - **档位与 effort：** 该 skill 从不使用 Codex 的 frontier 档位。Codex worker 以 `medium` 运行，Codex 的 cheap 档位以 `high` 运行。
@@ -173,7 +173,7 @@ codex --add-dir $env:USERPROFILE\.orchestrator-codex\runs
 
 崩溃后或新开会话时：`/orchestrator-codex resume`。
 
-**你会得到：** 一个在 coordinator 创建的 worktree 中完成的结果分支、一份用你的语言写成并附带某个 commit SHA 下证据的报告，以及 `~/.orchestrator-codex/runs/` 下的运行记录。push、PR 和 merge 都要等你同意。
+**你会得到：** 一个在 coordinator 创建的 worktree 中完成的结果分支、一份用你的语言写成并附带某个 commit SHA 下证据的报告，以及 `~/.orchestrator-codex/runs/` 下的运行记录。最终评审结束后，coordinator 用普通的 `git worktree remove`（提权，绝不加 `--force`）移除 lead 和 integrator 的 worktree；有未提交改动的会被保留，并在报告中列出其内容和移除命令，分支都会保留。push、PR 和 merge 都要等你同意。
 
 ### `orchestrator-codex` 降级方案
 
@@ -187,14 +187,14 @@ Claude CLI 缺失、被拒绝、重启一次后仍失败，或无法限制为只
 |---|---|
 | skill 在启动时停下，要求你重启 Codex | 运行记录的写入测试失败。在仓库中用 `codex --add-dir ~/.orchestrator-codex/runs` 重新启动 Codex。 |
 | skill 在预检启动时停下 | 提权的测试启动被拒绝或失败。批准它，或确认 `codex exec` 能在你的 shell 中运行。 |
-| 审批提示很多 | 属于预期：每条提权命令一次，一次标准运行大约 10-20 次。 |
+| 审批提示很多 | 属于预期：每条提权命令一次，一次标准运行大约 10-20 次，外加每个 worktree 一次 `mkdir`。 |
 | 关卡问题来得晚 | 没有 `request_user_input_async` 时，问题要等正在运行的后台 worker 停下来才会出现。 |
 | worker 用了你没预料到的模型 | 日志写着 `model: inherit (no roster tiers)`。把 id 加到 `~/.orchestrator-codex/roster.json`。 |
 
 ### 已知风险：`orchestrator-claude` 和 `orchestrator-codex`
 
 <!-- risk:approval-prompts -->
-**审批提示（`orchestrator-codex`）。** 每条提权命令（创建 worktree、启动 worker、resume、外部评审、运行检查）都是一次审批提示，一次标准运行大约 10-20 次。skill 不提供可复用的规则，所以你需要逐一批准。
+**审批提示（`orchestrator-codex`）。** 每条提权命令（创建 worktree、启动 worker、resume、外部评审、运行检查）都是一次审批提示，一次标准运行大约 10-20 次，外加每个 worktree 一次 `mkdir`。skill 不提供可复用的规则，所以你需要逐一批准。
 
 <!-- risk:add-dir -->
 **必须重启（`orchestrator-codex`）。** 用 `codex --add-dir ~/.orchestrator-codex/runs` 启动 Codex。缺少它，运行记录的写入测试会失败，skill 随即停止；它从不把记录写到别处。

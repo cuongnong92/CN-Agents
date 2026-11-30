@@ -98,7 +98,7 @@ Cả ba dùng chung một mô hình điều phối: làm rõ yêu cầu, đánh 
 ## `orchestrator-claude`
 
 <!-- orchestrator-claude:what -->
-`orchestrator-claude` là mô hình điều phối của orca chạy trên công cụ gốc của Claude Code, không cần Orca. Worker là các subagent `Agent` chạy nền với `isolation: "worktree"`, nên mỗi worker làm trong git worktree riêng; câu hỏi và chỉ dẫn tiếp theo đi qua `SendMessage`. Coordinator chỉ viết brief và bản ghi lần chạy (`decisions.md`, `state.json`) trong `~/.orchestrator-claude/runs/`. Reviewer ngoài và người phản biện kế hoạch là Codex CLI, chạy qua `codex exec`. Công cụ `advisor` gốc là tùy chọn và có giới hạn: tối đa một lần mỗi chỗ, ở bước duyệt spec, duyệt kế hoạch và review cuối.
+`orchestrator-claude` là mô hình điều phối của orca chạy trên công cụ gốc của Claude Code, không cần Orca. Worker là các subagent `Agent` chạy nền với `isolation: "worktree"`, nên mỗi worker viết code làm trong git worktree riêng (reviewer dùng worktree tách rời); các helper chỉ đọc cho nghiên cứu, chuyên gia, advisor dự phòng và ChatGPT delegate không có worktree và chỉ trả lời. Câu hỏi và chỉ dẫn tiếp theo đi qua `SendMessage`. Coordinator chỉ viết brief và bản ghi lần chạy (`decisions.md`, `state.json`) trong `~/.orchestrator-claude/runs/`. Reviewer ngoài và người phản biện kế hoạch là Codex CLI, chạy qua `codex exec`. Công cụ `advisor` gốc là tùy chọn và có giới hạn: tối đa một lần mỗi chỗ, ở bước duyệt spec, duyệt kế hoạch và review cuối, và lần hỏi ở review cuối chỉ dành cho phát hiện Critical. Các quyết định Hard khác (đổi spec đã duyệt hoặc hợp đồng đã đóng băng sau này, cắt phạm vi, worker bị kẹt) vẫn giữ lần hỏi advisor.
 
 ### Thiết lập `orchestrator-claude`
 
@@ -119,7 +119,7 @@ Cả ba dùng chung một mô hình điều phối: làm rõ yêu cầu, đánh 
 
 Sau sự cố, sau khi nén ngữ cảnh hoặc khi mở phiên mới: `/orchestrator-claude resume`.
 
-**Kết quả:** một nhánh kết quả làm trong worktree của subagent tại `<main checkout>/.claude/worktrees/` (worker thêm một dòng `.orchestrator-claude/` vào `.git/info/exclude`, và các helper chỉ đọc sẽ đọc thư mục làm việc của bạn, nhưng file của bạn không bị sửa), báo cáo bằng ngôn ngữ của bạn kèm bằng chứng tại một commit SHA, và bản ghi lần chạy trong `~/.orchestrator-claude/runs/`. Push, PR và merge chờ bạn đồng ý.
+**Kết quả:** một nhánh kết quả làm trong worktree của subagent tại `<main checkout>/.claude/worktrees/` (worker thêm một dòng `.orchestrator-claude/` vào `.git/info/exclude`, và các helper chỉ đọc sẽ đọc thư mục làm việc của bạn, nhưng file của bạn không bị sửa), báo cáo bằng ngôn ngữ của bạn kèm bằng chứng tại một commit SHA, và bản ghi lần chạy trong `~/.orchestrator-claude/runs/`. Sau khi review cuối kết thúc, coordinator gỡ các worktree của lead và integrator bằng `git worktree remove` thường (không bao giờ `--force`); worktree còn thay đổi chưa commit được giữ lại và liệt kê trong báo cáo kèm lệnh gỡ, các nhánh vẫn còn. Push, PR và merge chờ bạn đồng ý.
 
 ### Dự phòng của `orchestrator-claude`
 
@@ -138,14 +138,14 @@ Khi thiếu Codex CLI, chưa đăng nhập, hoặc nó lỗi sau một lần kh�
 ## `orchestrator-codex`
 
 <!-- orchestrator-codex:what -->
-`orchestrator-codex` là cùng mô hình điều phối đó trên công cụ gốc của Codex, không cần Orca. Worker viết code và mọi worker chạy kiểm tra là các phiên `codex exec` chạy nền, được nâng quyền, mỗi phiên trong một worktree do coordinator tạo đúng tại commit gốc. Các trợ lý chỉ đọc (nghiên cứu, chuyên gia) là con `spawn_agent`. Bản ghi lần chạy nằm trong `~/.orchestrator-codex/runs/`. Reviewer ngoài là `claude -p` bị giới hạn chỉ dùng công cụ đọc. Skill không có advisor (log ghi `orchestrator-codex has no advisor`): nó tự quyết các quyết định Hard một mình; người phản biện kế hoạch và các reviewer ngoài vẫn là lớp kiểm tra độc lập.
+`orchestrator-codex` là cùng mô hình điều phối đó trên công cụ gốc của Codex, không cần Orca. Worker viết code và mọi worker chạy kiểm tra là các phiên `codex exec` chạy nền, được nâng quyền, mỗi phiên trong một worktree do coordinator tạo đúng tại commit gốc. Các trợ lý chỉ đọc (nghiên cứu, chuyên gia) là con `spawn_agent`. Bản ghi lần chạy nằm trong `~/.orchestrator-codex/runs/`. Reviewer ngoài là `claude -p --safe-mode` bị giới hạn chỉ dùng công cụ đọc: hook của dự án và người dùng bị bỏ qua, nhưng hook của chính sách quản trị vẫn chạy. Skill không có advisor (log ghi `orchestrator-codex has no advisor`): nó tự quyết các quyết định Hard một mình; người phản biện kế hoạch và các reviewer ngoài vẫn là lớp kiểm tra độc lập.
 
 ### Thiết lập `orchestrator-codex`
 
 <!-- orchestrator-codex:setup -->
 - **Coordinator:** Codex tương tác trên Windows hoặc macOS, khởi động từ repo của bạn bằng `codex --add-dir ~/.orchestrator-codex/runs` để coordinator ghi được bản ghi lần chạy.
 - **Kiểm tra lúc khởi đầu:** trước mọi việc, skill chạy thử một lần khởi động nâng quyền thật (một `codex exec` không làm gì trong worktree tạm) và dừng nếu bị từ chối hoặc lỗi.
-- **Phê duyệt:** mỗi lệnh nâng quyền là một lần hỏi phê duyệt, khoảng 10-20 lần cho một lần chạy chuẩn, không có quy tắc dùng lại.
+- **Phê duyệt:** mỗi lệnh nâng quyền là một lần hỏi phê duyệt, khoảng 10-20 lần cho một lần chạy chuẩn, cộng một lần `mkdir` cho mỗi worktree, không có quy tắc dùng lại.
 - **Reviewer ngoài (tùy chọn):** CLI `claude`, đã cài và đăng nhập.
 - **Model:** `~/.orchestrator-codex/roster.json` chứa model id theo agent và bậc; coordinator chỉ đọc, không bao giờ ghi. Khi không có bậc nào, log ghi `model: inherit (no roster tiers)` và worker chạy trên model mặc định của agent.
 - **Bậc và effort:** skill không bao giờ dùng bậc frontier của Codex. Worker Codex chạy ở mức `medium`, bậc cheap của Codex ở mức `high`.
@@ -173,7 +173,7 @@ codex --add-dir $env:USERPROFILE\.orchestrator-codex\runs
 
 Sau sự cố hoặc khi mở phiên mới: `/orchestrator-codex resume`.
 
-**Kết quả:** một nhánh kết quả làm trong worktree do coordinator tạo, báo cáo bằng ngôn ngữ của bạn kèm bằng chứng tại một commit SHA, và bản ghi lần chạy trong `~/.orchestrator-codex/runs/`. Push, PR và merge chờ bạn đồng ý.
+**Kết quả:** một nhánh kết quả làm trong worktree do coordinator tạo, báo cáo bằng ngôn ngữ của bạn kèm bằng chứng tại một commit SHA, và bản ghi lần chạy trong `~/.orchestrator-codex/runs/`. Sau khi review cuối kết thúc, coordinator gỡ các worktree của lead và integrator bằng `git worktree remove` thường (nâng quyền, không bao giờ `--force`); worktree còn thay đổi chưa commit được giữ lại và liệt kê trong báo cáo kèm lệnh gỡ, các nhánh vẫn còn. Push, PR và merge chờ bạn đồng ý.
 
 ### Dự phòng của `orchestrator-codex`
 
@@ -187,14 +187,14 @@ Khi thiếu Claude CLI, bị từ chối, lỗi sau một lần khởi động l
 |---|---|
 | Skill dừng lúc khởi đầu, yêu cầu khởi động lại Codex | Bước thử ghi bản ghi lần chạy thất bại. Khởi động lại Codex từ repo bằng `codex --add-dir ~/.orchestrator-codex/runs`. |
 | Skill dừng ở lần khởi động thử | Lần khởi động nâng quyền thử bị từ chối hoặc lỗi. Hãy phê duyệt, hoặc kiểm tra `codex exec` chạy được trong shell. |
-| Quá nhiều lần hỏi phê duyệt | Bình thường: mỗi lệnh nâng quyền một lần, khoảng 10-20 lần cho một lần chạy chuẩn. |
+| Quá nhiều lần hỏi phê duyệt | Bình thường: mỗi lệnh nâng quyền một lần, khoảng 10-20 lần cho một lần chạy chuẩn, cộng một lần `mkdir` cho mỗi worktree. |
 | Câu hỏi cổng kiểm soát đến muộn | Khi không có `request_user_input_async`, câu hỏi chờ đến khi các worker chạy nền dừng hẳn. |
 | Worker chạy trên model bạn không ngờ | Log ghi `model: inherit (no roster tiers)`. Thêm id vào `~/.orchestrator-codex/roster.json`. |
 
 ### Rủi ro đã biết: `orchestrator-claude` và `orchestrator-codex`
 
 <!-- risk:approval-prompts -->
-**Hỏi phê duyệt (`orchestrator-codex`).** Mỗi lệnh nâng quyền (tạo worktree, khởi động worker, resume, review ngoài, chạy kiểm tra) là một lần hỏi phê duyệt, khoảng 10-20 lần cho một lần chạy chuẩn. Skill không đưa ra quy tắc dùng lại, nên bạn duyệt từng lệnh.
+**Hỏi phê duyệt (`orchestrator-codex`).** Mỗi lệnh nâng quyền (tạo worktree, khởi động worker, resume, review ngoài, chạy kiểm tra) là một lần hỏi phê duyệt, khoảng 10-20 lần cho một lần chạy chuẩn, cộng một lần `mkdir` cho mỗi worktree. Skill không đưa ra quy tắc dùng lại, nên bạn duyệt từng lệnh.
 
 <!-- risk:add-dir -->
 **Bắt buộc khởi động lại (`orchestrator-codex`).** Khởi động Codex bằng `codex --add-dir ~/.orchestrator-codex/runs`. Thiếu nó thì bước thử ghi bản ghi lần chạy thất bại và skill dừng; nó không bao giờ ghi bản ghi ở chỗ khác.

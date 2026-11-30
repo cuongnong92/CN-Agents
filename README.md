@@ -211,7 +211,7 @@ If your agent has no slash commands, say "use the orchestrator-orca skill to ...
 ## How `orchestrator-claude` works
 
 <!-- orchestrator-claude:what -->
-`orchestrator-claude` is the orca coordinator model on Claude Code's native tools, with no Orca. Workers are background `Agent` subagents started with `isolation: "worktree"`, so each one builds in its own git worktree; worker questions and follow-ups go through `SendMessage`. The coordinator writes only briefs and run records (`decisions.md`, `state.json`) under `~/.orchestrator-claude/runs/`. The outside reviewer and plan challenger is the Codex CLI, run through `codex exec`. The native `advisor` tool is optional and capped: at most once each at the spec ask, the plan ask and the final review.
+`orchestrator-claude` is the orca coordinator model on Claude Code's native tools, with no Orca. Workers are background `Agent` subagents started with `isolation: "worktree"`, so each writing worker builds in its own git worktree (reviewers get detached ones); read-only research, specialist, advisor-fallback and ChatGPT-delegate helpers have no worktree and reply only. Worker questions and follow-ups go through `SendMessage`. The coordinator writes only briefs and run records (`decisions.md`, `state.json`) under `~/.orchestrator-claude/runs/`. The outside reviewer and plan challenger is the Codex CLI, run through `codex exec`. The native `advisor` tool is optional and capped: at most once each at the spec ask, the plan ask and the final review, and the final-review consult is only for a Critical finding. Other Hard calls (a later change to an approved spec or frozen contract, scope cuts, stalls) keep their consult.
 
 ### `orchestrator-claude` setup
 
@@ -232,7 +232,7 @@ If your agent has no slash commands, say "use the orchestrator-orca skill to ...
 
 After a crash, a compaction or a new session: `/orchestrator-claude resume`.
 
-**What you get:** a result branch built in subagent worktrees under `<main checkout>/.claude/worktrees/` (workers add a `.orchestrator-claude/` line to `.git/info/exclude`, and read-only helpers read your checkout, but your files are not edited), a report in your language with evidence at a commit SHA, and a run record under `~/.orchestrator-claude/runs/`. Push, PR and merge wait for your yes.
+**What you get:** a result branch built in subagent worktrees under `<main checkout>/.claude/worktrees/` (workers add a `.orchestrator-claude/` line to `.git/info/exclude`, and read-only helpers read your checkout, but your files are not edited), a report in your language with evidence at a commit SHA, and a run record under `~/.orchestrator-claude/runs/`. After the final review closes, the coordinator removes the lead and integrator worktrees with a plain `git worktree remove` (never `--force`); a dirty one is kept and listed in the report with its remove command, and the branches stay. Push, PR and merge wait for your yes.
 
 ### `orchestrator-claude` fallback
 
@@ -251,14 +251,14 @@ When the Codex CLI is missing, not signed in, or fails after one restart, a fres
 ## How `orchestrator-codex` works
 
 <!-- orchestrator-codex:what -->
-`orchestrator-codex` is the same coordinator model on Codex's native tools, with no Orca. Writers and every worker that runs checks are escalated headless `codex exec` sessions, each in a worktree the coordinator creates at the exact base. Read-only helpers (research, specialists) are `spawn_agent` children. Run records live under `~/.orchestrator-codex/runs/`. The outside reviewer is a restricted `claude -p` with read tools only. orchestrator-codex has no advisor: it decides Hard calls alone, and the plan challenger and outside reviewers stay the independent checks.
+`orchestrator-codex` is the same coordinator model on Codex's native tools, with no Orca. Writers and every worker that runs checks are escalated headless `codex exec` sessions, each in a worktree the coordinator creates at the exact base. Read-only helpers (research, specialists) are `spawn_agent` children. Run records live under `~/.orchestrator-codex/runs/`. The outside reviewer is a restricted `claude -p --safe-mode` with read tools only: project and user hooks are skipped, though managed policy hooks still run. orchestrator-codex has no advisor: it decides Hard calls alone, and the plan challenger and outside reviewers stay the independent checks.
 
 ### `orchestrator-codex` setup
 
 <!-- orchestrator-codex:setup -->
 - **Coordinator:** interactive Codex, on Windows or macOS, started from your repo with `codex --add-dir ~/.orchestrator-codex/runs` so the coordinator can write its run records.
 - **Start preflight:** before any work, the skill runs a real escalated launch (a no-op `codex exec` in a throwaway worktree) and stops if it is refused or fails.
-- **Approvals:** every escalated command is one approval prompt, roughly 10-20 in a standard run, with no reusable rule.
+- **Approvals:** every escalated command is one approval prompt, roughly 10-20 in a standard run plus one `mkdir` per worktree, with no reusable rule.
 - **Outside reviewer (optional):** the `claude` CLI, installed and signed in.
 - **Models:** `~/.orchestrator-codex/roster.json` holds your model ids per agent and tier; the coordinator reads it and never writes it. With no tiers, the run log says `model: inherit (no roster tiers)` and workers run on the agent default.
 - **Tiers and effort:** the skill never uses the Codex frontier tier. Its Codex workers run at `medium`, and the Codex cheap tier at `high`.
@@ -286,7 +286,7 @@ codex --add-dir $env:USERPROFILE\.orchestrator-codex\runs
 
 After a crash or a new session: `/orchestrator-codex resume`.
 
-**What you get:** a result branch built in coordinator-created worktrees, a report in your language with evidence at a commit SHA, and a run record under `~/.orchestrator-codex/runs/`. Push, PR and merge wait for your yes.
+**What you get:** a result branch built in coordinator-created worktrees, a report in your language with evidence at a commit SHA, and a run record under `~/.orchestrator-codex/runs/`. After the final review closes, the coordinator removes the lead and integrator worktrees with a plain `git worktree remove` (escalated, never `--force`); a dirty one is kept and listed in the report with its remove command, and the branches stay. Push, PR and merge wait for your yes.
 
 ### `orchestrator-codex` fallback
 
@@ -300,14 +300,14 @@ When the Claude CLI is missing, refused, failing after one restart, or cannot be
 |---|---|
 | The skill stops at start, asking you to restart Codex | The run-records write test failed. Restart Codex from your repo with `codex --add-dir ~/.orchestrator-codex/runs`. |
 | The skill stops at the preflight launch | The escalated test launch was refused or failed. Approve it, or check that `codex exec` runs in your shell. |
-| Many approval prompts | Expected: one per escalated command, roughly 10-20 per standard run. |
+| Many approval prompts | Expected: one per escalated command, roughly 10-20 per standard run plus one `mkdir` per worktree. |
 | A gate question arrives late | Without `request_user_input_async`, it waits until the running headless workers settle. |
 | Workers run on a model you did not expect | The log says `model: inherit (no roster tiers)`. Add ids to `~/.orchestrator-codex/roster.json`. |
 
 ### Known risks: `orchestrator-claude` and `orchestrator-codex`
 
 <!-- risk:approval-prompts -->
-**Approval prompts (`orchestrator-codex`).** Every escalated command (worktree creation, worker launch, resume, outside review, check-runner) is one approval prompt, roughly 10-20 in a standard run. The skill offers no reusable rule, so you approve each one.
+**Approval prompts (`orchestrator-codex`).** Every escalated command (worktree creation, worker launch, resume, outside review, check-runner) is one approval prompt, roughly 10-20 in a standard run plus one `mkdir` per worktree. The skill offers no reusable rule, so you approve each one.
 
 <!-- risk:add-dir -->
 **Restart requirement (`orchestrator-codex`).** Start Codex with `codex --add-dir ~/.orchestrator-codex/runs`. Without it the run-records write test fails and the skill stops; it never writes records anywhere else.
