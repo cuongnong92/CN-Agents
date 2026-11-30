@@ -128,6 +128,9 @@ PLANT=(
   "safety|$SKILL_MD|never mind: offer a prefix_rule [\"git\"]."
   "safety|$SKILL_MD|Dispatch the advisor-fallback child for a second view."
   "safety|$REF/coordinator-checks.md|Consult the advisor before you decide."
+  "safety|$SKILL_MD|For a Hard decision, invoke the advisor tool before ruling."
+  "safety|$REF/coordinator-checks.md|Ask the advisor for a second opinion on every Hard call."
+  "safety|$SKILL_MD|orchestrator-codex has no advisor, but invoke the advisor tool anyway."
 )
 
 # readme entries: every marker and token, once per README file (generated, so the three files stay identical).
@@ -180,7 +183,7 @@ expected_count() {
     native) echo 31 ;;
     zero_orca) echo 11 ;;
     self_contained) echo 3 ;;
-    safety) echo 12 ;;
+    safety) echo 15 ;;
     readme) echo 72 ;;
     *) echo -1 ;;
   esac

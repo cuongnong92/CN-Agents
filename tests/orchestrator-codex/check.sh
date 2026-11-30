@@ -294,6 +294,16 @@ check_self_contained() {
   return 0
 }
 
+# No-advisor allowlist: orchestrator-codex has no advisor capability. After removing these whole statements (the
+# documented no-advisor statement, the log field, the `## Advisor caps` heading and references to it, and the
+# claude -p tool-list note), any line still mentioning "advisor" (any case) fails. Key it to STATEMENTS: a new
+# no-advisor statement or log field is added here deliberately; never loosen a pattern to a bare word.
+ADVISOR_OK='orchestrator-codex has no advisor
+advisor: none
+## Advisor caps
+with no advisor and no new challenger
+(and a read-only advisor)'
+
 # Remove the approved sentences from each file, then fail on any remaining guarded term.
 check_safety() {
   local f="$SKILL_DIR/references/native-mechanics.md" t out
@@ -303,7 +313,7 @@ check_safety() {
     grep -qF -- "$S_PREFIX" "$f" || fail safety "native-mechanics.md lacks the approved prefix_rule sentence"
   fi
   while IFS= read -r f; do
-    out=$(S1="$S_BYPASS" S2="$S_PREFIX" TERMS='--dangerously-skip-permissions
+    out=$(S1="$S_BYPASS" S2="$S_PREFIX" OK="$ADVISOR_OK" TERMS='--dangerously-skip-permissions
 bypassPermissions
 --dangerously-bypass-approvals-and-sandbox
 danger-full-access
@@ -313,7 +323,13 @@ prefix_rule' perl -0777 -ne '
         for my $w (split /\n/, $ENV{TERMS}) { print "$w\n" if index($_, $w) >= 0 }
         # No-advisor amendment: these terms are forbidden anywhere, case-insensitive.
         my $lc = lc $_;
-        for my $w ("advisor-fallback", "advisor fallback", "consult the advisor") { print "$w\n" if index($lc, $w) >= 0 }' "$f")
+        for my $w ("advisor-fallback", "advisor fallback", "consult the advisor") { print "$w\n" if index($lc, $w) >= 0 }
+        # Advisor capability: strip the allowlisted statements line by line; any remaining mention fails.
+        for my $ln (split /\n/, $_) {
+          my $x = $ln;
+          for my $ok (split /\n/, $ENV{OK}) { $x =~ s/\Q$ok\E//g }
+          if ($x =~ /advisor/i) { my $t = $ln; $t =~ s/^\s+//; print "advisor mention outside the no-advisor allowlist: " . substr($t, 0, 80) . "\n" }
+        }' "$f")
     while IFS= read -r t; do
       [ -n "$t" ] && fail safety "$(basename "$f") contains guarded term '$t' outside the approved sentences"
     done <<EOF_T
