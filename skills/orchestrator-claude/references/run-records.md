@@ -44,7 +44,7 @@ Field notes:
 - `reviews`: every non-lead worker (challenger, reviewer, lens, specialist, advisor fallback, ChatGPT delegate) and what it covers; `sha`: the reviewed SHA; `reduced`: a same-vendor fallback ran it; optional `"workstream"` (reviewed) and `"fixed_by"` (the later chained workstream fixing its findings).
 - `updated_at`: ISO 8601 with timezone, from the shell clock at write time, never estimated.
 
-Write after every dispatch and settle: each start, each ASK, each validated or rejected report, each approval reply, each review wave, each phase change, each gate asked or answered. After layer 0, `phase` returns to `dispatch`. Rewrite the whole file each time.
+Write after every dispatch and settle: each start, ASK, validated or rejected report, each approval reply, review wave, phase change, gate asked or answered. After layer 0, `phase` returns to `dispatch`. Rewrite the whole file each time.
 
 Gate answers: log the answer and clear the item from `pending_gates`; a mid-run answer keeps `phase`. You run an approved command only for run work (push, PR, merge, a worker's shared-state action); user-owned actions (install scripts, persisted rules or permissions, global config, credentials) go to the user as exact commands. `phase` becomes `done` only after the final report, with nothing pending.
 
@@ -56,7 +56,7 @@ Cleanup, only after the terminal review closed and every worker's exit is confir
 - Durable copies in the run dir, never only in worktree files: at every handoff (ASK, report, reviewer exit) copy the ASK text and its context file to `briefs/<name>-ask<n>.md`, every report to `reports/<name>.md`, and the branch and head SHA to `state.json`.
 - Agent ids work only within this coordinator session. `SendMessage` a worker only after a confirmed exit: the notification arrived, `TaskStop` succeeded, or `state.json` records it `asking` or `done` with its ASK or report copied into the run dir. Never `SendMessage`, `TaskStop` or poll an untrusted handle (an ended session's, or exit unconfirmed): reconcile it passively, from files and git.
 - Liveness unverifiable (exit not confirmed): leave that worktree untouched, never start or resume a second agent in it, log and report it. Recovery is the Restart procedure (`references/model-routing.md`) in a NEW worktree from the branch's last commit (Hard decision, logged).
-- Missing worktree: a fresh `Agent` with `isolation: "worktree"` whose Start block switches to `<branch head SHA>` on a new `-retry<n>` branch, plus a Restart block from the run-dir copies, never from memory.
+- A pause is a message, not a process freeze: a lost paused worker is resumed in place once the user lifts the pause, and the resume message states whether the pause still holds.
 
 ## Resume
 
@@ -67,7 +67,7 @@ When `/orchestrator-claude` may continue an interrupted run (crash, compaction, 
    - Without `resume`: take only a run whose `task` matches the request; none matches, start a new run.
 2. Read `state.json`, `<run dir>/roster.json` and the tail of `decisions.md`, then, passively, each worktree's `git -C <worktree> log -1`, report and `ask.md`.
 3. Reconcile liveness first, for every workstream and review:
-   - Exit confirmed (lifetime rules): a report counts only if it is that attempt's (branch and worktree match `state.json`) and its head SHA equals `git rev-parse <branch>` (reviews: their `sha`). Save it and run `## Validating a report`, even when `head_sha` is set; mark it `done` or `failed` (an advisor-fallback entry: then decide its `of`). No report: workstreams, `SendMessage` with the re-entry line if the agent id is from this session, else Restart in a new worktree; reviews: a fresh one.
+   - Exit confirmed (lifetime rules): a report counts only if it is that attempt's (branch and worktree match `state.json`) and its head SHA equals `git rev-parse <branch>` (reviews: their `sha`). Save it and run `## Validating a report`, even when `head_sha` is set; mark it `done` or `failed` (an advisor-fallback entry: then decide its `of`). No report: workstreams, `SendMessage` with the re-entry line and the Restart facts (`references/model-routing.md`) if the agent id is from this session, else Restart in a new worktree; reviews: a fresh one.
    - Exit unconfirmed: liveness unverifiable; never accept its report. A review: a fresh one (an open advisor-fallback entry: a fresh consult, then decide).
    - Worktree gone: its Restart brief in a fresh worker. `pending` with no `handle`: start it normally.
 4. Re-ask every `pending_gates` item the user has not answered.

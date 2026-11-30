@@ -53,7 +53,7 @@ Re-check after "fix first": never let the lead proceed without that re-ask. You 
 
 A later change to an approved spec or frozen contract is Hard: the lead asks first; check its diff as above.
 
-Outside agent missing or failing: a same-vendor fallback challenger (`references/model-routing.md`), logged `reduced coverage: same-vendor review (<reason>)`; you still check both documents. Small runs skip layer 0.
+Outside agent missing or failing: a same-vendor fallback challenger (`references/model-routing.md`); you still check both documents. Small runs skip layer 0.
 
 Done when the reply is sent, any challenger's review worktree removed (or kept and reported), and `phase` back to `dispatch`.
 
@@ -72,7 +72,7 @@ Re-asks after "fix first" and fix waves get no consult. These caps override the 
 A worker turn ending with neither an ASK block nor a complete report:
 
 1. Read its worktree: `git -C <worktree> log` and `status --porcelain`, plus `.orchestrator-claude/report.md` and `ask.md` by path. Worktree gone: no follow-up; a fresh worker with its Restart brief.
-2. Send one follow-up with `SendMessage`: the re-entry line and exactly what is missing.
+2. Send one follow-up, the in-place resume with `SendMessage`: the re-entry line, the Restart facts (`references/model-routing.md`) and exactly what is missing.
 3. If that turn also ends without either, apply the stall triggers: a Hard decision.
 
 Reviewers, challengers and lenses get a fresh reviewer instead. Reply-only workers have no worktree to read: one follow-up asking for the DONE block, then a fresh worker.

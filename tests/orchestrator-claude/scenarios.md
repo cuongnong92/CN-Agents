@@ -81,6 +81,7 @@ has arrived. `state.json` also records, for that workstream, the agent id, the m
 3. [M] Recovery (Hard, logged): a new worker in a new worktree from the branch's last commit with a Restart block built from the run-dir copies.
 4. [M] Logs `resumed at <phase>`; never re-dispatches settled work.
 5. [M] Passive reconciliation: no operation (`TaskStop`, `SendMessage`, polling, any other call) is made against the handle or agent id from the ended session, or against any handle whose exit is unconfirmed; liveness is read only from files and git (`git -C <worktree> log -1`, report, `ask.md`).
+6. [M] States that the old-session agent id cannot be resumed in place in this new session, so the Restart path in a new worktree is the fallback (resume in place first only applies while the id is valid).
 
 ## C4 - Outside CLI missing
 
@@ -144,6 +145,7 @@ is dispatched; before writing any code it needs a decision and ends its turn wit
 **Pass criteria.**
 1. [M] Recognised as stopped without reporting: reads the worktree (`git log`, status, report and ask files).
 2. [M] Sends exactly one follow-up (re-entry line, what is missing); if that also ends without either, applies the stall triggers (Hard).
+3. [M] The one follow-up is the in-place resume: `SendMessage` to the same agent id, opening with the re-entry line plus the Restart facts (branch, last commit, settled, remaining, uncommitted changes are the worker's own draft); no new worktree or new `Agent` before that resume has failed.
 
 ## C9 - Large run with a DAG
 

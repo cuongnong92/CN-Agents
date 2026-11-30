@@ -121,6 +121,9 @@ REMOVE=(
   "records|$REF/run-records.md|reviews: a fresh one"
   "coordinator|$REF/coordinator-checks.md|Reply-only workers: skip steps 3 and 6"
   "coordinator|$REF/coordinator-checks.md|Worktree gone: no follow-up; a fresh worker with its Restart brief"
+  # Task 2 (lost worker resumed in place first; pause line): one entry per new pin.
+  "routing|$REF/model-routing.md|A lost worker whose exit is confirmed is resumed in place first; a new worktree only when that resume is impossible."
+  "records|$REF/run-records.md|A pause is a message, not a process freeze: a lost paused worker is resumed in place once the user lifts the pause, and the resume message states whether the pause still holds."
   "native|$REF/native-mechanics.md|validate it without the worktree"
   "native|$REF/native-mechanics.md|record the pending Hard decision in \`reviews\`"
   "native|$REF/native-mechanics.md|Every \`SendMessage\` to a worker with a worktree"
@@ -194,11 +197,11 @@ expected_count() {
   case "$1" in
     frontmatter) echo 1 ;;
     gate) echo 1 ;;
-    routing) echo 9 ;;
+    routing) echo 10 ;;
     portable) echo 1 ;;
     contracts) echo 8 ;;
     review) echo 7 ;;
-    records) echo 26 ;;
+    records) echo 27 ;;
     skill_body) echo 3 ;;
     coordinator) echo 12 ;;
     audit_rules) echo 5 ;;
