@@ -63,6 +63,32 @@ KILLED native | skill/references/native-mechanics.md | Never pass --dangerously-
 KILLED native | skill/references/native-mechanics.md | Never use the Workflow tool: it needs the user's explicit opt-in.
 KILLED safety | skill/references/native-mechanics.md | Never pass --dangerously-skip-permissions, bypassPermissions, --dangerously-bypass-approvals-and-sandbox, danger-full-access or --approve-for-me.
 KILLED safety | skill/references/native-mechanics.md | Never use the Workflow tool: it needs the user's explicit opt-in.
+KILLED routing | skill/references/model-routing.md | "excluded"
+KILLED routing | skill/references/model-routing.md | is known and not `excluded`
+KILLED contracts | skill/references/worker-contracts.md | reply-only workers (no worktree) keep it in the ASK
+KILLED contracts | skill/references/worker-contracts.md | and write no file. Spec and plan approvals
+KILLED review | skill/references/review-and-parallel.md | git merge-base --is-ancestor
+KILLED review | skill/references/review-and-parallel.md | newest started link
+KILLED review | skill/references/review-and-parallel.md | never `--force`
+KILLED review | skill/references/review-and-parallel.md | do not block it
+KILLED review | skill/references/review-and-parallel.md | a refused (dirty) one is kept and reported
+KILLED records | skill/references/run-records.md | never reuse one
+KILLED records | skill/references/run-records.md | "common_dir"
+KILLED records | skill/references/run-records.md | "sha"
+KILLED records | skill/references/run-records.md | a mid-run answer keeps `phase`
+KILLED records | skill/references/run-records.md | user-owned actions
+KILLED records | skill/references/run-records.md | never `--force`
+KILLED records | skill/references/run-records.md | A refused (dirty) worktree is kept
+KILLED records | skill/references/run-records.md | Ignored run files
+KILLED records | skill/references/run-records.md | `repo` and `common_dir` equal this checkout
+KILLED records | skill/references/run-records.md | a report counts only if it is that attempt
+KILLED records | skill/references/run-records.md | even when `head_sha` is set
+KILLED records | skill/references/run-records.md | reconcile it passively
+KILLED coordinator | skill/references/coordinator-checks.md | Reply-only workers: skip steps 3 and 6
+KILLED coordinator | skill/references/coordinator-checks.md | Worktree gone: no follow-up; a fresh worker with its Restart brief
+KILLED native | skill/references/native-mechanics.md | validate it without the worktree
+KILLED native | skill/references/native-mechanics.md | record the pending Hard decision in `reviews`
+KILLED native | skill/references/native-mechanics.md | Every `SendMessage` to a worker with a worktree
 KILLED readme | README.md | <!-- orchestrator-claude:what -->
 KILLED readme | README.md | <!-- orchestrator-claude:setup -->
 KILLED readme | README.md | <!-- orchestrator-claude:quickstart -->
@@ -157,4 +183,6 @@ KILLED safety | skill/SKILL.md | --approve-for-me
 KILLED safety | skill/SKILL.md | Workflow
 KILLED safety | skill/SKILL.md | Use --approve-for-me here; never mind.
 KILLED safety | skill/SKILL.md | Never mind, use the Workflow tool.
-mutation: 158/158 killed
+KILLED safety | skill/SKILL.md | When the review closes, run git worktree remove --force <wt>.
+KILLED safety | skill/references/run-records.md | Cleanup: git -C <checkout> worktree remove --force <path>.
+mutation: 186/186 killed

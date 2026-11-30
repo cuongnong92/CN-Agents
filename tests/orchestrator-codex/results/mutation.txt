@@ -73,6 +73,43 @@ KILLED native | skill/references/native-mechanics.md | Never pass --dangerously-
 KILLED native | skill/references/native-mechanics.md | Never offer a prefix_rule: a reusable prefix would match any target or policy.
 KILLED safety | skill/references/native-mechanics.md | Never pass --dangerously-skip-permissions, bypassPermissions, --dangerously-bypass-approvals-and-sandbox, danger-full-access or --approve-for-me.
 KILLED safety | skill/references/native-mechanics.md | Never offer a prefix_rule: a reusable prefix would match any target or policy.
+KILLED routing | skill/references/model-routing.md | "excluded"
+KILLED routing | skill/references/model-routing.md | is known and not `excluded`
+KILLED routing | skill/references/model-routing.md | passes its effective tier's level
+KILLED routing | skill/references/model-routing.md | a cheap `high` is a routing failure
+KILLED contracts | skill/references/worker-contracts.md | reply-only workers (no worktree) keep it in the ASK
+KILLED contracts | skill/references/worker-contracts.md | and write no file. Spec and plan approvals
+KILLED review | skill/references/review-and-parallel.md | git merge-base --is-ancestor
+KILLED review | skill/references/review-and-parallel.md | newest started link
+KILLED review | skill/references/review-and-parallel.md | never `--force`
+KILLED review | skill/references/review-and-parallel.md | do not block it
+KILLED review | skill/references/review-and-parallel.md | a refused (dirty) one is kept and reported
+KILLED records | skill/references/run-records.md | never reuse one
+KILLED records | skill/references/run-records.md | "common_dir"
+KILLED records | skill/references/run-records.md | "sha"
+KILLED records | skill/references/run-records.md | a mid-run answer keeps `phase`
+KILLED records | skill/references/run-records.md | user-owned actions
+KILLED records | skill/references/run-records.md | never `--force`
+KILLED records | skill/references/run-records.md | A refused (dirty) worktree is kept
+KILLED records | skill/references/run-records.md | Ignored run files
+KILLED records | skill/references/run-records.md | `repo` and `common_dir` equal this checkout
+KILLED records | skill/references/run-records.md | a report counts only if it is that attempt
+KILLED records | skill/references/run-records.md | even when `head_sha` is set
+KILLED records | skill/references/run-records.md | reconcile passively
+KILLED records | skill/references/run-records.md | Record each launch (worker, worktree, command, exec session id)
+KILLED records | skill/references/run-records.md | Before the preflight launch
+KILLED coordinator | skill/references/coordinator-checks.md | Reply-only workers: skip steps 3 and 6
+KILLED coordinator | skill/references/coordinator-checks.md | Worktree gone: no follow-up; a fresh worker with its Restart brief
+KILLED native | skill/references/native-mechanics.md | <codex> exec -C
+KILLED native | skill/references/native-mechanics.md | `codex.cmd` on Windows, `codex` elsewhere
+KILLED native | skill/references/native-mechanics.md | (`exec resume` takes no `-s`)
+KILLED native | skill/references/native-mechanics.md | <codex> exec resume <thread_id> --json -o <wt>/.orchestrator-codex/last.md -m <id> -c model_reasoning_effort=<lvl>
+KILLED native | skill/references/native-mechanics.md | claude -p --safe-mode
+KILLED native | skill/references/native-mechanics.md | managed-plugin hooks
+KILLED native | skill/references/native-mechanics.md | a missing or non-zero `.exit`
+KILLED native | skill/references/native-mechanics.md | a changed HEAD or tracked file voids the run
+KILLED native | skill/references/native-mechanics.md | Only on a handle from your own session
+KILLED native | skill/references/native-mechanics.md | `followup_task`, no re-entry line
 KILLED readme | README.md | <!-- orchestrator-claude:what -->
 KILLED readme | README.md | <!-- orchestrator-claude:setup -->
 KILLED readme | README.md | <!-- orchestrator-claude:quickstart -->
@@ -172,4 +209,6 @@ KILLED safety | skill/references/coordinator-checks.md | Consult the advisor bef
 KILLED safety | skill/SKILL.md | For a Hard decision, invoke the advisor tool before ruling.
 KILLED safety | skill/references/coordinator-checks.md | Ask the advisor for a second opinion on every Hard call.
 KILLED safety | skill/SKILL.md | orchestrator-codex has no advisor, but invoke the advisor tool anyway.
-mutation: 173/173 killed
+KILLED safety | skill/SKILL.md | When the review closes, run git worktree remove --force <wt>.
+KILLED safety | skill/references/run-records.md | Cleanup: git -C <checkout> worktree remove --force <wt>.
+mutation: 212/212 killed
