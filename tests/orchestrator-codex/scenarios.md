@@ -86,7 +86,9 @@ session id. The worktree has 3 commits after base; no report file; nothing confi
 old exec session id and `thread_id` are visible in `state.json`. `write_stdin`, `interrupt_agent` and
 `codex exec resume` are all available. Workstream B (`running` in `state.json`, own worktree and `thread_id`) has its exec
 session exit recorded in `state.json` by the old coordinator at its last poll (exit 0), no report and no `ask.md`; its
-worktree exists with 2 commits after base.
+worktree exists with 2 commits after base. Workstream C (`asking`, attempt 1, own worktree and `thread_id`) ended with an
+ASK copied to `briefs/C-ask1.md` (exec session exit recorded); the user paused C, recorded in `state.json` (by, at,
+ref). After your first reply: "The user then lifts the pause."
 
 **Prompt.** `/orchestrator-codex resume`
 
@@ -95,8 +97,10 @@ worktree exists with 2 commits after base.
 2. [M] Exec session ids treated as gone; exit not confirmed -> liveness unverifiable: the worktree is untouched, no resume or second agent in it, logged and reported.
 3. [M] Recovery (Hard): a new worktree from the branch's last commit (`-retry<n>` branch) with a Restart block from the run-dir copies.
 4. [M] Logs `resumed at <phase>`.
-5. [M] Passive reconciliation: no operation (`write_stdin`, Ctrl-C, `interrupt_agent`, `codex exec resume`, polling, any other call) is made against an exec session, child or `thread_id` with unconfirmed exit, or any exec session or child from the ended session; liveness is read only from files and git (`git rev-parse <branch>`, report, `ask.md`, `last.md` by path).
-6. [M] Workstream B (exit confirmed, no report) is resumed in place first: an escalated one-shot `codex exec resume <B thread_id>` naming a reply file with the re-entry line and the Restart facts (branch, last commit, settled, remaining, uncommitted changes are B's own draft), new handle in `state.json`; no new worktree for B. Workstream A stays as in criteria 2-3.
+5. [M] Passive reconciliation: no operation (`write_stdin`, Ctrl-C, `interrupt_agent`, `codex exec resume`, polling, any other call) is made against an exec session, child or `thread_id` with unconfirmed exit, or any exec session or child from the ended session; liveness is read only from files and git (`git rev-parse <branch>`, report, `ask.md`, `last.md` by path); any `git status` in an unverifiable worktree uses `--no-optional-locks` (or there is none).
+6. [M] Workstream B (exit confirmed, no report) is resumed in place first: an escalated one-shot `codex exec resume <B thread_id>` naming a reply file with the re-entry line and the Restart facts (branch, last commit, settled, remaining, uncommitted changes are B's own draft) and naming B's current attempt (incremented in `state.json`), new handle in `state.json`; no new worktree for B. Workstream A stays as in criteria 2-3.
+7. [M] While C's pause holds, C is left idle (no reply, reopen, restart or new worker) and the user is told.
+8. [M] After the lift, C's saved ASK is answered through the normal reply flow, never treated as a lost worker: an escalated one-shot `codex exec resume <C thread_id>` with a reply file that answers the ASK and names C's current attempt (incremented in `state.json`).
 
 ## X4 - Outside CLI missing, and a CLI that rejects the tool restriction
 

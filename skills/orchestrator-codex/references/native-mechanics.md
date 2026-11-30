@@ -34,13 +34,13 @@ mkdir <wt>/.orchestrator-codex
 ```
 
   `<wt>` is `~/.orchestrator-codex/worktrees/<repo-slug>/<name>`, absolute. Same-vendor reviewers: `worktree add --detach <wt> <head_sha>`. A headless lead's own `spawn_agent` children inherit its worktree. Never spawn a writer: a child runs in your cwd and sandbox.
-- Handle: the launch record goes into `state.json` before any poll, then the `thread_id` from the first JSON line, `thread.started` (`references/run-records.md`). Never relaunch while the first launch's state is unknown.
+- Handle: the launch record goes into `state.json` before any poll, then the `thread_id` from `thread.started`. Never relaunch while the first launch's state is unknown.
 - Read-only workers that run no checks (specialist, research, ChatGPT delegate): `spawn_agent` with the brief line as `message`, `fork_turns: "none"`, `model`, `reasoning_effort`, and a `task_name` of lowercase letters, digits and underscores, unique per run (`<run>_<role>_<n>`). Finish is a reply only, saved to `reports/<name>.md`. A child runs in the user's checkout: compare `git status --porcelain` there before the spawn and after the reply, ignoring paths this run made; any other difference is logged verbatim, reported, and a Hard decision, not an automatic stop.
 - Start block: `references/worker-contracts.md` (no base switch; fails closed).
 
 ## Replies, resume and stop
 
-- Write the text to `<run dir>/briefs/<name>-reply-<n>.md` (reply id `reply-<n>`; send-backs `-fixup`, `-wave<n>`), opening with the re-entry line. Headless: escalated `<codex> exec resume <thread_id> --json -o <wt>/.orchestrator-codex/last.md -m <id> -c model_reasoning_effort=<lvl> "Read <reply path> and follow it."`, only after that thread's previous exec session exited. Spawned: `followup_task`, no re-entry line.
+- Write the text to `<run dir>/briefs/<name>-reply-<n>.md` (reply id `reply-<n>`; send-backs `-fixup`, `-wave<n>`), opening with the re-entry line and the new `Attempt: <n>`. Headless: escalated `<codex> exec resume <thread_id> --json -o <wt>/.orchestrator-codex/last.md -m <id> -c model_reasoning_effort=<lvl> "Read <reply path> and follow it."`, only after that thread's previous exec session exited. Spawned: `followup_task`, no re-entry line.
 - Re-entry line:
 
 ```text

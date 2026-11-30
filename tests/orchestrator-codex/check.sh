@@ -163,7 +163,10 @@ check_contracts() {
            'Fail closed' '`git rev-parse --show-toplevel` is {{worktree}}' \
            '`git merge-base HEAD {{base_ref}}` equals `git rev-parse {{base_ref}}`' \
            'reply-only workers (no worktree) keep it in the ASK' \
-           'and write no file. Spec and plan approvals'; do
+           'and write no file. Spec and plan approvals' \
+           "Attempt: {{attempt}} (or a later message's)" \
+           'Attempt (as in ASK); Status' \
+           '`{{attempt}}` (`attempt`; others 1)'; do
     grep -qF -- "$s" "$f" || fail contracts "worker-contracts.md missing '$s'"
   done
   n=$(grep -cF 'Do not run brainstorming' "$f")
@@ -203,7 +206,14 @@ check_records() {
            'Reconcile liveness first' 'never accept its report' 'in `state.json` before the first poll' 'reviews, check-runners and spawned workers: a fresh one' \
            'Record each launch (worker, worktree, command, exec session id)' 'Before the preflight launch' 'resumed session is a new Codex session' \
            'for every unsettled workstream, review and check-runner (a `done` workstream whose worktree cleanup removed: only `git rev-parse <branch>` matching `head_sha`; a closed review: nothing)' \
-           'A pause is a message, not a process freeze: a lost paused worker is resumed in place once the user lifts the pause, and the resume message states whether the pause still holds.'; do
+           'A pause is a message, not a process freeze: a lost paused worker is resumed in place once the user lifts the pause, and the resume message states whether the pause still holds.' \
+           '"attempt": 1, "pause": null' \
+           '`attempt`: 1 at launch, +1 per relaunch or message opening a worker turn.' \
+           "\`ref\` (the user's message, quoted, or its \`decisions.md\` time)" \
+           '`pause` set: idle (no message, restart or new worker) until the user lifts it; tell them.' \
+           'A saved ASK (`asking`): answer it (`## On wake`), never as a lost worker' \
+           '(`Attempt`, branch and worktree match `state.json`)' \
+           '(status only with `--no-optional-locks`)'; do
     grep -qF -- "$t" "$f" || fail records "run-records.md missing '$t'"
   done
   # Finding 1's original defect must not come back: cleanup or phase done on a gate answer.
@@ -247,7 +257,10 @@ check_coordinator() {
            'not to a later spec change' 'finding -> verdict' \
            'one-line reason per Critical or Important finding' 'has no advisor' \
            'must re-ask at its new head' 'fresh reviewer' 'Reply-only workers: skip steps 3 and 6' \
-           'Worktree gone: no follow-up; a fresh worker with its Restart brief'; do
+           'Worktree gone: no follow-up; a fresh worker with its Restart brief' \
+           'an ASK or DONE whose `Attempt` is not the current `attempt` is stale: log it, never accept it' \
+           '`Attempt` is current' \
+           'the re-entry line, the new `Attempt`'; do
     grep -qF -- "$t" "$f" || fail coordinator "coordinator-checks.md missing '$t'"
   done
 }
@@ -294,7 +307,8 @@ check_native() {
            '<codex> exec resume <thread_id> --json -o <wt>/.orchestrator-codex/last.md -m <id> -c model_reasoning_effort=<lvl>' \
            'claude -p --safe-mode' 'managed-plugin hooks' 'a missing or non-zero `.exit`' \
            'a changed HEAD or tracked file voids the run' 'Only on a handle from your own session' '(equal to the SHA under check)' 'Real launch (after the roster)' \
-           '`followup_task`, no re-entry line'; do
+           '`followup_task`, no re-entry line' \
+           'opening with the re-entry line and the new `Attempt: <n>`'; do
     grep -qF -- "$t" "$f" || fail native "native-mechanics.md missing '$t'"
   done
 }

@@ -2,7 +2,7 @@
 
 Write each brief to `{{run_dir}}/briefs/<name>.md`; the worker's prompt names only that file. Paths are absolute. Never paste chat history: inputs are file paths.
 
-Placeholders: `{{run_dir}}`, `{{role}}`, `{{skills}}`, `{{target}}`, `{{acceptance}}` (3 bullets or fewer), `{{in_scope}}`, `{{out_of_scope}}`, `{{inputs}}`, `{{verify_cmds}}`, `{{report_path}}` (always `.orchestrator-codex/report.md` in a writer's worktree), `{{base_ref}}` (full SHA), `{{worktree}}`, `{{branch}}`. Every brief ends with the Shared block, then the fenced text of `## ASK block` and `## DONE report`.
+Placeholders: `{{run_dir}}`, `{{role}}`, `{{skills}}`, `{{target}}`, `{{acceptance}}` (3 bullets or fewer), `{{in_scope}}`, `{{out_of_scope}}`, `{{inputs}}`, `{{verify_cmds}}`, `{{report_path}}` (`.orchestrator-codex/report.md` in a writer's worktree), `{{base_ref}}` (full SHA), `{{worktree}}`, `{{branch}}`, `{{attempt}}` (`attempt`; others 1). Every brief ends with the Shared block, then the fenced text of `## ASK block` and `## DONE report`.
 
 ## Shared block
 
@@ -41,6 +41,7 @@ Recommendation: <yours>
 Context file: <absolute path or none>
 Parked: <items parked until the reply, or none>
 Worktree: <absolute path> Branch: <branch> Head: <full SHA> (each or none)
+Attempt: {{attempt}} (or a later message's)
 The reply names a reply id (reply-<n>); write "approved" only next to the reply id.
 ```
 
@@ -48,7 +49,7 @@ The reply names a reply id (reply-<n>); write "approved" only next to the reply 
 
 ```text
 To finish, your final message starts with DONE <status> and repeats the report. Fields, in order:
-Status (done, done_with_concerns, blocked or failed); Branch; Worktree; head SHA (full 40 chars);
+Attempt (as in ASK); Status (done, done_with_concerns, blocked or failed); Branch; Worktree; head SHA (full 40 chars);
 Base (leads only: merge-base and rev-parse of {{base_ref}}; others write none); Verification (exact
 command -> pass/fail counts at <SHA>, one line each); Unverified; Failed or skipped; Also changed;
 Decisions; Result; Open risks.
@@ -101,8 +102,6 @@ Never point the report at SDD's ledger; SDD deletes it after a clean final revie
 Stop after SDD's final review and finish with the DONE block. Never run
 superpowers:finishing-a-development-branch (its menu merges, opens PRs and discards).
 ```
-
-Variants: trivial and small leads name skipped steps in `{{target}}`; the integrator's: `references/review-and-parallel.md`.
 
 ## Specialist brief
 

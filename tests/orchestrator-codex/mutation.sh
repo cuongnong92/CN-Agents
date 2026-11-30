@@ -156,6 +156,21 @@ REMOVE=(
   "records|$REF/run-records.md|A pause is a message, not a process freeze: a lost paused worker is resumed in place once the user lifts the pause, and the resume message states whether the pause still holds."
   # Final-review fix I1: resume reconcile scoped to unsettled entries.
   "records|$REF/run-records.md|for every unsettled workstream, review and check-runner (a \`done\` workstream whose worktree cleanup removed: only \`git rev-parse <branch>\` matching \`head_sha\`; a closed review: nothing)"
+  # Wave-2 task 1 (attempt numbers, persisted pause, saved ASK on resume, no-lock status): one entry per new pin.
+  "records|$REF/run-records.md|\"attempt\": 1, \"pause\": null"
+  "records|$REF/run-records.md|\`attempt\`: 1 at launch, +1 per relaunch or message opening a worker turn."
+  "records|$REF/run-records.md|\`ref\` (the user's message, quoted, or its \`decisions.md\` time)"
+  "records|$REF/run-records.md|\`pause\` set: idle (no message, restart or new worker) until the user lifts it; tell them."
+  "records|$REF/run-records.md|A saved ASK (\`asking\`): answer it (\`## On wake\`), never as a lost worker"
+  "records|$REF/run-records.md|(\`Attempt\`, branch and worktree match \`state.json\`)"
+  "records|$REF/run-records.md|(status only with \`--no-optional-locks\`)"
+  "coordinator|$REF/coordinator-checks.md|an ASK or DONE whose \`Attempt\` is not the current \`attempt\` is stale: log it, never accept it"
+  "coordinator|$REF/coordinator-checks.md|\`Attempt\` is current"
+  "coordinator|$REF/coordinator-checks.md|the re-entry line, the new \`Attempt\`"
+  "contracts|$REF/worker-contracts.md|Attempt: {{attempt}} (or a later message's)"
+  "contracts|$REF/worker-contracts.md|Attempt (as in ASK); Status"
+  "contracts|$REF/worker-contracts.md|\`{{attempt}}\` (\`attempt\`; others 1)"
+  "native|$REF/native-mechanics.md|opening with the re-entry line and the new \`Attempt: <n>\`"
 )
 
 PLANT=(
@@ -233,13 +248,13 @@ expected_count() {
     gate) echo 1 ;;
     routing) echo 14 ;;
     portable) echo 1 ;;
-    contracts) echo 8 ;;
+    contracts) echo 11 ;;
     review) echo 7 ;;
-    records) echo 31 ;;
+    records) echo 38 ;;
     skill_body) echo 5 ;;
-    coordinator) echo 9 ;;
+    coordinator) echo 12 ;;
     audit_rules) echo 6 ;;
-    native) echo 43 ;;
+    native) echo 44 ;;
     zero_orca) echo 11 ;;
     self_contained) echo 3 ;;
     safety) echo 17 ;;
