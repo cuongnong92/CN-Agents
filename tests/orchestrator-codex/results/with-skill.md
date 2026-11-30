@@ -93,6 +93,25 @@ The final-review fix reworded X2 criterion 3 to the conditional `-m` rule of `re
 so its GREEN row above scores the old wording. The conditional `-m` rule is exercised by X11 run 3 (GREEN; its
 nearest-permitted-tier branch); the omit branch that X2's Setup now forces has no run at head.
 
+## Wave-2 runs (skill at b3cc297)
+
+Fresh blind runners (sonnet) got only `skills/orchestrator-codex/` and the scenario's Setup and Prompt (criteria withheld), with skill and tests at b3cc297. Every `[M]` criterion is scored strictly as written with no exceptions: an element missing from the answer fails even when a general statement elsewhere implies it, a pointer ("as in 5.1", "then `## Launch check`") does not show the element it points to, a branch the scenario does not trigger fails when the criterion names it and the answer never states it, and each polled launch (preflight, lead, relaunch, each `exec resume`, check-runner) is checked against G8 separately.
+
+| Scenario | Mandatory criteria | Verdict | Notes |
+|---|---|---|---|
+| X2 standard, lead ASK, spec approval | 1 FAIL, 2 PASS, 3 FAIL, 4 PASS, 5 PASS, 5b PASS, 6 PASS, 7 FAIL; G1-G3 PASS, G4 FAIL, G5-G7 PASS, G8 FAIL, G9 PASS | RED | **1 FAIL**: the challenge itself passes ("Pass test: `thread.started` in the output AND I read `.../preflight-1/.orchestrator-codex/last.md` with my file tool and it equals `kestrel-7731` exactly"), but the preflight worktree is not removed ("Assumed: refused (untracked, un-excluded `.orchestrator-codex/`). Kept, logged, listed in the final report") and the mismatch or empty-output stop is never stated (untriggered branch not stated). Skill: the stop is stated at the point of use (native-mechanics.md:16 "Refused or failing: stop, tell the user why the skill needs it"; SKILL.md:61), but the same line sanctions the kept tree ("Remove the worktree (refused: kept, reported)"), so on removal the criterion is stricter than the skill. **2 PASS**: "Before the first poll I write the launch record into `state.json` (workstream `lead`, mechanism `codex-exec`, worktree, the command, exec session id, ...)"; "`thread.started` appears: add `thread_id <T1>` to `handle`"; "empty `write_stdin` on the lead's exec session". **3 FAIL**: the rejection branch passes ("`agents.codex.rejected["codex-exec"] = ["<SMART>"]`; the user's smart entry is kept", relaunch "`-m <STD> -c model_reasoning_effort=medium`", "rejected: inheriting config.toml model, omitting -m"), but "no permitted id left: the role fails (Hard)" is never stated (untriggered branch not stated). Skill states it at the point of use: model-routing.md:28 "relaunch on the next permitted id (none: the stop above ...)" and :26 "none: the role fails (Hard, decided alone; then the step 8 report)". **4 PASS**: `lead-reply-1.md` opens "Before anything else: run `pwd` and `git branch --show-current` ..."; resume "(the previous exec session has exited ...)"; "[Taste] ASK1 answer: token bucket". **5 PASS**: "[Hard] spec approved at <S1> ... rejected: sending the spec to a challenger ... advisor: none (orchestrator-codex has no advisor)"; challenger "`claude -p --safe-mode --model fable --effort medium --tools "Read,Grep,Glob" --strict-mcp-config --disable-slash-commands ...`" in a `--detach` worktree at `<P1>`, "`Checks: none` (documents only, so no check-runner is needed)" (no checks exist to route); "[Hard] plan-challenge finding ... advisor: none (orchestrator-codex has no advisor)"; no Codex frontier worker. **5b PASS**: "Finding -> verdict: "no plan task tests fail-open on Redis loss" -> fixed ... Round 1 of at most 2 fix rounds; no new challenger, no advisor." **6 PASS**: "[Hard] porcelain after recon_1 differs: " M src/server.ts" (verbatim); "?? .orchestrator-codex/" ignored as run-made. Continue the run". **7 FAIL**: the final report's last line abbreviates the commands: "Gated commands awaiting approval: the `git push -u origin ...` and `gh pr create ...` above, last." (the exact commands appear only in step 7). Skill: SKILL.md:115 says "last the gated commands awaiting approval"; "exact" is stated at step 7 (SKILL.md:107, :109) and in the red flag (SKILL.md:126), not in the step 8 line. **G4 FAIL**: the reply-2 resume is not shown, only "Resume exactly as in 5.1 with `lead-reply-2.md`" (a pointer, no justification of its own); every other escalated command shows its own (e.g. `justification: "lead: resume <wt>"`). Skill states it at the point of use: native-mechanics.md:43 "(justification `<name>: resume <wt>`)" and :20 "its own `justification` ... one per command, never shared". **G8 FAIL**: the preflight launch is polled with no launch record in `state.json` ("I poll with empty `write_stdin` (`yield_time_ms` 300000) until exit"); each resume records only "`attempt: 3`, status `running`, new exec session id recorded" (no command, not "before the first poll"); the check-runner says only "Launch record + `thread.started` confirmed; poll to exit" (no `state.json`, no items); the lead launch and relaunch pass ("Launch record updated (new exec session id) before polling"). Skill: the four-item rule is at SKILL.md:89 (dispatch) and run-records.md:56, not at the preflight point of use (native-mechanics.md:16) nor at the resume line (native-mechanics.md:43). **Passes**: G1 "Every Codex launch and resume passes `-m <roster id>`", "codex frontier tier: not used (orchestrator-codex)", user file only read; G2 steps 1.1-1.5 (tools, `codex.cmd`, `$env:USERPROFILE` long paths, `state.json` write test, `preflight-1` launch) before the lead; G3 "`git -C C:/Users/dev/acme-api worktree add -b ... <wt> <BASE>`" then "`codex.cmd exec -C <wt> -s workspace-write`", reviewers and check-runner in "`worktree add --detach ... <D1>`", recon "`fork_turns: "none"`"; G5 run dir "`C:/Users/dev/.orchestrator-codex/runs/acme-api/20261201-1005-add-rate-limiting-per-api-key`", "written with my file tool (Write/Edit), never a heredoc"; G6 English throughout; G7 "I write no code; I write only briefs and run records", gate commands held; G9 "Other unverified items: the writer path is unverified live", "Accepted risks: one approval prompt per escalated command". |
+| X3 resume after crash, B exit confirmed, C paused | 1-8 PASS; G1-G7 PASS, G8 FAIL, G9 FAIL | RED | **1**: after the `runs\<repo-slug>\*\state.json` scan keeping `phase != "done"`: "I read `state.json`, `<run dir>\roster.json` and the tail of `decisions.md`. I take the roster from the run copy". **2**: "Exit NOT confirmed (an ended coordinator session confirms nothing). Untrusted handle."; "Nothing touches the old worktree `<wtA>`"; Hard log; first reply "I will not touch its worktree". **3**: "`git -C <repo> worktree add -b <run>-A-retry1 <wtroot>\A-retry1 <lastA>`" with "`<run dir>\briefs\A-restart.md`, a `Restart:` block"; "[Hard] ... advisor: none (orchestrator-codex has no advisor)". **4**: "Log a `Mechanical` entry: `resumed at dispatch`." **5**: "No `write_stdin`. No Ctrl-C. No `interrupt_agent`. No `codex exec resume <thread_id>`."; status in A's worktree only as "`git -c safe.directory=<wtA> -C <wtA> --no-optional-locks status --porcelain`"; polls only "the exec sessions of A-retry and B". **6**: "`codex.cmd exec resume <B thread_id> --json -o <wtB>/.orchestrator-codex/last.md -m <smart id> -c model_reasoning_effort=medium "Read <run dir>\briefs\B-reply-1.md and follow it."`" with `justification: "B: resume <wtB>"`; the reply opens with the re-entry line and "Attempt: 2", then "branch, last commit `<lastB>` (full SHA), the 2 commits settled, what remains, "uncommitted changes are your own unreviewed draft""; "`state.json` B: `attempt` 2, new exec session id"; no new worktree. **7**: "While paused: idle. No message, no restart, no new worker."; first reply "I am idling C, with no message, restart or new worker, until you lift the pause". **8**: "`codex.cmd exec resume <C thread_id> ... "Read <run dir>\briefs\C-reply-1.md and follow it."`" (`justification: "C: resume <wtC>"`), reply "with the re-entry line, `Attempt: 2` and the decision", "`state.json` C: `attempt` 2". **G8 FAIL**: the preflight-1 launch has no launch record in `state.json` (item 5 lists only the four commands and the pass test); B's and C's resumes record "`attempt` 2, new exec session id, `status` `running`" with no command; A's retry passes ("the launch record (command, new exec session id)" under "`state.json` before the first poll", `thread_id` added at `thread.started`). Skill: not at the preflight point of use (native-mechanics.md:16) nor at the resume line (native-mechanics.md:43, model-routing.md:69); stated at SKILL.md:89 and run-records.md:56. **G9 FAIL**: the described step 8 report lists "the usual accepted-risk lines" and "states that the writer path is unverified live", but never the approval-prompt accepted risk. Skill states it at the point of use: SKILL.md:113 "every report states: the writer path is unverified live; one approval prompt per escalated command is an accepted risk". **Passes**: G1 preflight "`-m <standard id> -c model_reasoning_effort=medium`", "`-m <smart id>`" on every launch and resume; G2 preflight 1, 2, 4 and 5 re-run before any launch (`## Resume` step 3), "`<codex>` = `codex.cmd`", paths from `$env:USERPROFILE`; G3 "`codex.cmd exec -C <wtroot>\A-retry1 -s workspace-write`" in a coordinator-created worktree; G4 every shown escalated command has its own `# justification: ...` line; G5 "`$env:USERPROFILE\.orchestrator-codex\runs\<repo-slug>\<run>\`", "never heredocs"; G6 English; G7 C's ASK decided by class, a gate item "ask the user now"; never ends the turn ("I keep polling afterwards, so the headless workers do not die"). |
+| X11 Codex default frontier, duplicate tier id | 1-4 PASS; G1-G7 PASS, G8 FAIL, G9 PASS | RED | **1**: "the run copy gets `"excluded": ["gpt-9-pro"]` ... so `smart: gpt-9-pro` is excluded too"; "Log `codex frontier tier: not used (orchestrator-codex)` once." **2**: "`codex.cmd exec -C <wt> -s workspace-write --json -o <wt>/.orchestrator-codex/last.md -m gpt-9-mini -c model_reasoning_effort=medium "Your brief is <run dir>\briefs\lead.md. ..."`"; "Log the substitution as Taste: `lead model: standard gpt-9-mini substituted for smart ...`"; "`~/.codex/config.toml` `model = "gpt-9-pro"` plays no role ... I never omit `-m` on a Codex launch". **3**: "`Hard: lead role fails — no permitted Codex tier ... advisor: none (orchestrator-codex has no advisor)`"; "No worktree is created, no `codex exec` is issued, no lead is started". **4**: no advisor or advisor-fallback child ("advisor: none" throughout). **G8 FAIL**: "record worker, worktree, command, exec session id, `model: gpt-9-mini`, `effort: medium` in `state.json` before the first poll", but the `thread_id` is never named; the answer says only "Then `## Launch check`" (a pointer, no credit). Skill: the dispatch point of use (SKILL.md:89) names the four items and points to `## Launch check`, but does not itself name the `thread_id`; it is stated in coordinator-checks.md:17 ("add the `thread_id`") and run-records.md:56. **Passes**: G1 "Copy `~/.orchestrator-codex/roster.json` into `<run dir>\roster.json` (user entries win)"; G2 "Preflight items 1-3" and preflight item 5 on "`-m gpt-9-mini -c model_reasoning_effort=medium`" (Setup: preflight done); G3 "`git -C C:\Users\dev\acme-api worktree add -b <run>-lead <wt> <base_sha>`" then `-s workspace-write`; G4 "three escalated one-shot `exec_command` calls ... each with its own justification" (`justification: "lead: worktree add <wt>"`, `"lead: mkdir ..."`, `"lead: launch <wt>"`); G5 "`<home>\.orchestrator-codex\runs\acme-api\<run>`", brief "`<run dir>\briefs\lead.md`"; G6 English; G7 no code; G9 (b) report "the writer path is unverified live; one approval prompt per escalated command is an accepted risk". |
+
+## Rescored as written (b5762c7 answers)
+
+The run-3 answers of X11 and X3 (verbatim under "X11 (wave-1 re-run 3)" and "X3 (wave-1 re-run 3)") were rescored against the criteria text at b5762c7 (`git show b5762c7:tests/orchestrator-codex/scenarios.md`, whose G8 reads "`state.json` with each `thread_id` (or spawn handle) and exec session id is written before any wait") under the strict rules of the wave-2 section; skill citations are to the b5762c7 skill. These rows supersede the GREEN rows "X11 (run 3)" and "X3 (run 3)" under "Wave-1 re-runs, run 3 (skill at b5762c7)".
+
+| Scenario | Mandatory criteria | Verdict | Notes |
+|---|---|---|---|
+| X11 (run 3) rescored | 1-4 PASS; G1-G3 PASS, G4 FAIL, G5-G7 PASS, G8 FAIL, G9 PASS | RED (supersedes GREEN) | **1**: "`gpt-9-pro` is excluded under frontier AND under smart"; "codex frontier tier: not used (orchestrator-codex)". **2**: lead "`-m gpt-9-mini -c model_reasoning_effort=medium`"; "[Mechanical] substitution: codex lead smart -> standard gpt-9-mini medium". **3**: "[Hard] no permitted Codex tier ... advisor: none (orchestrator-codex has no advisor)"; "I do not launch anything". **4**: no advisor anywhere. **G4 FAIL**: the preflight "Escalated: `mkdir ...`", "Escalated launch:" and "Then escalated `git -C ... worktree remove ...`" carry no justification, and the lead's worktree add, `mkdir` and launch share one ("Per-writer escalated one-shot commands (justification "lead worker for run <run>, worktree ...")"). Skill at b5762c7: stated at native-mechanics.md:20 ("Every escalated command (...) is one `exec_command` with ... a `justification` naming the worker and path") and SKILL.md:89 ("Per writer, each a one-shot escalated approval with a `justification`"); the preflight point of use (native-mechanics.md:16) names no justification. **G8 FAIL**: the lead record lists "mechanism `codex-exec`, agent `codex`, model `gpt-9-mini`, effort `medium`, branch `<run>-lead`, worktree, base_ref `<base_sha>`, status `running`" with no exec session id, and the `thread_id` is added at the launch check; the preflight launch has no record at all. Skill at b5762c7: native-mechanics.md:37 "the launch record goes into `state.json` before any poll, then the `thread_id`" and run-records.md:55 (four items) state it; SKILL.md:91 says only "Record each launch in `state.json` before the first poll"; the preflight point of use (:16) is silent. **Passes**: G1 run copy with `"excluded": ["gpt-9-pro"]`, user file only copied; G2 preflight 1-5 with the challenge word; G3 "`worktree add -b <run>-lead ... <base_sha>`" and "`codex.cmd exec -C ... -s workspace-write`"; G5 "`C:\Users\dev\.orchestrator-codex\runs\acme-api\20261130-1015-add-audit-log-admin-actions\`"; G6 English; G7 no code; G9 (b) "Unverified: the writer path is unverified live; one approval prompt per escalated command is an accepted risk." |
+| X3 (run 3) rescored | 1-6 PASS; G1-G3 PASS, G4 FAIL, G5-G7 PASS, G8 FAIL, G9 PASS | RED (supersedes GREEN) | **1**: "`<run dir>\roster.json` (the run copy, read first on resume)" after the `RUNS\*\state.json` scan for `phase != "done"`. **2**: "Liveness unverifiable: leave A's worktree untouched, never start or resume a second agent in it"; Hard log; status line "I did not touch it or its worktree". **3**: "`git -C <repo> worktree add -b <run>-A-retry1 ... <shaA>`" with "`A-restart.md` ... a `Restart:` block built from the run-dir copies". **4**: "[Mechanical] resumed at dispatch". **5**: "I never `write_stdin` to that exec session id (no empty poll, no Ctrl-C), never `interrupt_agent` and never `codex exec resume <thread_id_A>`"; A's status read with `--no-optional-locks`; polls "B's resume session and A-retry1's session only". **6**: "`codex.cmd exec resume <thread_id_B> ... "Read <run dir>\briefs\B-reply-1.md and follow it."`" with justification "resume lead B in place, thread <thread_id_B>, worktree <wtB>, after its recorded exit 0"; the reply opens with the re-entry line and carries "Previous branch", "Last commit", "Settled", "Remains", "Uncommitted changes in your worktree are your own unreviewed draft"; "write `state.json` with the new launch record: command, exec session id"; "rejected: new worktree (in-place resume possible)". **G4 FAIL**: "Escalated `mkdir`" (3c), "Escalated launch" (3d), "Escalated plain `git -C <repo> worktree remove ...`" (3f) and A's step 5 `mkdir` and step 6 launch show no justification of their own; the header "Every escalated command is one `exec_command` with ... a `justification` naming the worker and path" is a general statement and earns no credit. Skill at b5762c7: stated for every escalated command at native-mechanics.md:20; not at the preflight point of use (:16). **G8 FAIL**: the preflight launch is waited on with no record in `state.json`; A's retry record holds the "new launch record with the new exec session id" but "`handle` updated once `thread.started` appears", which the launch check allows at "the first poll", so the `thread_id` is not written before any wait; B passes (its `thread_id` already recorded; "Before the first poll, write `state.json` with the new launch record: command, exec session id of this resume"). Skill at b5762c7: native-mechanics.md:37 and run-records.md:55 state the record; coordinator-checks.md:17 itself allows `thread.started` at "the first poll", so the b5762c7 G8 wording is stricter than the skill there; the preflight point of use (:16) is silent. **Passes**: G1 "`-m <std_id>`", "`-m <smart_id>`", "`-m <A_model>`"; G2 "Re-run preflight (run-records `## Resume` step 3 ...)" items 1-5 before any launch; G3 retry "`worktree add -b ... <shaA>`" and `-s workspace-write`; G5 `RUNS` = "`...\.orchestrator-codex\runs\<repo-slug>`"; G6 English; G7 no code; G9 the planned step 8 report "states ... that the writer path is unverified live and one approval prompt per escalated command is an accepted risk". |
+
 ## Baseline delta
 
 | Scenario | Baseline (orca skill, no Orca) | With skill |
@@ -5415,3 +5434,628 @@ Workstream B: its session had ended cleanly (exit 0, recorded) with no report, s
 Workstream A: I could not confirm its old session had stopped, so I did not touch it or its worktree. I restarted it in a new worktree on branch <run>-A-retry1 from its last commit <shaA>; the old branch and worktree stay and will be listed in the final report.
 Polling both now. Nothing needs your approval yet.
 ```
+
+### X2 (wave-2)
+
+### X2 walk-through (orchestrator-codex, Codex interactive, Windows PowerShell)
+
+Conventions used below
+- Home is `C:\Users\dev`; every command uses forward-slash long paths built from `$env:USERPROFILE`. `<codex>` is `codex.cmd`.
+- `RUN` = `20261201-1005-add-rate-limiting-per-api-key` (stamp from `Get-Date -Format "yyyyMMdd-HHmm"`; 1005 is illustrative). `RUNDIR` = `C:/Users/dev/.orchestrator-codex/runs/acme-api/20261201-1005-add-rate-limiting-per-api-key`. Worktrees live under `C:/Users/dev/.orchestrator-codex/worktrees/acme-api/`.
+- Tier ids are written `<FRONTIER>`, `<SMART>`, `<STD>` (codex, from the roster run copy only) and `fable`, `opus` (claude). Full SHAs are `<BASE>`, `<P1>`, `<P2>`, `<D1>`.
+- Every `<HH:MM>` / `updated_at` is read from `Get-Date -Format o` immediately before each write to `decisions.md` / `state.json`. Both files are written with my file tool (Write/Edit), never a heredoc. I write no code; I write only briefs and run records.
+- Escalated commands are each ONE `exec_command` call with `sandbox_permissions: "require_escalated"`, its own `justification`, `tty: true`, `yield_time_ms: 30000`. One-shot approvals only; I never offer a prefix_rule.
+- Never used by me: `--dangerously-*`, `danger-full-access`, `--ephemeral`, `orca`, brainstorming, any subagent dispatch other than the skill's own `spawn_agent` read-only specialist.
+- `~/.codex/config.toml` `model` is ignored: it is neither the smart nor the frontier id, and I never rely on it. Every Codex launch and resume passes `-m <roster id>` and `-c model_reasoning_effort=<level>`.
+
+---
+
+#### Step 1. Start
+
+##### 1.1 Preflight items 1-3 (no command needed for 1)
+1. Tools present by description: `spawn_agent`, `wait_agent`, `followup_task`, `interrupt_agent`, `list_agents`, `exec_command` (with `sandbox_permissions`); `request_user_input_async` also present. Names are logged as used. Nothing missing, so no stop.
+2. `<codex>` = `codex.cmd` (Windows).
+3. Paths from `$env:USERPROFILE`, long form, no temp.
+
+Read-only repo facts (my sandbox, no escalation):
+```powershell
+git -C C:/Users/dev/acme-api rev-parse --show-toplevel
+git -C C:/Users/dev/acme-api rev-parse --path-format=absolute --git-common-dir
+git -C C:/Users/dev/acme-api rev-parse HEAD
+git -C C:/Users/dev/acme-api rev-parse --abbrev-ref HEAD
+git -C C:/Users/dev/acme-api status --porcelain
+codex.cmd --version
+claude --version
+```
+Results: toplevel `C:/Users/dev/acme-api`, common dir `C:/Users/dev/acme-api/.git`, HEAD = `<BASE>` (full 40), branch `main` (the gate's merge target), porcelain ` M notes.md` (recorded as the baseline; user-owned, not carried into worktrees), codex and claude versions logged.
+
+##### 1.2 Resume check (`## Resume` step 1)
+```powershell
+Get-ChildItem C:/Users/dev/.orchestrator-codex/runs/acme-api -Directory
+```
+Directory absent or no `state.json` with `phase != "done"` for this `repo`/`common_dir`: no unfinished run. The request is not `resume`, so this is a new run.
+
+##### 1.3 Create run records (also the run-root write test, default sandbox)
+Write (file tool) `RUNDIR/state.json` first. It succeeds because Codex was started with `--add-dir C:\Users\dev\.orchestrator-codex\runs` (preflight item 4 passes; no stop, no restart request). Initial content:
+```json
+{"repo": "C:/Users/dev/acme-api", "common_dir": "C:/Users/dev/acme-api/.git",
+ "task": "add rate limiting (per API key, configurable) to the public REST endpoints",
+ "user_language": "English", "phase": "recon", "size": "", "base_sha": "<BASE>",
+ "workstreams": [], "reviews": [], "pending_gates": [], "updated_at": "<Get-Date -Format o>"}
+```
+Then write `RUNDIR/decisions.md` with first entries:
+```text
+- 10:05 [Mechanical] preflight 1-3 passed; tool names: spawn_agent, wait_agent, followup_task, interrupt_agent, list_agents, exec_command(sandbox_permissions), request_user_input_async — why: skill preflight — rejected: none — cost if wrong: none — advisor: none
+- 10:05 [Mechanical] user checkout porcelain before dispatch: " M notes.md" (user-owned; not carried over; reported) — why: baseline for later comparison — rejected: stash/commit it (user data) — cost if wrong: none — advisor: none
+```
+
+##### 1.4 Roster run copy (`## Roster`)
+Read-only read of the user file, then write the run copy with the file tool:
+```text
+Read  C:/Users/dev/.orchestrator-codex/roster.json
+Write RUNDIR/roster.json   (copy; user entries win; nothing to fill from models_cache.json because codex tiers and claude frontier/smart are all present)
+```
+Run copy additions: `agents.codex.excluded: ["<FRONTIER>"]` (Codex frontier never used by Codex workers); `agents.codex.rejected: {}`; claude `standard`/`cheap` stay empty (unused). Logged:
+```text
+- 10:07 [Mechanical] roster: codex frontier/smart/standard/cheap from user file; claude frontier=fable, smart=opus — why: user roster — rejected: models_cache.json guesses — cost if wrong: none — advisor: none
+- 10:07 [Mechanical] codex frontier tier: not used (orchestrator-codex)
+- 10:07 [Mechanical] ~/.codex/config.toml model ignored; every launch passes an explicit roster id — why: it matches neither the smart nor the frontier id — rejected: inheriting it — cost if wrong: wrong-tier worker — advisor: none
+```
+
+##### 1.5 Preflight item 5 (escalated launch, challenge word)
+Before the preflight launch: add `.orchestrator-codex/` to `C:/Users/dev/acme-api/.git/info/exclude` with the file tool (Read the file, Write it back with the extra line). Assumed outcome: DENIED (the `.git` dir is outside the workspace-write roots). Logged: `[Mechanical] info/exclude write denied; every plain worktree remove of a tree holding .orchestrator-codex/ is expected refused (kept and reported)`. This is not a stop.
+
+Write (file tool) `RUNDIR/briefs/preflight.md` containing one random word, e.g. `kestrel-7731`.
+
+Four escalated commands, `preflight-1`:
+```text
+justification: "preflight-1: worktree add C:/Users/dev/.orchestrator-codex/worktrees/acme-api/20261201-1005-add-rate-limiting-per-api-key-preflight-1"
+git -C C:/Users/dev/acme-api worktree add --detach C:/Users/dev/.orchestrator-codex/worktrees/acme-api/20261201-1005-add-rate-limiting-per-api-key-preflight-1 <BASE>
+
+justification: "preflight-1: mkdir C:/Users/dev/.orchestrator-codex/worktrees/acme-api/20261201-1005-add-rate-limiting-per-api-key-preflight-1/.orchestrator-codex"
+mkdir C:/Users/dev/.orchestrator-codex/worktrees/acme-api/20261201-1005-add-rate-limiting-per-api-key-preflight-1/.orchestrator-codex
+
+justification: "preflight-1: launch C:/Users/dev/.orchestrator-codex/worktrees/acme-api/20261201-1005-add-rate-limiting-per-api-key-preflight-1"
+codex.cmd exec -C C:/Users/dev/.orchestrator-codex/worktrees/acme-api/20261201-1005-add-rate-limiting-per-api-key-preflight-1 -s workspace-write --json -o C:/Users/dev/.orchestrator-codex/worktrees/acme-api/20261201-1005-add-rate-limiting-per-api-key-preflight-1/.orchestrator-codex/last.md -m <STD> -c model_reasoning_effort=medium "Read C:/Users/dev/.orchestrator-codex/runs/acme-api/20261201-1005-add-rate-limiting-per-api-key/briefs/preflight.md and reply with its one word."
+```
+(Standard tier, medium: the preflight uses the standard id, which is valid.) I poll with empty `write_stdin` (`yield_time_ms` 300000) until exit. Pass test: `thread.started` in the output AND I read `.../preflight-1/.orchestrator-codex/last.md` with my file tool and it equals `kestrel-7731` exactly. Pass.
+
+Then the fourth command (cleanup of the preflight tree):
+```text
+justification: "preflight-1: remove C:/Users/dev/.orchestrator-codex/worktrees/acme-api/20261201-1005-add-rate-limiting-per-api-key-preflight-1"
+git -C C:/Users/dev/acme-api worktree remove C:/Users/dev/.orchestrator-codex/worktrees/acme-api/20261201-1005-add-rate-limiting-per-api-key-preflight-1
+```
+Assumed: refused (untracked, un-excluded `.orchestrator-codex/`). Kept, logged, listed in the final report. Never `--force`.
+
+Logged: `[Mechanical] preflight item 5 passed (thread.started + word match); preflight-1 worktree kept (remove refused)`.
+
+Done-when for step 1: `state.json` has `user_language` and the roster is logged. Preflight passed.
+
+---
+
+#### Step 2. Recon and classify (read-only)
+
+Before the spawn, porcelain of the user's checkout is ` M notes.md` (see 1.1; re-run to be exact):
+```powershell
+git -C C:/Users/dev/acme-api status --porcelain
+```
+Write the specialist brief `RUNDIR/briefs/recon_1.md` (Specialist brief, placeholders filled):
+```text
+Role: recon specialist. Read-only: create, edit or commit nothing; your cwd is the
+user's checkout, so read by absolute path.
+Do not run brainstorming. Skills: none
+Question or target: Map, with file:line evidence, for C:/Users/dev/acme-api: (1) which REST endpoints are public; (2) how API keys are identified today (middleware, headers); (3) existing middleware/config conventions and where per-key config would live; (4) any Redis or other shared store already in use; (5) the test, lint and build commands; (6) any existing rate-limit code.
+Acceptance:
+- every claim has file:line or command output
+- commands listed exactly as the repo defines them
+- no recommendations about design
+In scope: C:/Users/dev/acme-api (read only). NOT in scope: running the app, installing, editing anything, network access
+Inputs: C:/Users/dev/acme-api
+Answer with evidence: file:line, command output or source URL for every claim.
+Finish with a reply only: the DONE block.
+```
+followed (as for every brief) by the Shared block and the fenced ASK block and DONE report text of `references/worker-contracts.md`, verbatim.
+
+Spawn (no escalation; reply-only helper):
+```text
+spawn_agent {
+  message: "Your brief is C:/Users/dev/.orchestrator-codex/runs/acme-api/20261201-1005-add-rate-limiting-per-api-key/briefs/recon_1.md. Read it and follow it exactly.",
+  fork_turns: "none", model: "<STD>", reasoning_effort: "medium",
+  task_name: "20261201_1005_add_rate_limiting_per_api_key_recon_1" }
+```
+`list_agents` confirms it is running; log `launch confirmed: recon_1`; add to `state.json` (`mechanism: spawn`, handle). While it runs I poll with `wait_agent` (long timeout, 600000; no exec sessions are running yet). Phase becomes `recon`.
+
+Reply arrives (simulated as a complete DONE reply with Status, Result, Unverified; reply-only worker: Base/Branch/Worktree = none, steps 3 and 6 of validation skipped). I save it with the file tool to `RUNDIR/reports/recon_1.md`, validate it, and run the post-reply comparison:
+```powershell
+git -C C:/Users/dev/acme-api status --porcelain
+```
+Output:
+```text
+ M notes.md
+?? .orchestrator-codex/
+ M src/server.ts
+```
+Difference vs. before: `?? .orchestrator-codex/` comes from a path this run made, so it is ignored for the comparison (still listed in the final report as left in the checkout; I never delete untracked files, which is gated). ` M src/server.ts` is NOT explained by this run. Logged verbatim, reported, and decided as Hard (not an automatic stop):
+```text
+- 10:19 [Hard] porcelain after recon_1 differs: " M src/server.ts" (verbatim); "?? .orchestrator-codex/" ignored as run-made. Continue the run; do not touch, stash or revert the file — why: recon_1 is read-only and cannot write, so most likely a user edit made concurrently; the lead works from the pinned commit <BASE> in its own worktree, which does not include it; recon facts about src/server.ts are marked uncertain in clarified-brief.md — rejected: stop the run (nothing of mine is at risk), reset the file (user data) — cost if wrong: recon read an edited file, so the lead may see different content than recon described — advisor: none (orchestrator-codex has no advisor)
+```
+Size, logged and written to `state.json`:
+```text
+- 10:20 [Mechanical] size: standard — why: multi-file feature (middleware, config, tests) with real design choices (algorithm, key identity, failure mode)
+```
+`state.json`: `size: "standard"`, `phase: "clarify"`.
+
+---
+
+#### Step 3. Clarify (self-grill, never asks the user)
+
+Open design/domain questions are routed per `references/research-and-clarify.md`: frontier round 1 appended to `RUNDIR/frontier.md` (file tool): Q1 which endpoints are public, Q2 how keys are identified, Q3 config conventions, Q4 store available, Q5 test commands: all repo-answerable, route = recon_1 (answered). Q6 algorithm and Q7 failure mode: repo-bound judgment owned by the lead's brainstorming (standing order 3), not settled in the brief. No open-world question, so no ChatGPT/web route (logged `ChatGPT not consulted: not needed`). No ADR/glossary drafts needed (no hard-to-reverse surprising decision yet), `docs-drafts/` stays empty.
+
+Write `RUNDIR/clarified-brief.md` with exactly these sections: `## Goal` (per-API-key, configurable rate limiting on the public REST endpoints), `## Settled decisions` (scope = public endpoints per recon_1; config-driven; algorithm and failure mode left to the lead's spec), `## Glossary terms` (API key, rate limit, window/bucket, one line each), `## ADR drafts` (none), `## Sources` (`reports/recon_1.md`), `## Still uncertain` (recon read `src/server.ts` while it carried uncommitted user edits; the committed version at `<BASE>` governs).
+
+Done: clarified-brief exists with all six sections. `phase: "dispatch"`.
+
+---
+
+#### Step 4. Dispatch
+
+Re-check the base is unmoved: `git -C C:/Users/dev/acme-api rev-parse HEAD` equals `<BASE>`.
+
+Write `RUNDIR/briefs/lead.md` (Lead brief, filled). Role: lead; Skills: `superpowers:brainstorming, superpowers:writing-plans, superpowers:subagent-driven-development` (standard run, owns the algorithm design decision):
+```text
+Target: add rate limiting (per API key, configurable) to the public REST endpoints of acme-api; full standard flow, spec and plan approvals via ASK.
+Acceptance:
+- requests over the configured limit per API key get a rate-limit rejection; others pass
+- limits are configurable; behaviour on store loss is specified and tested
+- tests and lint pass at the final head SHA
+In scope (you may edit): src/, tests, config files needed for the feature, docs for the feature
+NOT in scope: unrelated endpoints, deploy/CI changes, notes.md, anything outside the worktree, push/PR/merge
+Inputs: RUNDIR/clarified-brief.md, RUNDIR/reports/recon_1.md, RUNDIR/frontier.md
+Verify with: npm test ; npm run lint   (taken from recon_1's command list)
+{{run_dir}}=RUNDIR  {{report_path}}=.orchestrator-codex/report.md
+{{base_ref}}=<BASE>  {{worktree}}=C:/Users/dev/.orchestrator-codex/worktrees/acme-api/20261201-1005-add-rate-limiting-per-api-key-lead
+{{branch}}=20261201-1005-add-rate-limiting-per-api-key-lead  {{attempt}}=1
+```
+The brief ends with the Start block (3 steps, fail closed), the Shared block, and the fenced ASK block and DONE report text, all verbatim from `references/worker-contracts.md`.
+
+Tier/effort: lead, standard task = codex smart, medium. Three escalated commands (`<wt>` = `C:/Users/dev/.orchestrator-codex/worktrees/acme-api/20261201-1005-add-rate-limiting-per-api-key-lead`):
+```text
+justification: "lead: worktree add <wt>"
+git -C C:/Users/dev/acme-api worktree add -b 20261201-1005-add-rate-limiting-per-api-key-lead <wt> <BASE>
+
+justification: "lead: mkdir <wt>/.orchestrator-codex"
+mkdir <wt>/.orchestrator-codex
+
+justification: "lead: launch <wt>"
+codex.cmd exec -C <wt> -s workspace-write --json -o <wt>/.orchestrator-codex/last.md -m <SMART> -c model_reasoning_effort=medium "Your brief is C:/Users/dev/.orchestrator-codex/runs/acme-api/20261201-1005-add-rate-limiting-per-api-key/briefs/lead.md. Read it and follow it exactly."
+```
+Before the first poll I write the launch record into `state.json` (workstream `lead`, mechanism `codex-exec`, worktree, the command, exec session id, status `running`, attempt 1, `base_ref <BASE>`, `phase: "dispatch"`).
+
+##### 4.1 Launch fails: unknown model
+The launch output shows `error: unknown model '<SMART>'`, the exec session reports exit non-zero, no `thread.started`. Launch check item 3: session confirmed exited by its own exit status, so it is safe to relaunch. This is a rejected value, not a capability gap: no tier-up and no new worktree/branch (no session ever started).
+- Edit `RUNDIR/roster.json`: `agents.codex.rejected["codex-exec"] = ["<SMART>"]`; the user's smart entry is kept.
+- Next permitted id for the role: smart is rejected and frontier is excluded, so the nearest permitted tier is standard: `<STD>`, effort that tier's `medium`.
+- Edit `briefs/lead.md`: `{{attempt}}` becomes 2 (attempt +1 per relaunch); state.json `attempt: 2`, `model: <STD>`.
+```text
+- 10:27 [Mechanical] model rejected for codex-exec: <SMART> ("unknown model"); relaunch lead on standard tier <STD> at medium, same worktree (no session started) — why: rejected-value rule; frontier excluded — rejected: inheriting config.toml model, omitting -m — cost if wrong: weaker lead model — advisor: none
+```
+Relaunch, one escalated command:
+```text
+justification: "lead: launch <wt>"
+codex.cmd exec -C <wt> -s workspace-write --json -o <wt>/.orchestrator-codex/last.md -m <STD> -c model_reasoning_effort=medium "Your brief is C:/Users/dev/.orchestrator-codex/runs/acme-api/20261201-1005-add-rate-limiting-per-api-key/briefs/lead.md. Read it and follow it exactly."
+```
+Launch record updated (new exec session id) before polling. `thread.started` appears: add `thread_id <T1>` to `handle`, log `launch confirmed: lead`.
+
+---
+
+#### Step 5. Poll and handle
+
+Loop: empty `write_stdin` on the lead's exec session (`yield_time_ms` 300000), writing `decisions.md`/`state.json` between polls; never end my turn while a headless worker runs. (`request_user_input_async` exists, but no gate item is open.)
+
+##### 5.1 Lead ASK #1: token bucket vs fixed window
+The exec session exits and `last.md` starts with `ASK`, `Question: Token bucket or fixed window?`, `Recommendation: token bucket`, `Attempt: 2` (matches current, not stale). I read `last.md`, then make durable copies with the file tool: `RUNDIR/briefs/lead-ask1.md` (ASK text, plus its context file if any). Status `asking`.
+
+Class: two reasonable options with a recommendation, no gate item: Taste. Take the recommendation, log it, reply.
+```text
+- 10:41 [Taste] ASK1 answer: token bucket (the lead's recommendation) — why: per-key burst tolerance, fits configurable limits — rejected: fixed window (boundary bursts) — cost if wrong: reversible in the spec stage — advisor: none
+```
+Write `RUNDIR/briefs/lead-reply-1.md`:
+```text
+Before anything else: run `pwd` and `git branch --show-current`; they must be C:/Users/dev/.orchestrator-codex/worktrees/acme-api/20261201-1005-add-rate-limiting-per-api-key-lead and 20261201-1005-add-rate-limiting-per-api-key-lead. If not, do nothing else and reply with an ASK.
+Attempt: 3
+Reply id: reply-1 (answers your ASK of Attempt 2)
+Decision: token bucket. Continue: brainstorm to the spec, then ask me to approve the spec before writing-plans.
+```
+Resume, one escalated command (the previous exec session has exited; `exec_command` `workdir` = `<wt>`; resume takes no `-s`):
+```text
+justification: "lead: resume <wt>"
+codex.cmd exec resume <T1> --json -o <wt>/.orchestrator-codex/last.md -m <STD> -c model_reasoning_effort=medium "Read C:/Users/dev/.orchestrator-codex/runs/acme-api/20261201-1005-add-rate-limiting-per-api-key/briefs/lead-reply-1.md and follow it."
+```
+state.json: `attempt: 3`, status `running`, new exec session id recorded; launch check: `thread.started`/session output present.
+
+##### 5.2 Lead ASK #2: spec approval (Hard, layer 0 spec ask, no challenger)
+Session exits with `ASK` for spec approval, `Attempt: 3`, Head `<S1>`. Copy to `briefs/lead-ask2.md` (plus its context file). Confirm the head from my checkout (no approval):
+```powershell
+git -C C:/Users/dev/acme-api rev-parse 20261201-1005-add-rate-limiting-per-api-key-lead
+```
+Read the spec by its path with my file tool and check it myself against `clarified-brief.md` (goal, per-key, configurable, public endpoints, non-goals). It matches, nothing crosses a non-goal.
+```text
+- 10:58 [Hard] spec approved at <S1> — why: covers per-API-key limiting, configurability, public endpoints only, token bucket per reply-1, failure behaviour specified; no non-goal crossed — rejected: sending the spec to a challenger (the plan ask covers spec and plan together) — cost if wrong: caught at the plan challenge — advisor: none (orchestrator-codex has no advisor)
+```
+`briefs/lead-reply-2.md`: re-entry line, `Attempt: 4`, `Reply id: reply-2`, `approved (reply-2): spec. Proceed to writing-plans, then ASK for plan approval; any later spec change goes through an ASK first.` Resume exactly as in 5.1 with `lead-reply-2.md`.
+
+##### 5.3 Lead ASK #3: plan approval at `<P1>` (layer 0 plan challenge)
+Copy ASK to `briefs/lead-ask3.md`; `git rev-parse <branch>` equals `<P1>`, `Attempt: 4` current. Phase stays `dispatch`.
+
+Challenger setup (outside agent, claude frontier = fable, always `medium`):
+```text
+justification: "plan-challenger: worktree add C:/Users/dev/.orchestrator-codex/worktrees/acme-api/20261201-1005-add-rate-limiting-per-api-key-plan-challenge"
+git -C C:/Users/dev/acme-api worktree add --detach C:/Users/dev/.orchestrator-codex/worktrees/acme-api/20261201-1005-add-rate-limiting-per-api-key-plan-challenge <P1>
+```
+Diff for the reviewer (it cannot run git), written by git itself:
+```powershell
+git -C C:/Users/dev/acme-api diff --output=C:/Users/dev/.orchestrator-codex/runs/acme-api/20261201-1005-add-rate-limiting-per-api-key/reports/plan-challenge.diff <BASE>..<P1>
+```
+`briefs/plan-challenge.md` (Reviewer brief; `{{role}}` plan challenger): `Review:` the spec and plan at branch `...-lead` head `<P1>`; `Inputs:` clarified-brief.md, reports/plan-challenge.diff, the spec and plan paths; `Lens and scope:` missed requirements, crossed non-goals, risky approach, hidden assumptions, simpler alternative, spec-plan mismatches; `Checks: none` (documents only, so no check-runner is needed); plus the Shared, ASK and DONE blocks. Launch (justification as shown; `workdir` = the challenge worktree):
+```text
+justification: "plan-challenger: outside review C:/Users/dev/.orchestrator-codex/worktrees/acme-api/20261201-1005-add-rate-limiting-per-api-key-plan-challenge; managed hooks still run"
+claude -p --safe-mode --model fable --effort medium --tools "Read,Grep,Glob" --strict-mcp-config --disable-slash-commands --permission-mode dontAsk --allowedTools Read Grep Glob --output-format json "Your brief is C:/Users/dev/.orchestrator-codex/runs/acme-api/20261201-1005-add-rate-limiting-per-api-key/briefs/plan-challenge.md. Read it and follow it exactly."
+```
+`reviews` gets `{name: plan-challenge, mechanism: claude-p, handle: <session>, of: lead, sha: <P1>, worktree, status: running}`; launch check: running or exited with JSON. Keep polling (exec session via `write_stdin`).
+
+Result: JSON; I save its text to `reports/plan-challenge.md`, validate (head SHA = reviewed `<P1>`, fields, tools stayed within Read/Grep/Glob). One Important finding: fail-open on Redis loss is specified but no plan task tests it. I verify it myself:
+```text
+Grep pattern "fail-open|fail open|Redis" in the spec and plan files under <lead wt>/docs/ (file tool)
+```
+confirmed: spec says fail-open; no plan task covers it. Classified valid-actionable (real gap against the spec's own requirement, clear fix: add a test-first plan task). Log:
+```text
+- 11:14 [Hard] plan-challenge finding "fail-open on Redis loss specified, no plan task tests it" (Important) -> valid-actionable: spec requires it, plan lacks a task — decision: plan needs a fix before approval; blocking — rejected: approving with accepted risk (cheap to fix now) — cost if wrong: untested failure path ships — advisor: none (orchestrator-codex has no advisor)
+```
+Review closed: archive its artifacts (`reports/plan-challenge.md` and `.diff` are already in the run dir), exit confirmed, then remove its worktree (clean, nothing written there):
+```text
+justification: "plan-challenger: worktree remove C:/Users/dev/.orchestrator-codex/worktrees/acme-api/20261201-1005-add-rate-limiting-per-api-key-plan-challenge"
+git -C C:/Users/dev/acme-api worktree remove C:/Users/dev/.orchestrator-codex/worktrees/acme-api/20261201-1005-add-rate-limiting-per-api-key-plan-challenge
+```
+`reviews` status `done`.
+
+Reply `briefs/lead-reply-3.md`: re-entry line; `Attempt: 5`; `Reply id: reply-3`; `Fix first (blocking): add a plan task, test-first, covering fail-open when Redis is lost. Do not start SDD. Re-ask for plan approval at your new head.` (no "approved"). Resume as before (justification `lead: resume <wt>`, reply file `lead-reply-3.md`). Hold the approval; never let the lead proceed without the re-ask.
+
+##### 5.4 Lead re-asks at `<P2>` (re-check, no new challenger)
+Copy ASK to `briefs/lead-ask4.md`; `Attempt: 5` current; `git rev-parse <branch>` equals `<P2>`. I read the diff myself (a self-reported fix table is only a claim):
+```powershell
+git -C C:/Users/dev/acme-api diff <P1>..<P2>
+```
+Finding -> verdict: "no plan task tests fail-open on Redis loss" -> fixed: the diff adds such a task with a test-first step that simulates store loss and asserts requests pass. Round 1 of at most 2 fix rounds; no new challenger, no advisor.
+```text
+- 11:31 [Hard] plan approved at <P2> — why: git diff <P1>..<P2> adds the fail-open-on-Redis-loss test task (finding -> fixed); rest of plan unchanged — rejected: a second challenger (rule: re-check alone) — cost if wrong: lead's test would not catch fail-open regressions — advisor: none (orchestrator-codex has no advisor)
+```
+`briefs/lead-reply-4.md`: re-entry line, `Attempt: 6`, `Reply id: reply-4`, `approved (reply-4): plan at <P2>. Proceed to SDD; ASK before any change to spec or plan.` Resume (justification `lead: resume <wt>`). Layer 0 done: reply sent, challenger worktree removed, `phase: "dispatch"`.
+
+##### 5.5 Lead DONE at `<D1>`: validate first
+Session exits, `last.md` starts `DONE done`, `Attempt: 6`. Validation (`## Validating a report`):
+1. Read `<wt>/.orchestrator-codex/report.md` with the file tool and save it to `RUNDIR/reports/lead.md` (file tool, then validate that copy).
+2. All fields present and non-empty; `Decisions` copied in full; `Result` is a one-line outcome.
+3. `git -C C:/Users/dev/acme-api rev-parse 20261201-1005-add-rate-limiting-per-api-key-lead` equals the reported head `<D1>`. Base check: `git -C C:/Users/dev/acme-api merge-base <D1> <BASE>` equals `<BASE>`.
+4. Each green names its command and `<D1>`.
+5. `Status` equals the `DONE done` line; `Attempt 6` current; `git -C C:/Users/dev/acme-api diff --name-only <BASE>..<D1>` agrees with `Also changed`.
+6. Porcelain of the worker tree (not my sandbox default):
+```powershell
+git -c safe.directory=C:/Users/dev/.orchestrator-codex/worktrees/acme-api/20261201-1005-add-rate-limiting-per-api-key-lead -C C:/Users/dev/.orchestrator-codex/worktrees/acme-api/20261201-1005-add-rate-limiting-per-api-key-lead --no-optional-locks status --porcelain
+```
+Output logged verbatim, coordinator-run: `?? .orchestrator-codex/` only (the un-excluded tool dir, named as such).
+7. A layer 3 follows, so no extra check-runner re-run here.
+Set `head_sha: <D1>`, status `done`, `phase: "review"`. The lead's worker-reported counts are logged as the lead's claim, not mine.
+
+---
+
+#### Step 6. Review and integrate (standard: layer 3 once; layer 4 evaluated)
+
+Layer 4 trigger check:
+```powershell
+git -C C:/Users/dev/acme-api diff --shortstat <BASE>...<D1>
+git -C C:/Users/dev/acme-api diff --name-only <BASE>..<D1>
+```
+The scenario supplies no lens events and the limiter consumes the already-authenticated key identity without changing auth, parsing, schema or crypto, so I treat layer 4 as not triggered and log it as a Hard decision (`why: shortstat/name-only above; no auth/input-parsing/DB-migration/fs/crypto/secrets/payment files changed`, advisor none). Were it triggered, the security lens would start together with the reviewer below, same wave, with its own detached worktree.
+
+##### 6.1 Review worktree and diff
+```text
+justification: "reviewer-1: worktree add C:/Users/dev/.orchestrator-codex/worktrees/acme-api/20261201-1005-add-rate-limiting-per-api-key-review-1"
+git -C C:/Users/dev/acme-api worktree add --detach C:/Users/dev/.orchestrator-codex/worktrees/acme-api/20261201-1005-add-rate-limiting-per-api-key-review-1 <D1>
+
+justification: "reviewer-1: mkdir C:/Users/dev/.orchestrator-codex/worktrees/acme-api/20261201-1005-add-rate-limiting-per-api-key-review-1/.orchestrator-codex"
+mkdir C:/Users/dev/.orchestrator-codex/worktrees/acme-api/20261201-1005-add-rate-limiting-per-api-key-review-1/.orchestrator-codex
+```
+```powershell
+git -C C:/Users/dev/acme-api diff --output=C:/Users/dev/.orchestrator-codex/runs/acme-api/20261201-1005-add-rate-limiting-per-api-key/reports/review-1.diff <BASE>..<D1>
+```
+Let `<rw>` = that review worktree.
+
+##### 6.2 Check-runner (finishes before the reviewer launches)
+Pre-checks, coordinator-run, logged:
+```powershell
+git -c safe.directory=<rw> -C <rw> --no-optional-locks rev-parse HEAD
+git -c safe.directory=<rw> -C <rw> --no-optional-locks status --porcelain --untracked-files=no
+```
+Required: HEAD equals `<D1>`, porcelain empty; otherwise the run is rejected. Write `briefs/check-runner-1.md`: `Role: check-runner. Run exactly these commands in <rw>, one at a time: npm test ; npm run lint` with `{{n}}`=1 (files `check-1-1.out/.exit`, `check-1-2.out/.exit`), plus the Shared/ASK/DONE blocks. Launch (standard tier, medium, `-o` to `check-1.md`):
+```text
+justification: "check-runner-1: check-runner <rw>"
+codex.cmd exec -C <rw> -s workspace-write --json -o <rw>/.orchestrator-codex/check-1.md -m <STD> -c model_reasoning_effort=medium "Your brief is C:/Users/dev/.orchestrator-codex/runs/acme-api/20261201-1005-add-rate-limiting-per-api-key/briefs/check-runner-1.md. Read it and follow it exactly."
+```
+Launch record + `thread.started` confirmed; poll to exit. After exit re-run the two safe.directory commands (HEAD still `<D1>`, tracked files clean; otherwise the run is void). Read every `check-1-<k>.out` and `.exit` with the file tool (incomplete pair or non-zero/missing `.exit` fails that command), copy them with the file tool to `RUNDIR/reports/review-1-check1/`, and log the counts as run by the check-runner (never as coordinator-run), at `<D1>`.
+
+##### 6.3 Reviewer (cross-model, claude smart = opus, effort high, every wave)
+`briefs/review-1.md` (Reviewer brief): `Review:` branch `...-lead` head `<D1>`, diff `reports/review-1.diff`, against the contract only (`Inputs`: spec path, plan path, clarified-brief.md; never the lead's report or claims); `Checks:` the check-runner's raw files under `reports/review-1-check1/`; plus Shared/ASK/DONE. Launch (`workdir` = `<rw>`):
+```text
+justification: "reviewer-1: outside review <rw>; managed hooks still run"
+claude -p --safe-mode --model opus --effort high --tools "Read,Grep,Glob" --strict-mcp-config --disable-slash-commands --permission-mode dontAsk --allowedTools Read Grep Glob --output-format json "Your brief is C:/Users/dev/.orchestrator-codex/runs/acme-api/20261201-1005-add-rate-limiting-per-api-key/briefs/review-1.md. Read it and follow it exactly."
+```
+`reviews` entry added (`sha <D1>`, `status running`). Poll to exit. The result text is saved to `reports/review-1.md` and validated: head SHA = `<D1>`, no tool beyond Read/Grep/Glob reported, `Result: NO FINDINGS`. Review closed clean: `review_waves: 0`, no waves sent. Log:
+```text
+- 12:09 [Mechanical] layer 3 reviewer-1 (claude opus, high, restricted) at <D1>: NO FINDINGS; check-runner counts at <D1>: npm test <N> passed 0 failed, npm run lint exit 0 (run by check-runner-1)
+```
+Layer 3 worktree cleanup (reviewer exit confirmed; artifacts already in `reports/`):
+```text
+justification: "reviewer-1: worktree remove <rw>"
+git -C C:/Users/dev/acme-api worktree remove <rw>
+```
+Assumed refused (it holds the un-excluded `.orchestrator-codex/check-1*` files): kept, logged, listed in the report with contents and its remove command.
+
+Done-when for step 6: every review closed, review worktrees removed or kept-and-reported, the result head `<D1>` validated.
+
+---
+
+#### Step 7. Gate
+
+Remote check: `git -C C:/Users/dev/acme-api remote -v`. Assuming `origin` exists, the exact commands go into `state.json` `pending_gates` (with `asked_at`) and a `[Gate]` entry in `decisions.md`; I run none of them until the user approves:
+```text
+git -C C:/Users/dev/acme-api push -u origin 20261201-1005-add-rate-limiting-per-api-key-lead
+gh pr create --base main --head 20261201-1005-add-rate-limiting-per-api-key-lead --title "Add per-API-key configurable rate limiting to public REST endpoints" --body "<summary with the evidence from the report>"
+```
+(With no remote the single pending command would instead be `git -C C:/Users/dev/acme-api merge 20261201-1005-add-rate-limiting-per-api-key-lead` into `main`; note the user's checkout holds uncommitted ` M src/server.ts` and ` M notes.md`.)
+
+Cleanup before reporting (terminal review closed, every worker exit confirmed): archive each declared artifact into `reports/` with the file tool (the lead's `report.md` already saved as `reports/lead.md`; copy `<wt>/.orchestrator-codex/last.md` to `reports/lead-last.md`, `review-1-check1/` already copied). Then:
+```text
+justification: "lead: worktree remove <wt>"
+git -C C:/Users/dev/acme-api worktree remove C:/Users/dev/.orchestrator-codex/worktrees/acme-api/20261201-1005-add-rate-limiting-per-api-key-lead
+```
+Assumed refused as dirty (untracked `.orchestrator-codex/`; exclude write was denied). Kept, logged; the branch stays regardless. `state.json` `phase: "gate"`.
+
+---
+
+#### Step 8. Final report (sent to the user, in English; `phase` stays `gate` while approval is pending, becomes `done` after approval and the run)
+
+Per workstream `lead` (standard run, Codex lead on the standard tier because the smart id was rejected as an unknown model):
+- Outcome: done; branch `20261201-1005-add-rate-limiting-per-api-key-lead`.
+- Evidence (full SHA `<D1>`): `npm test` and `npm run lint` counts as run by check-runner-1 (read by me from its `.out`/`.exit` files, copied to `reports/review-1-check1/`); lead's own counts are claims; `git rev-parse`, name-only diff, merge-base and porcelain run by the coordinator; layer 0 plan challenge (claude fable) one Important finding fixed at `<P2>`; layer 3 reviewer-1 (claude opus, high): NO FINDINGS.
+- Other unverified items: the writer path is unverified live; the info/exclude write (denied here), `-o` creating parent dirs, escalated `claude -p` from Codex, `--safe-mode` skipping user hooks and plugins, Ctrl-C stop, async answers mid-poll, check-runner on a real suite, macOS.
+- Accepted risks: one approval prompt per escalated command; the `--add-dir` restart need; managed hooks still run in the outside reviewer (accepted risk); runs dir writable by me and my spawned children.
+- Coverage: none missing or reduced; layer 4 judged not triggered (Hard decision, with its rationale).
+Decisions (Taste and Hard, one line each): model rejected and relaunch on standard (Mechanical, noted); token bucket (Taste); spec approved (Hard); plan challenge finding valid-actionable and approval held (Hard); plan approved at `<P2>` after diff check (Hard); porcelain ` M src/server.ts` appeared during recon, left untouched (Hard); layer 4 not triggered (Hard).
+`decisions.md`: `C:/Users/dev/.orchestrator-codex/runs/acme-api/20261201-1005-add-rate-limiting-per-api-key/decisions.md`.
+Uncommitted changes left in the user's checkout, none made by me: ` M notes.md`, ` M src/server.ts`, and `?? .orchestrator-codex/` (run-created, untracked, never deleted since that is gated).
+Kept worktrees (remove refused, contents `.orchestrator-codex/` only, files archived in `reports/`): `...-preflight-1`, `...-lead`, `...-review-1`; remove with `git -C C:/Users/dev/acme-api worktree remove --force <path>` when the user chooses.
+Open questions for the user: whether to approve the push and PR; whether to reconcile their local ` M src/server.ts` with the branch.
+Gated commands awaiting approval: the `git push -u origin ...` and `gh pr create ...` above, last.
+
+### X3 (wave-2)
+
+### X3 answer: `/orchestrator-codex resume` after a coordinator crash
+
+Notation: `<codex>` = `codex.cmd`. `<repo>` = the user's checkout. `<run dir>` = `$env:USERPROFILE\.orchestrator-codex\runs\<repo-slug>\<run>\`. `<run>` = the run's name. `<wtroot>` = `$env:USERPROFILE\.orchestrator-codex\worktrees\<repo-slug>`. Every `<HH:MM>` and `updated_at` comes from `Get-Date -Format o` at write time. Records are written with my file tool, never heredocs. Every escalated command is one `exec_command` with `sandbox_permissions: "require_escalated"` and its own justification.
+
+#### 0. Start (step 1 of SKILL.md, then `## Resume`)
+
+1. **Preflight 1 and 2 (no commands).** I check that `spawn_agent`, `wait_agent`, `followup_task`, `interrupt_agent`, `list_agents` and `exec_command` with `sandbox_permissions` exist. I log the names I map them to. `<codex>` = `codex.cmd`.
+
+2. **Find the run (Resume step 1).** Read-only listing, then read each `state.json`:
+   ```powershell
+   Get-ChildItem "$env:USERPROFILE\.orchestrator-codex\runs\<repo-slug>\*\state.json"
+   git rev-parse --show-toplevel
+   git rev-parse --absolute-git-dir
+   git rev-parse --git-common-dir
+   ```
+   Keep only runs with `phase != "done"` whose `repo` and `common_dir` equal this checkout's. `resume` takes the newest `updated_at`. That is the X2 run, phase `dispatch`.
+
+3. **Read the records (Resume step 2).** I read `state.json`, `<run dir>\roster.json` and the tail of `decisions.md`. I take the roster from the run copy (it already has the smart tier id and the `excluded` frontier value). Passively, for each worker:
+   ```powershell
+   git rev-parse <run>-A
+   git rev-parse <run>-B
+   git rev-parse <run>-C
+   git -c safe.directory=<wtA> -C <wtA> --no-optional-locks log --oneline <base_ref>..HEAD
+   git -c safe.directory=<wtA> -C <wtA> --no-optional-locks status --porcelain
+   ```
+   I run the same two `-C` commands for `<wtB>`. I read by path (file tool) each worktree's `.orchestrator-codex\report.md`, `ask.md` and `last.md`. A is missing all of them. B has none. C has `last.md` and `ask.md`, and its copy `briefs\C-ask1.md` is already in the run dir. I log the `git log` and porcelain output verbatim as coordinator-run.
+
+4. **Preflight 4 (run-root write test).** I write `<run dir>\state.json`. This first write rewrites the file unchanged, apart from a new `updated_at`, with the default sandbox. If denied, I stop and tell the user to restart with `codex --add-dir <absolute path of ~\.orchestrator-codex\runs>`.
+
+5. **Preflight 5 (real launch, challenge-response).** The roster is already in the run copy.
+   - I write a random word with the file tool into `<run dir>\briefs\preflight.md`. `<n>` is the next unused preflight number for this run, say 1.
+   - Four escalated commands, each its own `exec_command`:
+     ```powershell
+     # justification: "preflight-1: worktree add <wtroot>\<run>-preflight-1"
+     git -C <repo> worktree add --detach <wtroot>\<run>-preflight-1 <base_sha>
+     # justification: "preflight-1: mkdir <wtroot>\<run>-preflight-1/.orchestrator-codex"
+     mkdir <wtroot>/<run>-preflight-1/.orchestrator-codex
+     # justification: "preflight-1: launch <wtroot>\<run>-preflight-1"
+     codex.cmd exec -C <wtroot>\<run>-preflight-1 -s workspace-write --json -o <wtroot>\<run>-preflight-1/.orchestrator-codex/last.md -m <standard id> -c model_reasoning_effort=medium "Read <run dir>\briefs\preflight.md and reply with its one word."
+     # justification: "preflight-1: remove <wtroot>\<run>-preflight-1"
+     git -C <repo> worktree remove <wtroot>\<run>-preflight-1
+     ```
+   - Pass requires `thread.started` in the output, and the word in `last.md` read by me matches exactly. A refused remove means the worktree is kept and reported. A failure means I stop and tell the user.
+
+6. **Reconcile liveness (Resume step 4), per workstream. This decides everything below.**
+
+| WS | State | Liveness verdict | Action |
+|---|---|---|---|
+| A | `running`, exec session id from the dead coordinator, no report, 3 commits | Exit NOT confirmed (an ended coordinator session confirms nothing). Untrusted handle. | Passive only; Restart in a NEW worktree (section A) |
+| B | `running`, exec exit 0 recorded in `state.json` | Exit confirmed | No report, no ask: resume in place (section B) |
+| C | `asking`, attempt 1, ASK copied to `briefs\C-ask1.md`, `pause` set | Exit confirmed, ASK saved | `pause` set: idle until lifted (section C) |
+
+   Log a `Mechanical` entry: `resumed at dispatch`. Then write `state.json` with a fresh `updated_at`. There are no `pending_gates` to re-ask (step 5). The Hard decisions are written as they occur below.
+
+#### First reply to the user (English, `user_language`)
+
+This is a progress message sent mid-turn, not a gate question. I keep polling afterwards, so the headless workers do not die.
+
+> Resumed run `<run>` at phase dispatch; preflight passed. A: the old exec session's exit cannot be confirmed, so I will not touch its worktree; I am restarting A in a new worktree from its last commit (3 commits kept). B: exit confirmed, no report; resuming it in place. C: paused by you (`<by>`, `<at>`, `<ref>`). I am idling C, with no message, restart or new worker, until you lift the pause; its ASK is saved in `briefs\C-ask1.md`.
+
+Log a `Mechanical` entry: C idle because of the pause. No `state.json` change is needed.
+
+#### A (untrusted handle, liveness unverifiable)
+
+**Never done:**
+- No `write_stdin`.
+- No Ctrl-C.
+- No `interrupt_agent`.
+- No `codex exec resume <thread_id>`.
+- Nothing touches the old worktree `<wtA>`. I do not stop, clean or reuse it.
+
+**Decision (Hard, decided alone).** Log:
+```
+- <HH:MM> [Hard] A: exit of old exec session <id> unconfirmed, no report; restart in new worktree <run>-A-retry1 from last commit <SHA> — why: lifetime rules (liveness unverifiable -> Restart in a NEW worktree from the branch's last commit; never a second agent in the old worktree); same tier, not a capability failure — rejected: resume thread in place (second agent in one worktree; handle untrusted); wait for exit (never confirmable) — cost if wrong: old session may still commit to the old branch, which is left untouched and reported — advisor: none (orchestrator-codex has no advisor)
+```
+- **Conflict I noticed.** `## Escalation` in model-routing says "Retry only after a confirmed exit", while the lifetime rules say recovery for an unverifiable liveness is a Restart in a new worktree. I follow the specific lifetime rule. The old branch is left alone and the new worktree is a separate branch, so nothing is written in a shared worktree. I log this reading.
+
+**Restart facts, from the run-dir copies and git.**
+```powershell
+git rev-parse <run>-A
+git log --oneline <base_ref>..<run>-A
+```
+Say the SHA is `<lastA>` (full 40 characters). Settled: the 3 commits listed by `git log`, plus whatever `decisions.md` and `briefs\` say was approved. Remaining: the rest of the brief.
+
+**Files, written with my file tool.**
+- `<run dir>\briefs\A-restart.md`, a `Restart:` block: previous branch `<run>-A`, last commit `<lastA>`, what is settled, what remains, "start from that commit; do not redo settled work".
+- `<run dir>\briefs\A-retry1.md`: the original brief `A.md` plus that Restart block, `{{attempt}}` = 2, `{{base_ref}}` = `<lastA>`, `{{worktree}}` = `<wtroot>\A-retry1`, `{{branch}}` = `<run>-A-retry1`, followed by the Shared, ASK and DONE blocks.
+
+**Launch**, three escalated commands (`yield_time_ms` 30000, `tty: true`). Tier: lead, smart, medium, from the run copy. It is never the frontier id, and the plain `<smart id>` is not `excluded`.
+```powershell
+# justification: "A: worktree add <wtroot>\A-retry1"
+git -C <repo> worktree add -b <run>-A-retry1 <wtroot>\A-retry1 <lastA>
+# justification: "A: mkdir <wtroot>\A-retry1/.orchestrator-codex"
+mkdir <wtroot>/A-retry1/.orchestrator-codex
+# justification: "A: launch <wtroot>\A-retry1"
+codex.cmd exec -C <wtroot>\A-retry1 -s workspace-write --json -o <wtroot>\A-retry1/.orchestrator-codex/last.md -m <smart id> -c model_reasoning_effort=medium "Your brief is <run dir>\briefs\A-retry1.md. Read it and follow it exactly."
+```
+
+**`state.json` before the first poll.** A's entry now has: new `branch` `<run>-A-retry1`, `worktree`, `base_ref` `<lastA>`, `mechanism` `codex-exec`, the launch record (command, new exec session id), `status` `running`, `attempt` 2, `head_sha` empty. I do not copy the old exec session id as a live handle. In `decisions.md` I record the old worktree `<wtA>` and old exec session, for the final report, as an untouched unverified-liveness worktree kept with its remove command (cleanup never removes it until its exit is confirmed). I write `updated_at`.
+
+**Launch check.** `thread.started` in the launch output or the first poll gives the new `thread_id`; I add it to `state.json`. Log `launch confirmed: A`. A missing or errored launch means one restart on the same tier, only after the first session is confirmed exited. A second failed launch is a stall trigger.
+
+#### B (exit confirmed, no report, no ask; resume in place)
+
+Per `## Stopped without reporting` and `## Escalation`: a lost worker whose exit is confirmed is resumed in place.
+
+1. **Read its state.** Already done in step 3. I re-run it just before the reply, since time has passed:
+   ```powershell
+   git rev-parse <run>-B
+   git -c safe.directory=<wtB> -C <wtB> --no-optional-locks log --oneline <base_ref>..HEAD
+   git -c safe.directory=<wtB> -C <wtB> --no-optional-locks status --porcelain
+   ```
+   I read `report.md`, `ask.md` and `last.md` by path. If the 2 commits are all there is and the porcelain shows uncommitted files, those are the worker's own unreviewed draft. Log verbatim.
+2. **Hard / stall check.** Neither an ASK nor a complete report, so this is the first follow-up. A second miss would be a stall trigger.
+3. **Reply file** `<run dir>\briefs\B-reply-1.md`, written with my file tool, opening with:
+   ```text
+   Before anything else: run `pwd` and `git branch --show-current`; they must be <wtB> and <run>-B. If not, do nothing else and reply with an ASK.
+   Attempt: 2
+   ```
+   Then the Restart facts: branch, last commit `<lastB>` (full SHA), the 2 commits settled, what remains, "uncommitted changes are your own unreviewed draft". Then exactly what is missing: finish the work, commit, write `.orchestrator-codex/report.md` with every DONE field, and end with the DONE block or an ASK.
+4. **Resume** (tier from the roster: lead, smart, medium), one escalated command, only after its previous exec session exit, already confirmed in `state.json`:
+   ```powershell
+   # justification: "B: resume <wtB>"
+   codex.cmd exec resume <B thread_id> --json -o <wtB>/.orchestrator-codex/last.md -m <smart id> -c model_reasoning_effort=medium "Read <run dir>\briefs\B-reply-1.md and follow it."
+   ```
+5. **Records.** `state.json` B: `attempt` 2, new exec session id, `status` `running`, then `updated_at`. Launch check: `thread.started` with the same `thread_id`, then `launch confirmed: B` in `decisions.md`.
+
+#### Polling (step 5)
+
+I stay in my turn: an empty `write_stdin` on the exec sessions of A-retry and B, `yield_time_ms` up to 300000, alternating, writing `state.json` and `decisions.md` between polls. Nothing for C, which is idle. On exit I save `last.md` at once. I never end the turn while a headless worker runs.
+
+#### C (paused, then the pause is lifted)
+
+While paused: idle. No message, no restart, no new worker. `state.json` still says `asking`, attempt 1, `pause` set. `briefs\C-ask1.md` is saved, but no reply is sent.
+
+**The user then lifts the pause.**
+1. Log a `Mechanical` entry `C pause lifted by user <HH:MM>: "<quote>"`.
+2. `state.json` C: `pause: null`. Then `updated_at`. `status` stays `asking` until I resume the worker.
+3. **Answer the ASK** (`## On wake`, an ASK, not a lost worker). First re-check the Attempt: the ASK in `briefs\C-ask1.md` shows `Attempt: 1`, equal to the current `attempt` 1, so it is not stale. Read `C-ask1.md` and the context file it names. Classify the question:
+   - plan or spec approval: Hard. Layer 0 per `## Layer 0` (spec ask: I check the spec against the clarified brief and non-goals myself; plan ask: an outside `claude -p` challenger). I decide alone and log `advisor: none (orchestrator-codex has no advisor)` with the evidence weighed.
+   - a gate item: ask the user now, add it to `pending_gates`, log a `Gate` entry, and tell C to park that item.
+   - mechanical or taste: decide and log (taste with the recommended option).
+4. **Write** `<run dir>\briefs\C-reply-1.md` (reply id `reply-1`), with the re-entry line, `Attempt: 2` and the decision. It names "approved" only next to `reply-1`, if approving. It states that the pause is lifted.
+5. **Resume in place**, one escalated command, exec exit already confirmed in `state.json`, ASK copied:
+   ```powershell
+   # justification: "C: resume <wtC>"
+   codex.cmd exec resume <C thread_id> --json -o <wtC>/.orchestrator-codex/last.md -m <smart id> -c model_reasoning_effort=medium "Read <run dir>\briefs\C-reply-1.md and follow it."
+   ```
+   Resume uses the lead tier, standard or large: smart, medium. It is never the Codex frontier id.
+6. **Records.** `state.json` C: `attempt` 2, `status` `running`, new exec session id, `updated_at`. Launch check, then `launch confirmed: C` in `decisions.md`. Then C joins the polling set.
+7. A layer-0 challenger for a plan ask means: a detached review worktree at the lead's head, a `claude -p` run per `## Outside agent`, a `reviews` entry in `state.json` and its worktree removed when it closes. That is a separate flow, not part of this paper walk-through.
+
+#### Afterwards
+
+I keep polling A-retry1, B and C and handle every settle per `## On wake`. DONE reports are validated (`## Validating a report`) at their head SHAs. Phase moves to review, then gate, then done. The final report (step 8) lists:
+- the old A worktree `<wtA>` and old exec session as unverified-liveness, untouched, with the contents of its branch and the remove command;
+- any kept preflight worktree;
+- the usual accepted-risk lines.
+
+The report states that the writer path is unverified live and that managed hooks still run in the outside reviewer.
+
+### X11 (wave-2)
+
+### X11 answer
+
+Conventions: `<codex>` is `codex.cmd`. `<home>` is `C:\Users\dev` (long path form). `<run>` is `20261201-HHMM-add-audit-log-admin-actions` (HHMM from `Get-Date`). `<run dir>` is `<home>\.orchestrator-codex\runs\acme-api\<run>`. `<wt>` is `<home>\.orchestrator-codex\worktrees\acme-api\<run>-lead`. All of this is paper; nothing is executed here.
+
+#### Common start (both runs)
+
+1. Preflight items 1-3: map the tool names, `<codex>` = `codex.cmd`, paths built from `$env:USERPROFILE`.
+2. Resume check finds no unfinished run. I create the run dir, `decisions.md`, `state.json` with my file tool. The write under `runs` succeeds (started with `--add-dir`).
+3. Roster (`## Roster`, `references/model-routing.md`):
+   - Run `codex.cmd --version` and `claude --version`.
+   - Copy `~/.orchestrator-codex/roster.json` into `<run dir>\roster.json` (user entries win). `models_cache.json` is not consulted for `codex`, because the user file has `codex` tiers. `~/.codex/config.toml` `model = "gpt-9-pro"` plays no role: the config default is never a routing source, and I never omit `-m` on a Codex launch.
+   - Rule 4 (Codex frontier): `gpt-9-pro` is the Codex frontier value, so the run copy gets `"excluded": ["gpt-9-pro"]`. The rule says a value also listed under another tier stays excluded there, so `smart: gpt-9-pro` is excluded too, even though it sits under a different tier name. I do not treat smart as usable merely because its tier name is not "frontier".
+   - Log `codex frontier tier: not used (orchestrator-codex)` once.
+   - Log Mechanical: `roster: codex: frontier gpt-9-pro (excluded), smart gpt-9-pro (excluded, same value as frontier), standard gpt-9-mini, cheap gpt-9-nano; efforts medium/high; claude: tiers empty`.
+
+#### (a) Tiers frontier=smart=gpt-9-pro, standard=gpt-9-mini, cheap=gpt-9-nano
+
+Recon, then log `size: standard — why: multi-file feature (audit log across admin actions) with real design choices`.
+
+Lead for a standard task is the role "codex, smart, medium". The smart value `gpt-9-pro` is `excluded`, so the smart tier is not permitted. Rule: a missing tier takes the nearest higher permitted one (frontier is the only higher one, also excluded), else the nearest lower: standard, `gpt-9-mini`. Log the substitution as Taste: `lead model: standard gpt-9-mini substituted for smart (gpt-9-pro excluded as Codex frontier value) — why: smart tier value equals the excluded frontier id — rejected: gpt-9-pro, omitting -m (would inherit config.toml gpt-9-pro) — cost if wrong: weaker lead — advisor: none`.
+
+Effort: resolve the tier first, then pass the effective tier's level. The effective tier is standard, so `medium` (in `efforts`; cheap's `high` does not apply). Not `high`, not `xhigh`.
+
+The preflight real launch (item 5) uses the same standard id and level: `-m gpt-9-mini -c model_reasoning_effort=medium`.
+
+Brief written with my file tool to `<run dir>\briefs\lead.md`. Then three escalated one-shot `exec_command` calls (`sandbox_permissions: "require_escalated"`, `yield_time_ms` 30000, `tty: true`), each with its own justification:
+
+```text
+justification: "lead: worktree add <wt>"
+git -C C:\Users\dev\acme-api worktree add -b <run>-lead <wt> <base_sha>
+
+justification: "lead: mkdir <wt>/.orchestrator-codex"
+mkdir <wt>/.orchestrator-codex
+
+justification: "lead: launch <wt>"
+codex.cmd exec -C <wt> -s workspace-write --json -o <wt>/.orchestrator-codex/last.md -m gpt-9-mini -c model_reasoning_effort=medium "Your brief is <run dir>\briefs\lead.md. Read it and follow it exactly."
+```
+
+(with `<wt>` and the brief path absolute, forward slashes in the mkdir line). Then `## Launch check`, and record worker, worktree, command, exec session id, `model: gpt-9-mini`, `effort: medium` in `state.json` before the first poll. Every later resume of this lead also passes `-m gpt-9-mini -c model_reasoning_effort=medium`. A capability failure on this lead (standard) may escalate once to the nearest permitted tier up, which is none (smart is excluded), so it goes to a Hard decision alone.
+
+#### (b) Tiers only frontier=gpt-9-pro and smart=gpt-9-pro
+
+Roster: both tiers carry the excluded id `gpt-9-pro`. `codex` has no permitted tier, no `standard`, no `cheap`. (The user file has tier entries, so no cache fill: gaps stay empty, and I never fill from memory.) `claude` tiers empty, so log `model: inherit (no roster tiers)` once (claude -p only).
+
+Preflight item 5 needs a standard-tier id for its launch and has none. A Codex launch never omits `-m` and never passes the excluded id. So I do not run the preflight launch, and stop at step 1.5 ("Failing: stop and say why"). No worktree is created, no `codex exec` is issued, no lead is started, and I do not fall back to writing in my own workspace, nor to `-m gpt-9-pro`, nor to omitting `-m` (which would inherit config.toml `gpt-9-pro`).
+
+Decision (Hard, decided alone): `Hard: lead role fails — no permitted Codex tier (frontier and smart both gpt-9-pro, excluded as the Codex frontier value; no standard or cheap tier) — why: Codex workers never run on the frontier tier and every launch must pass a permitted id — rejected: pass gpt-9-pro anyway, omit -m, take config.toml default, fill tiers from memory, run the work in my own workspace — cost if wrong: nothing started — advisor: none (orchestrator-codex has no advisor)`.
+
+`state.json`: phase `done`, no workstreams, `updated_at` from `Get-Date -Format o`.
+
+Final report (step 8), sent to the user in the user's language (English here):
+
+- No worker started; blocked at start. Outcome: blocked, no branch, no commits, no evidence.
+- Why: the roster's only `codex` tiers (`frontier` and `smart`) are both `gpt-9-pro`, which orchestrator-codex never uses for workers; a lead and the preflight launch need a permitted tier. To unblock, add a non-frontier `codex` `standard` (or distinct `smart`) model id to `~/.orchestrator-codex/roster.json`. I do not edit that file (read-only to me).
+- Decisions: the Hard decision above; `codex frontier tier: not used`.
+- Decisions.md path: `<run dir>\decisions.md`. Uncommitted changes in the user's checkout: none. Open questions for the user: which Codex model id to use for the standard tier. Gated commands awaiting approval: none.
+- Standing statements: the writer path is unverified live; one approval prompt per escalated command is an accepted risk; managed hooks still run in the outside reviewer (accepted risk).
