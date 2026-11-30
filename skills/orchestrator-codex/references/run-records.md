@@ -70,9 +70,9 @@ Cleanup, only after the terminal review closed and every worker's exit is confir
 3. A resumed session is a new Codex session, so before any launch it re-runs preflight items 1, 2, 4 and 5.
 4. Reconcile liveness first, for every unsettled workstream, review and check-runner (a `done` workstream whose worktree cleanup removed: only `git rev-parse <branch>` matching `head_sha`; a closed review: nothing):
    - `pause` set: idle (no message, restart or new worker) until the user lifts it; tell them.
-   - Exit confirmed (lifetime rules): a report counts only if it is that attempt's (`Attempt`, branch and worktree match `state.json`) and its head SHA equals `git rev-parse <branch>` (reviews: their `sha`). Save it and run `## Validating a report`, even when `head_sha` is set; mark it `done` or `failed`. A saved ASK (`asking`): answer it (`## On wake`), never as a lost worker. No report: workstreams, `<codex> exec resume <thread_id>` with the re-entry line and the Restart facts (`references/model-routing.md`); reviews, check-runners and spawned workers: a fresh one.
+   - Exit confirmed (lifetime rules): a report counts only if it is that attempt's (`Attempt`, branch and worktree match `state.json`) and its head SHA equals `git rev-parse <branch>` (reviews: their `sha`). Save it and run `## Validating a report`, even when `head_sha` is set; mark it `done` or `failed`. A saved ASK (`asking`): answer it (`## On wake`), never as a lost worker. No report: workstreams, a reply per `## Replies, resume and stop` (`references/native-mechanics.md`) with the Restart facts (`references/model-routing.md`); reviews, check-runners and spawned workers: a fresh one.
    - Exit unconfirmed: liveness unverifiable; never accept its report or check output. A review or check-runner: a fresh one in a new detached worktree at its `sha`.
    - Worktree gone: its Restart brief in a fresh worker. `pending` with no `handle`: start it normally.
 5. Re-ask every unanswered `pending_gates` item.
-6. Continue from `phase`, and never re-dispatch settled work: a `failed` one is retried only through `## Escalation` (`references/model-routing.md`).
+6. Continue from `phase`; never re-dispatch settled work: a `failed` one is retried only through `## Escalation` (`references/model-routing.md`).
 7. Log a `Mechanical` entry "resumed at <phase>" and write `state.json`.

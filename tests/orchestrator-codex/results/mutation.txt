@@ -145,7 +145,7 @@ KILLED records | skill/references/run-records.md | so is an earlier `<run>-prefl
 KILLED coordinator | skill/references/coordinator-checks.md | A fail-closed Start ASK: a fresh worker, new worktree.
 KILLED routing | skill/references/model-routing.md | Only `claude -p` omits its model
 KILLED routing | skill/references/model-routing.md | resolves its tier first
-KILLED skill_body | skill/SKILL.md | Record each launch (worker, command, exec session id) in `state.json` before the first poll.
+KILLED skill_body | skill/SKILL.md | Record each launch (worker, worktree, command, exec session id) in `state.json` before the first poll.
 KILLED skill_body | skill/SKILL.md | Every report also states that managed hooks still run in the outside reviewer (accepted risk).
 KILLED skill_body | skill/SKILL.md | headless writers via `<codex> exec resume`, spawned helpers via `followup_task`
 KILLED native | skill/references/native-mechanics.md | ~/.orchestrator-codex/worktrees/<repo-slug>/<run>-preflight-<n>

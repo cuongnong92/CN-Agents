@@ -86,7 +86,7 @@ Done when `{{run_dir}}/clarified-brief.md` has every section that reference list
 1. Write each brief from `references/worker-contracts.md` to `{{run_dir}}/briefs/<name>.md`. Trivial and small leads: `{{skills}}` only what the table says they run; `{{target}}` names skipped steps.
 2. Per writer, each a one-shot escalated approval with a `justification` naming the worker and path: `git worktree add` at the base SHA, `mkdir`, `codex exec`, with `-m`/effort (`references/model-routing.md`, `references/native-mechanics.md`).
 3. Large runs chain workstreams unless DAG mode's preconditions hold (`references/review-and-parallel.md`).
-4. After every launch, run `## Launch check` (`references/coordinator-checks.md`). Record each launch (worker, command, exec session id) in `state.json` before the first poll.
+4. After every launch: `## Launch check` (`references/coordinator-checks.md`). Record each launch (worker, worktree, command, exec session id) in `state.json` before the first poll.
 
 Done when every started worker's `handle` is in `state.json` and its launch confirmed.
 

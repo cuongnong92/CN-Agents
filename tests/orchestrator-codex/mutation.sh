@@ -181,7 +181,7 @@ REMOVE=(
   # in place above by the explicit-model pin.
   "routing|$REF/model-routing.md|Only \`claude -p\` omits its model"
   "routing|$REF/model-routing.md|resolves its tier first"
-  "skill_body|$SKILL_MD|Record each launch (worker, command, exec session id) in \`state.json\` before the first poll."
+  "skill_body|$SKILL_MD|Record each launch (worker, worktree, command, exec session id) in \`state.json\` before the first poll."
   "skill_body|$SKILL_MD|Every report also states that managed hooks still run in the outside reviewer (accepted risk)."
   "skill_body|$SKILL_MD|headless writers via \`<codex> exec resume\`, spawned helpers via \`followup_task\`"
   "native|$REF/native-mechanics.md|~/.orchestrator-codex/worktrees/<repo-slug>/<run>-preflight-<n>"

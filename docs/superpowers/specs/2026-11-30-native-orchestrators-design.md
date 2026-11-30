@@ -389,7 +389,7 @@ session in a worktree you create at its base."
   early-stopped one included, and every report carries two standing lines: the writer path is unverified live; one
   approval prompt per escalated command is an accepted risk. A separate sentence follows (ruled, wave-1 #2 managed hooks):
   every report also states that managed hooks still run in the outside reviewer (accepted risk). SKILL.md step 4
-  records each launch (worker, command, exec session id) in `state.json` before the first poll, at the point of use.
+  records each launch (worker, worktree, command, exec session id) in `state.json` before the first poll, at the point of use.
 - ASK routing (SKILL.md step 5): headless writers are answered via `<codex> exec resume`, spawned helpers via
   `followup_task`.
 

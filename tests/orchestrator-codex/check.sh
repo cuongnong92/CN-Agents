@@ -234,7 +234,7 @@ check_skill_body() {
            'references/native-mechanics.md' 'never acts as a coordinator' 'codex exec' \
            'Every run ends with this report, a blocked or early-stopped one included, and every report states: the writer path is unverified live; one approval prompt per escalated command is an accepted risk.' \
            'each a one-shot escalated approval with a `justification` naming the worker and path:' \
-           'Record each launch (worker, command, exec session id) in `state.json` before the first poll.' \
+           'Record each launch (worker, worktree, command, exec session id) in `state.json` before the first poll.' \
            'Every report also states that managed hooks still run in the outside reviewer (accepted risk).' \
            'headless writers via `<codex> exec resume`, spawned helpers via `followup_task`'; do
     grep -qF -- "$t" "$SKILL_MD" || fail skill_body "SKILL.md missing '$t'"

@@ -72,7 +72,7 @@ Restart, for a lost or stalled worker: write `{{run_dir}}/briefs/<name>-restart.
 
 Retry only after a confirmed exit (`references/run-records.md`).
 
-Every retry (tier-up, stall or restart) is a new worktree and a new `codex exec`, never a resume of the old one: `git worktree add -b <run>-<workstream>-retry<n> <wt> <last commit SHA>`, that SHA as `{{base_ref}}`, plus `-m`/effort per `## Roster`. Its brief: the original plus the Restart block or failure summary, as a new file.
+Every retry (tier-up, stall or restart) is a new worktree and a new `codex exec`, never a resume of the old one: `git worktree add -b <run>-<workstream>-retry<n> <wt> <last commit SHA>`, that SHA as `{{base_ref}}`, launched per `## Workers` (`references/native-mechanics.md`). Its brief: the original plus the Restart block or failure summary, as a new file.
 
 ## SDD inside a lead
 

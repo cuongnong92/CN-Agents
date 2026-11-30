@@ -32,7 +32,7 @@ Do this before acting on any DONE:
 6. Writing workers: you run `git -c safe.directory=<wt> -C <wt> --no-optional-locks status --porcelain`; it lists nothing but `.orchestrator-codex/` (lines that are only global-excludes noise are named as such, never dropped); log its output verbatim.
 7. No layer 3 on this branch (trivial and small runs, or an outside review `UNAVAILABLE`): re-run the brief's `Verify with:` at the head SHA in a check-runner in the worker's worktree before accepting; accept it only per `## Check-runner` (`references/native-mechanics.md`) and log the counts as run by the check-runner, never as coordinator-run.
 
-On any gap, send a writer back: write the missing items to `{{run_dir}}/briefs/<name>-fixup.md` and resume it with `<codex> exec resume`. Never fill them in yourself. An incomplete reviewer, challenger or lens report is never sent back: a fresh reviewer runs that review.
+On any gap, send a writer back: write the missing items to `{{run_dir}}/briefs/<name>-fixup.md` and resume it: `<codex> exec resume` (`references/native-mechanics.md`). Never fill them in yourself. An incomplete reviewer, challenger or lens report is never sent back: a fresh reviewer runs that review.
 
 Spawned workers: also the user-checkout porcelain comparison.
 
@@ -66,5 +66,5 @@ orchestrator-codex has no advisor (the user's decision), so you decide every Har
 A writer session ending with neither an ASK block nor a complete report (reviewers: a fresh reviewer; spawned reply-only workers: one `followup_task` asking for the DONE block, then a fresh worker):
 
 1. Read its state: `git log <branch>` from your checkout and the `safe.directory` porcelain, plus `.orchestrator-codex/report.md`, `ask.md` and `last.md` by path. Worktree gone: no follow-up; a fresh worker with its Restart brief.
-2. Send one follow-up, the in-place resume with `<codex> exec resume`: the re-entry line, the new `Attempt`, the Restart facts (`references/model-routing.md`) and exactly what is missing.
+2. Send one follow-up, the in-place `<codex> exec resume` (`references/native-mechanics.md`): the re-entry line, the new `Attempt`, the Restart facts (`references/model-routing.md`) and exactly what is missing.
 3. If that session also ends without either, apply the stall triggers: a Hard decision.
