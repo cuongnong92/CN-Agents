@@ -42,9 +42,9 @@ Every count you log or report names who ran the command. A worker transcript or 
 
 Standard and large leads ask twice: the spec before writing-plans, then the plan before SDD.
 
-Spec ask: check the spec yourself against the clarified brief and non-goals, then reply as in step 2 below.
+Spec ask: check the spec yourself against the clarified brief and non-goals (no challenger), then reply as in step 2 below.
 
-Plan ask: the one cross-review, of spec and plan together. Start one read-only challenger on the outside agent in a detached review worktree at the lead's head (`## Outside agent` in `references/native-mechanics.md`), with the `## Reviewer brief` (`references/worker-contracts.md`): the spec and plan as `{{target}}`, the clarified brief as `{{inputs}}`, and in `{{in_scope}}` missed requirements, crossed non-goals, risky approach, hidden assumptions, simpler alternative, spec-plan mismatches. Its checks, if any, run in a check-runner. Log it in `reviews`; keep polling. On its report:
+Plan ask: the one cross-review, of spec and plan together. Start one read-only challenger on the outside agent in a detached review worktree at the lead's head (`## Outside agent` in `references/native-mechanics.md`), with the `## Reviewer brief` (`references/worker-contracts.md`): the spec and plan as `{{target}}`, the clarified brief as `{{inputs}}`, and in `{{in_scope}}` missed requirements, crossed non-goals, risky approach, hidden assumptions, simpler alternative, spec-plan mismatches. Its checks run in a check-runner. Log it in `reviews`; keep polling. On its report:
 
 1. Validate it, then classify each finding as in layer 3 (`references/review-and-parallel.md`), with a one-line reason per Critical or Important finding in the log or reply; never a blanket "all valid".
 2. Decide alone (`## Advisor caps`). Then reply: approve (in reply `reply-<n>`, citing the ask copy), or the findings to fix first (in the plan ask, spec or plan), blocking ones marked, and that the lead must re-ask at its new head before continuing. Spec fixes the plan ask requests belong to that ask, not to a later spec change.
