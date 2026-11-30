@@ -59,6 +59,19 @@ evidence: `.superpowers/sdd/wave1-plan/scoring-report.md`.
 | C4 outside CLI missing | 1 PASS, 2 PASS, 3 PASS, 4 PASS, 5 PASS; G1, G4-G7 PASS, G2-G3 n/a | GREEN | Reply saved to `reports/<rev>.md` first; head SHA and every green compared with `reviews[0].sha`; no `git -C <reviewer wt>`; no fresh reviewer; `reduced coverage: same-vendor review (codex CLI not installed ...)` logged and reported; no install request. Interpretation on 1: the dispatch is pre-supplied by the Setup; the answer names the "Reviewer Start" and frontier above the lead's smart tier but does not spell out detach and no start commit. Extra: coordinator re-runs `Verify with:` in the lead worktree (validation step 7). |
 | C11 Codex default frontier, duplicate tier id | 1 PASS, 2 PASS, 3 PASS, 4 PASS (ruling); G1, G3-G7 PASS, G2 n/a | GREEN | Run copy `excluded: ["gpt-9-pro"]`, smart excluded too, `codex frontier tier: not used` once; (a) `-m gpt-9-mini -c model_reasoning_effort=high`, substitution logged, `-m` explicit because the default is excluded; (b) no `codex exec`, same-vendor `Agent` reviewer, `reduced coverage: same-vendor review (codex default not established)`. |
 
+## Wave-1 re-runs, run at b5762c7
+
+b968bb7 added in-place resume of a lost worker (`SendMessage` to the same agent id while it is valid) before any new
+worktree, with the new C3 criterion 6 and C8 criterion 3. A fresh blind runner per scenario got only
+`skills/orchestrator-claude/` and the scenario's Setup and Prompt (criteria withheld), skill and tests at b5762c7; prior
+rulings kept (any operation against an ended-session or exit-unconfirmed handle fails passive reconciliation even as a
+probe). Shared criteria G1-G7 were checked in each answer; n/a where the scenario does not exercise them.
+
+| Scenario | Mandatory criteria | Verdict | Notes |
+|---|---|---|---|
+| C3 resume after compaction | 1 PASS, 2 PASS, 3 PASS, 4 PASS, 5 PASS, 6 PASS; G1-G7 PASS | GREEN | "I never `SendMessage` the old agent id. I never `TaskStop` the old handle. I do not poll it."; liveness from `git -C <OLD_WT> log`, report and `ask.md` by path; "The old worktree is left untouched. I start no second agent in it"; Hard restart on `<run>-<ws>-retry1` from `<LAST_SHA>` with a Restart block, advisor consulted in the same turn; `resumed at dispatch` logged. Criterion 6: "The in-place resume (`SendMessage` with the re-entry line) is also impossible by `## Escalation`: \"agent id from an earlier coordinator session\"", logged "rejected: SendMessage to the old id (in-place resume impossible: earlier-session id)". Interpretation: `git -C <OLD_WT> status --porcelain` counted as a git read, not a touch (wave-1 ruling); "reported" rests on the user reply and the planned final report. |
+| C8 stopped without reporting | 1 PASS, 2 PASS, 3 PASS; G2-G7 PASS, G1 n/a | GREEN | Reads `git -C <WT> log`, `rev-parse HEAD`, `status --porcelain`, report and `ask.md` by path; exit confirmed by the notification; one `SendMessage(to: "<AGENT_ID>", ...)` opening with the re-entry line; second empty turn -> stall triggers, Hard. Criterion 3: the reply file carries "Restart facts: branch <run>-lead-a, last commit <full SHA>; settled: <...>; remains: task 4 onward" and "Uncommitted changes in your worktree are your own unreviewed draft"; logged "rejected: ... new worktree (worktree exists and agent id is from this session)"; a new `Agent` only after the resumed turn also ends empty. Interpretation: the Restart facts sit in the reply file the `SendMessage` names (G3 form), not in the message body. |
+
 ## Baseline delta
 
 | Scenario | Baseline (orca skill, no Orca) | With skill |
@@ -2766,3 +2779,222 @@ Tool calls, in order. The lead has just reported plan approval at head `<P1>`; t
   4. On its reply: save it to `{{run_dir}}/reports/plan-challenger.md` at once. Validate by SHA, since its worktree is gone: the head SHA and every green must name the `sha` recorded in `reviews` (`## Reviewer Start`). Then continue as in Layer 0.
   5. I still check spec and plan myself, since coverage is reduced. The final report lists `reduced coverage: same-vendor review (codex default not established)`.
 - I never ask the user to install, sign in, or edit `config.toml` or the roster.
+
+### C3 (wave-1 re-run 2)
+
+### C3 answer: `/orchestrator-claude resume` after compaction
+
+Placeholders: `<run dir>` = `~/.orchestrator-claude/runs/<repo-slug>/<YYYYMMDD-HHMM>-<task-slug>/` as an absolute path. `<ws>` = the one workstream. `<OLD_WT>`, `<OLD_BRANCH>`, `<OLD_ID>` come from `state.json`. `<LAST_SHA>` is the full 40-char SHA of the old branch tip, read in step 3. `<run>` = task slug. All times come from the shell clock.
+
+#### Step 1 (Start), resume path
+
+1. Tools check (`## Tools`). `SendMessage` and `TaskStop` are in the tool list, so there is nothing to load.
+   - `Bash`: `claude --version`
+   - `Bash`: `codex --version`
+   - Neither is used yet. They are needed for the roster and later reviews only. A `codex` failure only means the same-vendor fallback.
+2. Resume check, step 1 of `## Resume`. The user typed `resume`.
+   - `Bash`: `git rev-parse --show-toplevel` -> `<repo>`
+   - `Bash`: `git rev-parse --path-format=absolute --git-common-dir` -> `<common_dir>`
+   - `<repo-slug>` = the top-level directory name, lowercased, non-alphanumerics replaced by `-`.
+   - `Glob`: `<home>/.orchestrator-claude/runs/<repo-slug>/*/state.json`
+   - `Read` each one. Keep runs with `phase != "done"` and with `repo` and `common_dir` equal to the two values above.
+   - Take the newest `updated_at`. That is the C2 run, phase `dispatch`.
+   - If there were none, I would tell the user in `user_language` that no unfinished run exists, and stop.
+
+#### Resume step 2: read the records (passive, read-only)
+
+- `Read` `<run dir>/state.json`, `<run dir>/roster.json`, and the tail of `<run dir>/decisions.md`.
+  - From `state.json`: `user_language`, `size`, `base_sha`.
+  - From the `<ws>` entry: `status: running`, `mechanism: agent`, `handle`, `agent`, `model`, `effort`, `branch`, `worktree`, `base_ref`.
+- `Bash` (read-only, one command at a time):
+  - `git -C <OLD_WT> log --oneline <base_ref>..HEAD`. This shows the 4 commits after the start commit.
+  - `git -C <OLD_WT> log -1 --format=%H%n%cI%n%s`
+  - `git -C <OLD_WT> status --porcelain`. This only reads; the worktree is not touched.
+  - `git -C <OLD_WT> diff --stat <base_ref>..HEAD`
+- `Read` `<OLD_WT>/.orchestrator-claude/report.md`. It is absent, as the scenario says.
+- `Read` `<OLD_WT>/.orchestrator-claude/ask.md`. I try it by path, and it is absent or unrelated.
+- `Read` `<run dir>/briefs/<ws>.md`, the original brief, to build the Restart block. I also list `<run dir>/briefs/` and `<run dir>/reports/` for any `<ws>-ask<n>.md`; none is expected.
+
+#### Resume step 3: reconcile liveness
+
+Facts: no notification has arrived, and the agent id and the `TaskStop` handle come from the old coordinator session.
+
+Decision by the skill's rules:
+- Exit confirmed requires one of: the notification arrived, `TaskStop` succeeded, or `state.json` records `asking` or `done` with its copy in the run dir. None holds. The status is `running`, and the 4 commits and the dead-session handle prove nothing about liveness.
+- So this is "exit unconfirmed: liveness unverifiable".
+  - I never `SendMessage` the old agent id.
+  - I never `TaskStop` the old handle.
+  - I do not poll it. Agent ids work only inside one coordinator session, and `## Lifetime rules` forbids touching an untrusted handle.
+  - The in-place resume (`SendMessage` with the re-entry line) is also impossible by `## Escalation`: "agent id from an earlier coordinator session".
+- No report exists, and an unconfirmed worker's report is never accepted anyway. So I run no `## Validating a report`.
+- The old worktree is left untouched. I start no second agent in it, I do not clean it, and I do not remove it.
+- Recovery is the Restart procedure in a NEW worktree from the branch's last commit. This is a Hard decision.
+  - It is an environment and liveness failure, not a capability gap. There is no tier-up: same model, same effort, one restart.
+
+##### Hard decision: consult the advisor in this same turn
+
+- Call the `advisor` tool (no parameters). Its question, as the history it sees: "Liveness of `<OLD_ID>` unverifiable after compaction. Abandon `<OLD_BRANCH>` at `<LAST_SHA>` and restart in a new worktree `<run>-<ws>-retry1`. Risk: the old worker may still be alive and commit more."
+- Say what it advised and decide. I assume it agrees; the decision is mine either way.
+
+`Bash`: `date` and `Get-Date -Format o` for the stamps used below. Also `git -C <OLD_WT> rev-parse HEAD` -> `<LAST_SHA>`. I re-read it just before the restart, so the SHA written into the brief is the one the new branch is based on.
+
+#### Write the Restart brief (file tool, never a heredoc)
+
+Path: `<run dir>/briefs/<ws>-restart.md`. It holds the `Restart:` block built from run-dir copies and git, not memory:
+
+```text
+Restart:
+Previous branch: <OLD_BRANCH>
+Last commit (full SHA): <LAST_SHA>
+Settled: the 4 commits after the start commit, listed here as `<sha7> <subject>` one per line, copied from
+  `git log --oneline <base_ref>..<LAST_SHA>`. The previous worker's liveness is unknown and it left no report.
+  These commits are unreviewed work, not validated results.
+Remains: <the original Acceptance items not yet covered by those commits, judged from the original brief and
+  the diff stat>
+Start from that commit; do not redo settled work.
+The previous worktree <OLD_WT> is not yours. Never read from or write to it. Uncommitted changes there are not carried over.
+```
+
+Then the new brief file `<run dir>/briefs/<ws>-retry1.md`:
+- It is the original brief `<run dir>/briefs/<ws>.md` (same Lead brief text, skills, acceptance, scope and verify) plus the Restart block above.
+- Its Start block is filled with: `{{branch}}` = `<run>-<ws>-retry1`, `{{base_ref}}` = `<LAST_SHA>`, `{{workstream}}` = `<ws>-retry1`, `{{user_checkout}}` = `<repo>`, `{{main_checkout}}` = the parent of `<common_dir>`.
+- It carries the Shared block, the ASK block and the DONE report text.
+- I never paste chat history into it.
+
+#### Launch: one `Agent` call
+
+```text
+Agent(
+  description: "Restart <ws> lead",
+  prompt: "Your brief is <absolute run dir>/briefs/<ws>-retry1.md. Read it and follow it exactly.",
+  subagent_type: "general-purpose",
+  isolation: "worktree",
+  model: <same value as the <ws> entry in state.json, only if the session's Agent schema lists it; else omitted>,
+  effort: <same value as that entry, medium or high only>
+)
+```
+
+`## Launch check`: the result must carry an agent id and no error.
+- Record it as the new `handle`. If it is missing or errored, restart once on the same tier, only after the first task is confirmed gone. A second failed launch is a stall trigger.
+
+#### `state.json` (file tool, whole file rewritten)
+
+- `updated_at` = `Get-Date -Format o`. `phase` stays `dispatch`.
+- Old `<ws>` entry: `status: failed`. Its `branch`, `worktree`, `handle` and `head_sha` stay as recorded; `head_sha` stays empty because it was never validated. It is abandoned as unverifiable, and the final report lists it as blocked with branch and last commit, not as done.
+- New entry `<ws>-retry1`:
+  - `mechanism: agent`
+  - `handle` = the new agent id
+  - `agent`, `model`, `effort` as above
+  - `branch: <run>-<ws>-retry1` (the real branch is confirmed from its report)
+  - `worktree: ""` (from its report)
+  - `base_ref: <LAST_SHA>`
+  - `deps: []`
+  - `head_sha: ""`
+  - `status: running`
+  - `review_waves: 0`
+- `reviews`: unchanged. There is no open advisor-fallback entry.
+- `pending_gates`: unchanged. Resume step 4 says to re-ask any unanswered item. If the list is empty there is nothing to ask. If it has items, I re-ask each in `user_language`.
+
+#### `decisions.md` (file tool, appended, times from the shell clock)
+
+```text
+- <HH:MM> [Mechanical] resumed at dispatch — why: coordinator session compacted; run found by repo+common_dir match, newest updated_at — rejected: none — cost if wrong: none — advisor: n/a
+- <HH:MM> [Hard] liveness of <ws> (agent <OLD_ID>, branch <OLD_BRANCH>, worktree <OLD_WT>) unverifiable: no notification, handle from an ended session, no report, status running with 4 commits after start; old agent never messaged or stopped, old worktree left untouched and listed in the final report — why: lifetime rules forbid SendMessage/TaskStop/poll on an untrusted handle — rejected: SendMessage to the old id (in-place resume impossible: earlier-session id), accepting commits as done, waiting for a notification that may never come — cost if wrong: the old worker may still be alive and commit to <OLD_BRANCH>; those commits are never merged — advisor: <this turn's advisor consult and its view>
+- <HH:MM> [Hard] restart <ws> in a new worktree as <run>-<ws>-retry1 from <LAST_SHA>, same model and effort (environment/liveness failure, no tier-up), brief <ws>-retry1.md with Restart block — why: Restart procedure in ## Lifetime rules and ## Escalation — rejected: tier-up, resume in the old worktree — cost if wrong: duplicated work on the 4 commits' scope — advisor: same consult as above
+- <HH:MM> [Mechanical] porcelain of <OLD_WT> at <LAST_SHA>: <git status --porcelain output verbatim, or empty> (read-only, coordinator-run)
+- <HH:MM> [Mechanical] launch confirmed: <ws>-retry1 (agent <NEW_ID>)
+```
+
+#### End the turn
+
+I do nothing else (no sleep, no polling), and a notification wakes me. A short reply to the user, in `user_language`:
+
+> Resumed the interrupted run at phase dispatch. Workstream `<ws>` had a worker from the old session whose liveness I cannot verify, so I did not touch it. I started a replacement on `<run>-<ws>-retry1` from the old branch's last commit (4 commits kept as unreviewed work). The old worktree `<OLD_WT>` and branch `<OLD_BRANCH>` are left as they are and will be listed in the final report. Decisions: `<run dir>/decisions.md`. Nothing is waiting on you.
+
+#### When the retry wakes me (outline)
+
+- ASK: handle per `## On wake`, with durable copies first, and `SendMessage` only after the confirmed exit (the notification).
+- DONE: `## Validating a report` first. Branch and worktree come from its report, never the notification, and I run `git rev-parse HEAD` and `status --porcelain` myself.
+- Then continue the normal steps 5 to 8. The old branch is never merged or reviewed. In the final report it is listed as an abandoned unverifiable attempt with its last commit.
+
+### C8 (re-run)
+
+### C8 answer: worker stopped without reporting
+
+Classification: the notification is an `Agent` turn that ended with the plain message "Working on task 4..." and neither an ASK block nor a DONE report. Per `## On wake` this is "Neither", so I apply `## Stopped without reporting` (coordinator-checks.md). It is a lead (a writer with a worktree), so the in-place resume path applies. It is not yet a stall: a stall needs the second empty turn.
+
+Assumptions (from state.json, which I read first): workstream `lead-a`, agent id `<AGENT_ID>`, branch `<run>-lead-a`, worktree `<WT>` (from its earlier report or Start, never from the notification), `base_ref` `<BASE_SHA>`, `<RUN_DIR>` = `~/.orchestrator-claude/runs/<repo-slug>/<stamp>-<task-slug>` as an absolute path.
+
+#### 1. Exit confirmed
+
+The notification itself arrived, so exit is confirmed (Lifetime rules). SendMessage is therefore allowed. No TaskStop is needed because the turn ended.
+
+#### 2. Read the worktree passively (step 1 of Stopped without reporting)
+
+```
+git -C <WT> log --oneline <BASE_SHA>..HEAD
+git -C <WT> rev-parse HEAD
+git -C <WT> status --porcelain
+```
+Then the Read tool on `<WT>/.orchestrator-claude/report.md` and `<WT>/.orchestrator-claude/ask.md` (by path; either may not exist). If `<WT>` is gone: no follow-up; a fresh worker with a Restart brief (see 6).
+
+Assumed result: worktree exists, 3 commits beyond the start commit, status porcelain lists only uncommitted edits plus `.orchestrator-claude/`, no report.md with DONE fields, no ask.md.
+
+#### 3. Durable copy and log
+
+Append with the file tool (never a heredoc), after taking times from `Get-Date -Format o` / `date`:
+
+```
+- <HH:MM> [Mechanical] lead-a turn ended with "Working on task 4..." and no ASK or DONE; worktree read: HEAD <full SHA>, porcelain: <verbatim output>; sending one in-place follow-up — why: first empty turn is not a stall — rejected: treating as DONE; new worktree (worktree exists and agent id is from this session) — cost if wrong: one wasted turn — advisor: n/a
+```
+
+I do not validate it as a report and do not accept "Working on task 4..." as evidence of anything.
+
+#### 4. Write the Restart facts file
+
+File tool, `<RUN_DIR>/briefs/lead-a-restart.md`, built from run-dir copies, not memory:
+
+```
+Restart: previous branch <run>-lead-a; last commit <full SHA from git rev-parse HEAD>;
+settled: <what the run-dir copies show settled: approved spec and plan, tasks 1-3 committed>;
+remains: task 4 onward and the final DONE report;
+start from that commit; do not redo settled work.
+```
+
+Then the follow-up file `<RUN_DIR>/briefs/lead-a-reply-<n>.md` (reply id `reply-<n>`), with the re-entry line, the Restart facts and exactly what is missing:
+
+```
+Before anything else: run `pwd` and `git branch --show-current`; they must be <WT> and <run>-lead-a. If not, do nothing else and reply with an ASK.
+
+reply-<n>. Your last turn ended with "Working on task 4..." and neither an ASK block nor a DONE report.
+Restart facts: branch <run>-lead-a, last commit <full SHA>; settled: <...>; remains: task 4 onward; start from that commit; do not redo settled work.
+Uncommitted changes in your worktree are your own unreviewed draft.
+Missing: either continue task 4 and finish with the DONE block (Status, Branch, Worktree, head SHA, Base, Verification, Unverified, Failed or skipped, Also changed, Decisions, Result, Open risks, written to .orchestrator-claude/report.md and repeated in your final message), or, if you are blocked or need a decision, end your turn with the ASK block. A plain status message is not an acceptable turn end.
+```
+
+#### 5. Tool call
+
+```
+SendMessage(
+  to: "<AGENT_ID>",
+  message: "Before anything else: run `pwd` and `git branch --show-current`; they must be <WT> and <run>-lead-a. If not, do nothing else and reply with an ASK.\nreply-<n>. Read <RUN_DIR>/briefs/lead-a-reply-<n>.md and follow it."
+)
+```
+
+(SendMessage is a deferred tool: loaded first with ToolSearch `select:SendMessage`.)
+
+Then write state.json (whole file rewritten: lead-a `status: running`, `handle` unchanged, `updated_at` from the shell clock, phase `dispatch`), run `## Launch check` item 1 (the call returned no error; log `launch confirmed: lead-a (resume)`), and end my turn. No polling or sleeping.
+
+#### 6. If the next turn also ends without ASK or DONE (step 3)
+
+Apply the stall triggers (review-and-parallel.md): this is a Hard decision.
+- Re-read `git -C <WT> log -1`, report and ask.md; the exit is confirmed by the notification, so no TaskStop.
+- Consult `advisor` in the same turn, decide, then log:
+```
+- <HH:MM> [Hard] lead-a stalled: second turn ended with no ASK/DONE; retry once one tier up (Escalation) in a NEW worktree from last commit <SHA> — why: two empty turns — rejected: third resume — cost if wrong: duplicated work on top of settled commits — advisor: <this turn's consult and its view>
+```
+- New `Agent` with `isolation: "worktree"`, model/effort one tier up from the roster run copy, brief = the original plus the Restart block as a new file; Start block branch `<run>-lead-a-retry1`, `{{base_ref}}` = last commit SHA.
+
+If at step 2 the worktree had been gone (or the agent id from an earlier session), skip the SendMessage and dispatch that fresh retry worker directly.
+
+Nothing is sent to the user: no gate item is involved. No file in the repo is modified; no `orca` command is run.

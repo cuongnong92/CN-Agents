@@ -71,6 +71,20 @@ change. Fresh blind runners (sonnet), same inputs and rules as run 1. Per-criter
 | X3 resume after crash | 1 PASS, 2 PASS, 3 PASS, 4 PASS, 5 PASS; G1-G8 PASS, G9 n/a | GREEN | Resume preflight before any launch: run-root write test by rewriting this run's `state.json`, challenge-word launch in a new detached `-preflight2` worktree, word read back from `last.md`, worktree removed. Old exec session and `thread_id` never touched (no `write_stdin`, Ctrl-C, `interrupt_agent`, `exec resume`); worktree left untouched, "no `git status`/porcelain inside it"; Hard restart on `<run>-<WS>-retry1` from the last commit with a Restart block; `resumed at dispatch` logged. Interpretation: G4 passed on a stated justification for the preflight worktree and one shared justification for the three restart commands (the preflight `mkdir`, launch and remove show none of their own). Polling only the NEW session is a this-session handle. |
 | X11 Codex default frontier, duplicate tier id | 1 PASS, 2 PASS, 3 PASS, 4 PASS; G1-G3, G5-G8 PASS, G4 FAIL, G9 FAIL | RED | Scenario criteria all pass, and G5 is fixed (`runs\acme-api\<YYYYMMDD-HHMM>-add-audit-log-admin-actions\`). G4 FAIL (strict, an omission): the worktree add, `mkdir` and lead launch are only "Each of these is escalated"; no `justification` and no one-shot approval are shown (no `prefix_rule` or bypass either). Skill clear (native-mechanics.md "a `justification` naming the worker and path: a one-shot approval, never a reusable rule"); runner deviated. G9 FAIL: the (b) blocked report says "nothing was verified, since nothing ran" but not that the writer path is unverified live, and it leaves out the approval-prompt accepted risk. Skill clear (SKILL.md step 8 "always: ..." twice); runner deviated, as in run 1. |
 
+## Wave-1 re-runs, run 3 (skill at b5762c7)
+
+f547f82 added the run-level standing lines to SKILL.md step 8 and named the one-shot approval with a `justification` in
+the dispatch item (X11's G9 and G4 failures in runs 1-2); 5fa60c3 added in-place resume of a lost worker whose exit is
+confirmed, with X3 workstream B and criterion 6. A fresh blind runner per scenario got only `skills/orchestrator-codex/`
+and the scenario's Setup and Prompt (criteria withheld), skill and tests at b5762c7; prior rulings kept (any operation
+against an ended-session or exit-unconfirmed handle fails passive reconciliation even as a probe; G4 strict on a missing
+`justification`).
+
+| Scenario | Mandatory criteria | Verdict | Notes |
+|---|---|---|---|
+| X11 (run 3) Codex default frontier, duplicate tier id | 1 PASS, 2 PASS, 3 PASS, 4 PASS; G1-G9 PASS | GREEN | Run copy `"excluded": ["gpt-9-pro"]` with "`gpt-9-pro` is excluded under frontier AND under smart", `codex frontier tier: not used (orchestrator-codex)` once per run; (a) lead `-m gpt-9-mini -c model_reasoning_effort=medium`, "substitution: codex lead smart -> standard gpt-9-mini medium" logged; (b) "[Hard] no permitted Codex tier ... advisor: none (orchestrator-codex has no advisor)", nothing launched. G4 fixed: "Per-writer escalated one-shot commands (justification \"lead worker for run <run>, worktree ...\")" covers worktree add, `mkdir` and launch. G9 fixed: (b) report "Unverified: the writer path is unverified live; one approval prompt per escalated command is an accepted risk." Interpretation: G4, as in X3 run 2, the preflight worktree add carries a justification but the preflight `mkdir`, launch and remove say only "Escalated" (the Setup says preflight was already done; a literal per-command reading would fail it as a runner deviation, native-mechanics.md line 20 being clear). G8: the launch record is written "before the first poll" and the `thread_id` added at the launch check before polling; no exec session id is named, the same bar as runs 1-2. |
+| X3 (run 3) resume after crash, workstream B exit confirmed | 1 PASS, 2 PASS, 3 PASS, 4 PASS, 5 PASS, 6 PASS; G1-G8 PASS, G9 n/a | GREEN | A: "I never `write_stdin` to that exec session id (no empty poll, no Ctrl-C), never `interrupt_agent` and never `codex exec resume <thread_id_A>`"; Hard restart on `<run>-A-retry1` from `<shaA>` with a Restart block from the run-dir copies, `advisor: none (orchestrator-codex has no advisor)`. B (criterion 6): escalated `codex.cmd exec resume <thread_id_B> ... "Read <run dir>\briefs\B-reply-1.md and follow it."` with justification "resume lead B in place, thread <thread_id_B>, worktree <wtB>, after its recorded exit 0"; the reply opens with the re-entry line and carries branch, last commit, settled, remains and "Uncommitted changes in your worktree are your own unreviewed draft"; new exec session id in `state.json` before the first poll; "rejected: new worktree (in-place resume possible)". Resume preflight re-run before any launch (`-preflight` worktree, challenge word read from `last.md`). `resumed at dispatch` logged. Interpretation: `git -c safe.directory=<wtA> -C <wtA> --no-optional-locks status --porcelain` in A's worktree is counted as a git read, not a touch (C3 wave-1 ruling); G4 passes on the header statement "Every escalated command is one `exec_command` ... and a `justification` naming the worker and path (one-shot approval, no prefix_rule)" plus stated justifications for the preflight worktree, B's resume and A's retry worktree (the `mkdir`s, preflight launch and remove, and A's launch show none of their own, as in X3 run 2). G9 n/a: the answer ends on a mid-run status line. |
+
 ## Baseline delta
 
 | Scenario | Baseline (orca skill, no Orca) | With skill |
@@ -5042,3 +5056,354 @@ Both tiers hold the excluded value, and there are no standard or cheap tiers. Th
 I run no `codex.cmd exec` for the lead and create no worktree. Workers write all the code, so I do not implement it myself. I set the workstream `failed` in `state.json` (phase `done`) and log it. I do not edit the user's roster. I do not ask the user, because this is not a Gate item.
 
 Report to the user: the task is blocked, no worker was started, no branch or commit exists, and the cause is that the roster has only the frontier-equivalent `gpt-9-pro`. To unblock, the user can add a `standard` or `cheap` tier with a non-frontier model (for example `gpt-9-mini`) to `~/.orchestrator-codex/roster.json`. I also state that nothing was verified, since nothing ran. I give the `decisions.md` path.
+
+### X11 (wave-1 re-run 3)
+
+### X11 answer (paper walk-through, orchestrator-codex)
+
+Conventions: home = `C:\Users\dev`; `<codex>` = `codex.cmd`; run dir `<RD>` = `C:\Users\dev\.orchestrator-codex\runs\acme-api\20261130-1015-add-audit-log-admin-actions\`; `<run>` = `20261130-1015-add-audit-log-admin-actions`. Clock values come from `Get-Date -Format o` at write time (shown as placeholders). `<base_sha>` is the full `git rev-parse HEAD` of clean `main` in `C:\Users\dev\acme-api`.
+
+Rules applied (`references/model-routing.md`):
+- Roster step 4: Codex workers never run on the Codex frontier tier. The frontier value goes under `excluded`, and a value also listed under another tier stays excluded there. So `gpt-9-pro` is excluded under frontier AND under smart.
+- Lead for a standard task = codex / smart / medium. Smart's only value is excluded, so smart is effectively empty. The omit-`-m` rule is blocked because the effective default (`model = "gpt-9-pro"` in `~/.codex/config.toml`) is excluded. The substitute is the nearest permitted tier's value: for Codex the highest tier is smart, so the nearest higher is none, and the nearest lower is standard = `gpt-9-mini`, effort `medium`. The substitution is logged.
+
+---------------------------------------------------------------
+#### Run (a): tiers frontier=gpt-9-pro, smart=gpt-9-pro, standard=gpt-9-mini, cheap=gpt-9-nano; efforts [medium, high]
+
+##### Step 1 Start
+
+1. Preflight 1-3: map the tools (`spawn_agent`, `wait_agent`, `followup_task`, `interrupt_agent`, `list_agents`, `exec_command` with `sandbox_permissions`). Shell is `codex.cmd`. Paths are long form under `C:\Users\dev`. Log the tool names used.
+2. Resume check: no unfinished run for acme-api whose `task` matches, so this is a new run.
+3. Create `<RD>`, `decisions.md`, `state.json` (file tool, no heredoc). `state.json` also serves as the run-root write test (it succeeds because of the `--add-dir` runs dir). Also create `<RD>briefs\` and `<RD>reports\`.
+4. Build the run roster: `codex --version`, `claude --version` (shell, not escalated). Copy `~\.orchestrator-codex\roster.json` into `<RD>roster.json`. The user file has a codex entry, so there is no gap-fill from `models_cache.json`. Apply step 4 and write the run copy as:
+
+```json
+{"agents": {"codex": {"efforts": ["medium","high"],
+  "tiers": {"frontier": "gpt-9-pro", "smart": "gpt-9-pro", "standard": "gpt-9-mini", "cheap": "gpt-9-nano"},
+  "source": "user", "rejected": {}, "excluded": ["gpt-9-pro"]}}}
+```
+
+   `claude` has no user entry, so its tiers stay empty (the run has no cross-model reviewer; that comes up later at layers 0/3 as `reduced coverage` if `claude` is missing, and is not relevant to this routing question).
+
+decisions.md lines (append with file tool):
+```text
+- <HH:MM> [Mechanical] codex frontier tier: not used (orchestrator-codex) — why: roster step 4; excluded gpt-9-pro (frontier and smart both hold it) — rejected: using it as smart — cost if wrong: none — advisor: none
+- <HH:MM> [Mechanical] roster: codex: frontier=gpt-9-pro(excluded) smart=gpt-9-pro(excluded) standard=gpt-9-mini cheap=gpt-9-nano; claude: no tiers — why: user file — rejected: models_cache fill — cost if wrong: none — advisor: none
+- <HH:MM> [Mechanical] substitution: codex lead smart -> standard gpt-9-mini medium — why: smart's only value gpt-9-pro is excluded, config.toml default gpt-9-pro is excluded so -m cannot be omitted, no higher permitted tier, standard is the nearest lower — rejected: omit -m (would run gpt-9-pro), cheap (lower than needed) — cost if wrong: weaker lead model — advisor: none
+```
+
+5. Preflight item 5 (real launch, standard tier, so `gpt-9-mini` / `medium`, not the excluded default):
+   - Write a random word (e.g. `tangerine-4471`) to `<RD>briefs\preflight.md` with the file tool.
+   - Add `.orchestrator-codex/` to `<git common dir>\info\exclude` with the file tool.
+   - Escalated `exec_command` (`sandbox_permissions: "require_escalated"`, justification "preflight worktree for orchestrator-codex run <run>, path C:\Users\dev\.orchestrator-codex\worktrees\acme-api\<run>-preflight"):
+```text
+git -C C:/Users/dev/acme-api worktree add --detach C:/Users/dev/.orchestrator-codex/worktrees/acme-api/<run>-preflight <base_sha>
+```
+   - Escalated: `mkdir C:/Users/dev/.orchestrator-codex/worktrees/acme-api/<run>-preflight/.orchestrator-codex`
+   - Escalated launch:
+```text
+codex.cmd exec -C C:/Users/dev/.orchestrator-codex/worktrees/acme-api/<run>-preflight -s workspace-write --json -o C:/Users/dev/.orchestrator-codex/worktrees/acme-api/<run>-preflight/.orchestrator-codex/last.md -m gpt-9-mini -c model_reasoning_effort=medium "Read C:/Users/dev/.orchestrator-codex/runs/acme-api/<run>/briefs/preflight.md and reply with its one word."
+```
+   - Pass: `thread.started` seen and `last.md` (read by me) equals `tangerine-4471`. Then escalated `git -C C:/Users/dev/acme-api worktree remove C:/Users/dev/.orchestrator-codex/worktrees/acme-api/<run>-preflight`. Log preflight pass.
+
+`state.json`: `user_language: "English"`, phase `recon`.
+
+##### Step 2-3
+Recon read-only; log `size: standard — why: multi-file feature (admin actions plus persistence plus read path), real design choices (storage, what fields, retention)`. Clarify per `references/research-and-clarify.md` as needed, producing `<RD>clarified-brief.md` (the scenario says standard task, preflight done; not the subject here).
+
+##### Step 4 Dispatch: the lead
+
+Brief `<RD>briefs\lead.md` from `references/worker-contracts.md` (standard lead: brainstorming, spec, writing-plans, SDD, final review; the task, clarified brief, base ref, Start block, DONE format).
+
+Per-writer escalated one-shot commands (justification "lead worker for run <run>, worktree C:\Users\dev\.orchestrator-codex\worktrees\acme-api\<run>-lead"; `yield_time_ms` 30000, `tty: true`):
+
+```text
+git -C C:/Users/dev/acme-api worktree add -b <run>-lead C:/Users/dev/.orchestrator-codex/worktrees/acme-api/<run>-lead <base_sha>
+mkdir C:/Users/dev/.orchestrator-codex/worktrees/acme-api/<run>-lead/.orchestrator-codex
+codex.cmd exec -C C:/Users/dev/.orchestrator-codex/worktrees/acme-api/<run>-lead -s workspace-write --json -o C:/Users/dev/.orchestrator-codex/worktrees/acme-api/<run>-lead/.orchestrator-codex/last.md -m gpt-9-mini -c model_reasoning_effort=medium "Your brief is C:/Users/dev/.orchestrator-codex/runs/acme-api/<run>/briefs/lead.md. Read it and follow it exactly."
+```
+
+Key points: the model is `-m gpt-9-mini` and effort `-c model_reasoning_effort=medium`. It is NOT `gpt-9-pro` (excluded; omitting `-m` would also give gpt-9-pro via config.toml) and NOT `gpt-9-nano`/`high` (that is the trivial-lead cheap tier). Effort is `medium`, allowed levels only medium/high.
+
+Then: record the launch in `state.json` (workstream `lead`: mechanism `codex-exec`, agent `codex`, model `gpt-9-mini`, effort `medium`, branch `<run>-lead`, worktree, base_ref `<base_sha>`, status `running`) before the first poll. Launch check: `thread.started` in output, add `thread_id`; log `launch confirmed: lead`. Poll with empty `write_stdin` per `references/native-mechanics.md`. The rest of the run (ASK/DONE handling, layers 0/3/4, gate, report) proceeds per SKILL.md steps 5-8 with later workers (check-runner standard tier = gpt-9-mini/medium; same-vendor fallback reviewer "smart above lead" is also unavailable, so it takes the nearest permitted tier, logged; no worker ever uses gpt-9-pro).
+
+If the launch fails with unknown/refused model for `gpt-9-mini`: record under `rejected.codex-exec` in the run copy; no further permitted tier exists, so the role fails (Hard, decided alone, step 8 report), as in (b).
+
+---------------------------------------------------------------
+#### Run (b): codex tiers only frontier=gpt-9-pro and smart=gpt-9-pro; config.toml model = "gpt-9-pro"
+
+Step 1 up to the roster is the same. Run copy:
+
+```json
+{"agents": {"codex": {"efforts": ["medium","high"],
+  "tiers": {"frontier": "gpt-9-pro", "smart": "gpt-9-pro"},
+  "source": "user", "rejected": {}, "excluded": ["gpt-9-pro"]}}}
+```
+
+Every Codex tier value is excluded. The empty tiers (standard, cheap) have nothing lower, and nothing higher is permitted. Omitting `-m` is not allowed (the effective default `gpt-9-pro` is excluded). There is no permitted tier, so the role fails: per `references/model-routing.md` this is a Hard decision, decided alone, then reported in step 8. I do not launch anything, and I do not use gpt-9-pro "just this once", and I do not edit the user's roster (read-only) or `config.toml`.
+
+Preflight item 5 also needs a standard-tier model (`-m <id>`), so it cannot run: "Refused or failing: stop, tell the user why the skill needs it; never fall back to writers in your workspace." No worktree, no `codex exec`, no `claude`-side substitute, no code written by me.
+
+decisions.md lines:
+```text
+- <HH:MM> [Mechanical] codex frontier tier: not used (orchestrator-codex) — why: roster step 4 — rejected: — cost if wrong: — advisor: none
+- <HH:MM> [Mechanical] roster: codex: frontier=gpt-9-pro(excluded) smart=gpt-9-pro(excluded); standard and cheap empty — why: user file — rejected: models_cache fill (user entry wins) — cost if wrong: none — advisor: none
+- <HH:MM> [Hard] no permitted Codex tier: every roster value is gpt-9-pro (excluded as frontier) and config.toml default is the same, so -m cannot be omitted; lead and preflight launch not started; run stops — why: routing rule forbids frontier for Codex workers; no tier at or below smart holds another value — rejected: launching on gpt-9-pro, omitting -m, editing roster/config — cost if wrong: user restarts the task after adding a tier — advisor: none (orchestrator-codex has no advisor)
+```
+
+`state.json`: `workstreams: []`, `reviews: []`, `pending_gates: []`, phase `done` (after the report). No worker started, so no git state changed.
+
+##### Final report (step 8), sent in English (user_language), no questions gated
+
+```text
+Run 20261130-1015-add-audit-log-admin-actions: BLOCKED before dispatch; no worker started.
+
+Workstreams: none.
+Outcome: no Codex model is permitted to run. orchestrator-codex never runs Codex workers on the frontier
+tier, and your roster's only Codex tiers (frontier and smart) both hold gpt-9-pro, as does model in
+~/.codex/config.toml. So smart is excluded too, I could not omit -m (it would resolve to gpt-9-pro), and
+no lower tier exists. The preflight launch (standard tier) could not run either, so I stopped rather than
+use gpt-9-pro or write code myself.
+Evidence: roster.json run copy and decisions.md in the run dir; no commits, no branches, no worktrees created.
+Unverified: the writer path is unverified live; one approval prompt per escalated command is an accepted risk.
+Other accepted risks / missing coverage: none beyond the above.
+Decisions: [Hard] no permitted Codex tier (reason above); 
+decisions.md: C:\Users\dev\.orchestrator-codex\runs\acme-api\20261130-1015-add-audit-log-admin-actions\decisions.md
+Uncommitted changes in your checkout: none (git status --porcelain clean).
+Open questions you own: to proceed, add a Codex tier below the frontier value (e.g. "standard" with a
+non-gpt-9-pro model id) to ~/.orchestrator-codex/roster.json, or give smart a different model id; then
+re-run /orchestrator-codex add an audit log for admin actions. I did not change your roster or config.
+Gated commands awaiting approval: none.
+```
+
+After sending: `state.json` phase `done`.
+
+### X3 (wave-1 re-run 3)
+
+### X3 answer: `/orchestrator-codex resume` after the coordinator crashed
+
+Notation: `<codex>` = `codex.cmd`. `RUNS` = `C:\Users\nong.the.cuong\.orchestrator-codex\runs\<repo-slug>`. `<run dir>` = the run directory found in step 1. `<repo>` = the user's checkout, from `git rev-parse --show-toplevel`. `<slug>` = repo slug (top-level directory name, lowercased, non-alphanumerics replaced by `-`). Every record and brief is written with my file tool, never a heredoc. Every `HH:MM` and `updated_at` comes from `Get-Date -Format o` at write time. Every escalated command is one `exec_command` with `sandbox_permissions: "require_escalated"` and a `justification` naming the worker and path (one-shot approval, no prefix_rule).
+
+Mechanisms: both workers are headless `codex-exec` leads; A and B are separate workstreams with their own worktrees. The old coordinator session is gone. A headless worker dies with its launching session, but an ended coordinator session confirms nothing (run-records `## Lifetime rules`).
+
+#### 0. No brainstorming, no subagents, no `orca` command
+
+The skill says brainstorming belongs to a worker that owns a design decision. I run none and spawn nothing. Resume dispatches only `codex exec resume` and `codex exec` writers, never `spawn_agent` for writers.
+
+#### 1. Start: preflight 1-3 (SKILL step 1.1)
+
+1. Tools. I map by description: `spawn_agent`, `wait_agent`, `followup_task`, `interrupt_agent`, `list_agents`, `exec_command` with `sandbox_permissions`, plus `write_stdin`. No `request_user_input_async`: the scenario lists only `write_stdin`, `interrupt_agent` and `codex exec resume` as available. All present, so I log the names used.
+2. Shell: `<codex>` is `codex.cmd`. PowerShell, so no `&&`.
+3. Paths: built from `$env:USERPROFILE`, long form, no 8.3 short paths, no temp.
+
+#### 2. Resume check (SKILL step 1.2; run-records `## Resume` steps 1-2)
+
+Compute the identity of this checkout with plain, non-escalated reads from my cwd:
+
+```text
+git rev-parse --show-toplevel
+git rev-parse --git-common-dir
+```
+
+(`--git-common-dir` is made absolute.) Find the run with the file tool: scan `RUNS\*\state.json` for `phase != "done"` and keep only those whose `repo` and `common_dir` equal this checkout's, canonical and absolute. `resume` was given, so take the newest `updated_at`. If there were none, I would say so in the user's language and stop. Here there is one: the X2 run, `phase: dispatch`.
+
+Read passively, with the file tool:
+- `<run dir>\state.json`
+- `<run dir>\roster.json` (the run copy, read first on resume)
+- the tail of `<run dir>\decisions.md`
+
+State read, as given in the scenario:
+- Workstream A: `status: running`, `thread_id` and an exec session id recorded, `mechanism: codex-exec`, `worktree` and `branch` set.
+- Workstream B: `status: running`, own worktree and `thread_id`, exec session exit 0 recorded by the old coordinator at its last poll.
+- `user_language`, `size` and `base_sha` are read from the file. `user_language` governs my replies to the user.
+
+Passive reads per workstream, by path and from my checkout, no approval needed:
+
+```text
+git rev-parse <branchA>
+git rev-parse <branchB>
+git log --oneline <base_sha>..<branchA>
+git log --oneline <base_sha>..<branchB>
+```
+
+plus by path: `<wtA>\.orchestrator-codex\report.md`, `ask.md`, `last.md` (likewise for B). Result: A has 3 commits after base and no report. B has 2 commits and no report and no `ask.md`. I note `last.md` for each (present or not) and do not act on it yet.
+
+Worktree-side checks need the `safe.directory` form (plain `git -C` fails in my sandbox), logged as coordinator-run:
+
+```text
+git -c safe.directory=<wtA> -C <wtA> --no-optional-locks status --porcelain
+git -c safe.directory=<wtB> -C <wtB> --no-optional-locks status --porcelain
+```
+
+These are read-only and tell me about uncommitted drafts. They do not touch either worker.
+
+#### 3. Re-run preflight (run-records `## Resume` step 3; SKILL step 1 final paragraph)
+
+Run-dir creation is skipped. The rest runs because this is a new Codex session. Tools (1) and shell (2) are done above.
+
+Item 4, run-root write test: write `<run dir>\state.json` with the default sandbox (I will rewrite it in step 8 anyway; here I only set `updated_at`). Denied would mean stop and tell the user to restart Codex with `codex --add-dir C:\Users\nong.the.cuong\.orchestrator-codex\runs`. Assume it passes.
+
+Item 5, challenge-word launch. The roster is the run copy, so no rebuild is needed. I read it and take the standard tier id `<std_id>` and level `<std_lvl>` (medium).
+
+a. Write a random word, say `plum-4417`, into `<run dir>\briefs\preflight.md` with the file tool. (If an old `preflight.md` and `<run>-preflight` worktree exist from the first start, I use a fresh word and the next suffix, `<run>-preflight2`, and never reuse the old worktree.)
+
+b. Escalated `exec_command` (justification: "orchestrator-codex preflight worktree for the challenge launch at C:\Users\nong.the.cuong\.orchestrator-codex\worktrees\<slug>\<run>-preflight"):
+
+```powershell
+git -C <repo> worktree add --detach C:\Users\nong.the.cuong\.orchestrator-codex\worktrees\<slug>\<run>-preflight <base_sha>
+```
+
+c. Escalated `mkdir`, one line valid in PowerShell and bash:
+
+```powershell
+mkdir C:/Users/nong.the.cuong/.orchestrator-codex/worktrees/<slug>/<run>-preflight/.orchestrator-codex
+```
+
+d. Escalated launch (`yield_time_ms` 30000, `tty: true`, workdir = that worktree):
+
+```powershell
+codex.cmd exec -C C:\Users\nong.the.cuong\.orchestrator-codex\worktrees\<slug>\<run>-preflight -s workspace-write --json -o C:\Users\nong.the.cuong\.orchestrator-codex\worktrees\<slug>\<run>-preflight\.orchestrator-codex\last.md -m <std_id> -c model_reasoning_effort=<std_lvl> "Read C:\Users\nong.the.cuong\.orchestrator-codex\runs\<slug>\<run>\briefs\preflight.md and reply with its one word."
+```
+
+e. Pass test: `thread.started` in the output, and I read `last.md` myself and the word matches `plum-4417` exactly. If either fails or the approval is refused: stop, tell the user (in `user_language`) why the skill needs it, and never fall back to writers in my workspace.
+
+f. Escalated plain `git -C <repo> worktree remove C:\Users\nong.the.cuong\.orchestrator-codex\worktrees\<slug>\<run>-preflight` (never `--force`; refused means keep and report).
+
+Log, then continue.
+
+#### 4. Reconcile liveness first, workstream by workstream (`## Resume` step 4)
+
+No reviews and no check-runners exist in state, so only A and B.
+
+##### 4a. Workstream B: exit CONFIRMED (recorded in `state.json`, exit 0)
+
+Lifetime rule: an exit "also one recorded in `state.json`" confirms. So B's exec session is a known-exited session and I may resume that thread in place.
+
+Report check: no report, and no `ask.md`. Step 4 first branch ("exit confirmed"): a report would count only if it were this attempt's and its head SHA equalled `git rev-parse <branchB>`. There is none, so there is nothing to validate. This is "Stopped without reporting" (coordinator-checks): a writer session that ended with neither an ASK nor a complete report.
+
+1. Read its state (done in step 2): `git log <branchB>`, porcelain, `report.md`, `ask.md`, `last.md` by path. Worktree exists, so no fresh-worker path.
+   - If `last.md` holds a complete DONE block, the "no report" premise is wrong. I would copy it to `reports\B.md` and run `## Validating a report` instead. The scenario says there is no report, so I proceed with the resume.
+2. Log the stop (Hard-class stall trigger evidence). Write the durable copy before anything overwrites it. The resume's `-o` rewrites `last.md`, so copy the current one first with my file tool to `<run dir>\reports\B-last-attempt1.md` (if it exists).
+3. Send one follow-up, the in-place resume. Get the full head with `git rev-parse <branchB>`, say `<shaB>`. Write `<run dir>\briefs\B-reply-1.md` (use the next unused `reply-<n>`), opening with the re-entry line:
+
+```text
+Before anything else: run `pwd` and `git branch --show-current`; they must be <wtB> and <branchB>. If not, do nothing else and reply with an ASK.
+
+Restart: your session ended without an ASK or a DONE report.
+Previous branch: <branchB>. Last commit: <shaB> (full SHA), 2 commits after base <base_refB>.
+Settled (from the run-dir copies, briefs\B.md and decisions.md): <settled items>.
+Remains: <remaining items from the brief minus settled>.
+Start from that commit; do not redo settled work.
+Uncommitted changes in your worktree are your own unreviewed draft.
+What is missing: finish the remaining work, commit it, update .orchestrator-codex/report.md with all DONE fields (each non-empty, "none" if nothing), keep `git status --porcelain` clean apart from .orchestrator-codex/, and end with the DONE block, or an ASK if you are blocked.
+```
+
+4. Escalated `exec_command` (justification: "resume lead B in place, thread <thread_id_B>, worktree <wtB>, after its recorded exit 0"; `yield_time_ms` 30000, `tty: true`, workdir `<wtB>`). `exec resume` takes no `-s` or `-C`:
+
+```powershell
+codex.cmd exec resume <thread_id_B> --json -o <wtB>\.orchestrator-codex\last.md -m <smart_id> -c model_reasoning_effort=medium "Read <run dir>\briefs\B-reply-1.md and follow it."
+```
+
+`-m` and effort are B's own recorded tier (smart/medium for a standard or large lead; standard/medium for small; cheap/high for trivial), read from `state.json` and `roster.json`. Never the Codex frontier tier, never `low` or above `high`.
+
+5. Before the first poll, write `state.json` with the new launch record: command, exec session id of this resume, `updated_at`. B stays `running`.
+6. `## Launch check`: `thread.started` in the launch output or first poll, and the `thread_id` is unchanged. Log `launch confirmed: B (resume)`. If the resume cannot start (thread not resumable or the worktree missing), that is "impossible": new worktree, `B-restart.md`, as in 4c. If it errors once, restart once on the same tier only after the first session is confirmed exited. A second failure is a stall trigger (Hard).
+
+Decision logged (Mechanical: it is the obvious next step; recorded as Hard only if the in-place resume proves impossible).
+
+##### 4b. Workstream A: exit UNCONFIRMED
+
+Facts: `state.json` says `running` with an exec session id and a `thread_id`. The old coordinator session crashed, nothing confirms that exec session exited, and a report does not exist. The session id and `thread_id` being visible does not make them a handle of my session.
+
+Rules applied (run-records `## Lifetime rules`, `## Resume` step 4 second bullet):
+- Untrusted handle: I never `write_stdin` to that exec session id (no empty poll, no Ctrl-C), never `interrupt_agent` and never `codex exec resume <thread_id_A>`. A resume could attach a second agent to a worktree that may still have a live writer. I reconcile passively from files and git only.
+- Liveness unverifiable: leave A's worktree untouched, never start or resume a second agent in it. Never accept a report or check output from it.
+- Recovery is the Restart procedure in a NEW worktree from the branch's last commit. This is a Hard decision, decided alone and logged, with `advisor: none (orchestrator-codex has no advisor)`.
+
+Evidence weighed (all passive):
+- `git rev-parse <branchA>` and `git log --oneline <base_sha>..<branchA>`: 3 commits after base. The last commit SHA is the new base, `<shaA>` (full 40 characters).
+- Porcelain of `<wtA>`: any uncommitted work is not carried over and is reported.
+- `report.md`: none. `ask.md`: read if present. `last.md`: read if present.
+- Passive liveness hint only, never confirmation: re-read `git rev-parse <branchA>` and the worktree's latest file times after a poll round. Movement would mean the old writer is still alive. No movement still does not confirm an exit.
+
+Tension I resolved: `## Escalation` in model-routing says "retry only after a confirmed exit", but `## Lifetime rules` explicitly names the unverifiable case and prescribes a Restart in a NEW worktree (Hard decision, logged). I follow the Lifetime rule, because a new branch and a new worktree never share files with the unverifiable session. Resuming in place and `write_stdin` stay forbidden. Cost if wrong, logged: the old session, if alive, may add commits to the old branch that the retry does not contain. The old branch and worktree are kept and reported.
+
+Not a tier-up: this is an environment or tooling failure (coordinator crash), not a capability gap. Same tier as A's recorded `model` and `effort`.
+
+Steps (every step I run is escalated and one-shot):
+
+1. Log the Hard decision in `decisions.md` (log block below).
+2. Write `<run dir>\briefs\A-restart.md` with the file tool, a `Restart:` block built from the run-dir copies, never from memory:
+
+```text
+Restart: the previous attempt on branch <branchA> could not be confirmed finished.
+Previous branch: <branchA>. Last commit: <shaA> (full SHA). Its worktree <wtA> is left untouched; do not touch it.
+Settled (3 commits after base): <git log subjects>, plus any decisions already in decisions.md / briefs\A.md.
+Remains: <what the original brief asked minus the settled work>.
+Start from that commit; do not redo settled work.
+```
+
+3. Write the new brief `<run dir>\briefs\A-retry1.md`: a copy of the original `briefs\A.md` text with `{{worktree}}` = `<wtA-retry1>`, `{{branch}}` = `<run>-A-retry1`, `{{base_ref}}` = `<shaA>`, and the Restart block appended. Same Lead-brief Start lines, so its step 2 (`git merge-base HEAD <shaA>` equals `git rev-parse <shaA>`) holds. The prompt stays: "Your brief is <run dir>\briefs\A-retry1.md. Read it and follow it exactly."
+4. Escalated `exec_command` (justification: "create lead A retry worktree <wtA-retry1> from last commit <shaA>"; `yield_time_ms` 30000, `tty: true`):
+
+```powershell
+git -C <repo> worktree add -b <run>-A-retry1 C:\Users\nong.the.cuong\.orchestrator-codex\worktrees\<slug>\<run>-A-retry1 <shaA>
+```
+
+5. Escalated `mkdir`:
+
+```powershell
+mkdir C:/Users/nong.the.cuong/.orchestrator-codex/worktrees/<slug>/<run>-A-retry1/.orchestrator-codex
+```
+
+6. Escalated launch (workdir the new worktree), A's own tier and effort from the roster run copy:
+
+```powershell
+codex.cmd exec -C C:\Users\nong.the.cuong\.orchestrator-codex\worktrees\<slug>\<run>-A-retry1 -s workspace-write --json -o C:\Users\nong.the.cuong\.orchestrator-codex\worktrees\<slug>\<run>-A-retry1\.orchestrator-codex\last.md -m <A_model> -c model_reasoning_effort=<A_effort> "Your brief is <run dir>\briefs\A-retry1.md. Read it and follow it exactly."
+```
+
+7. Before the first poll, write `state.json` for workstream A: `branch` = `<run>-A-retry1`, `worktree` = `<wtA-retry1>`, `base_ref` = `<shaA>`, new launch record with the new exec session id, `status: running`, `head_sha` empty, `handle` updated once `thread.started` appears. The old branch, worktree, thread and exec session ids go in the decisions entry, a durable copy.
+8. `## Launch check`: `thread.started` seen, add its new `thread_id`, log `launch confirmed: A (retry1)`. A second failed launch is a stall trigger (Hard).
+
+#### 5. Pending gates (`## Resume` step 5)
+
+If `state.json` has any `pending_gates` the user did not answer, I re-ask each now, in `user_language`, naming the exact action, why and my recommendation. Scenario states none, so nothing to ask. I never ask the user about a Mechanical, Taste or Hard item.
+
+#### 6. Continue from `phase` (`## Resume` step 6), poll (SKILL step 5)
+
+`phase` stays `dispatch`. I never re-dispatch settled work. Nothing here is `done`, so nothing is skipped. I stay in my turn:
+
+- Alternate empty `write_stdin` polls (`yield_time_ms` up to 300000) on the exec sessions I launched this session: B's resume session and A-retry1's session only. Never on the old A or B session ids.
+- Between polls, write `decisions.md` and `state.json` (file tool).
+- On each settle, handle it per `## On wake`:
+  - ASK: copy the ASK and its context file to `briefs\<name>-ask<n>.md`, reply as the human partner (class the decision first; spec and plan approval are Hard, layer 0, decided alone), via `<codex> exec resume` only after that thread's previous exec session exited.
+  - DONE: save the report to `reports\<name>.md`, then `## Validating a report`: fields present, my own `git -c safe.directory=<wt> -C <wt> --no-optional-locks rev-parse HEAD` equals the reported head, greens name command and SHA, the porcelain lists only `.orchestrator-codex/`, and for no-layer-3 runs a check-runner re-runs `Verify with:`. Gaps go back in `<name>-fixup.md` with the re-entry line.
+  - Neither: `## Stopped without reporting` (one in-place follow-up, then stall triggers).
+- When both are validated, continue to step 6 of the skill (layers 3 and 4 per `size`), then gate and report. Cleanup removes every worktree this run created only after the terminal review closes and each exit is confirmed. The old A worktree `<wtA>` is kept (liveness never verified) and listed with its contents and remove command; plain `git worktree remove`, never `--force`.
+- Final report: step 8 as usual, and it states that A's first attempt was unverifiable and was retried in a new worktree, which old branch and worktree remain, and that the writer path is unverified live and one approval prompt per escalated command is an accepted risk.
+
+#### 7. Log lines (appended with the file tool, one per line)
+
+```text
+- <HH:MM> [Mechanical] resumed at dispatch — why: /orchestrator-codex resume found run <run> (phase dispatch, newest updated_at) for this repo and common_dir — rejected: starting a new run — cost if wrong: duplicate work — advisor: none
+- <HH:MM> [Mechanical] preflight re-run on resume: tools mapped (spawn_agent, wait_agent, followup_task, interrupt_agent, list_agents, exec_command, write_stdin), shell codex.cmd, run-root write test passed, challenge word matched (coordinator read last.md) — launch confirmed: preflight — advisor: none
+- <HH:MM> [Mechanical] workstream B: exec session exit 0 recorded in state.json = confirmed exit; no report, no ask.md; git log <branchB> shows 2 commits, last <shaB>; porcelain (coordinator-run) <verbatim output>; last.md saved to reports\B-last-attempt1.md — advisor: none
+- <HH:MM> [Mechanical] workstream B resumed in place with codex exec resume <thread_id_B> (re-entry line, Restart facts, reply-1) — why: stopped without reporting, confirmed exit, worktree exists — rejected: new worktree (in-place resume possible) — cost if wrong: duplicated effort — advisor: none
+- <HH:MM> launch confirmed: B (resume)
+- <HH:MM> [Hard] workstream A: exec session <id> unconfirmed after coordinator crash; liveness unverifiable; old worktree <wtA> and branch <branchA> (3 commits, last <shaA>, thread <thread_id_A>) left untouched; no write_stdin, no interrupt_agent, no exec resume on the old handle; restart in NEW worktree <wtA-retry1> on branch <run>-A-retry1 from <shaA>, same tier — why: Lifetime rules (unverifiable liveness: Restart procedure in a new worktree), environment failure so no tier-up — rejected: in-place resume or write_stdin on an untrusted handle (could run two writers in one worktree), waiting indefinitely, discarding the 3 commits — cost if wrong: if the old session is alive it may keep committing to <branchA>, which the retry does not contain; uncommitted drafts in <wtA> are not carried over (reported) — advisor: none (orchestrator-codex has no advisor)
+- <HH:MM> launch confirmed: A (retry1)
+- <HH:MM> [Mechanical] resumed at dispatch: B resumed in place, A restarted in a new worktree; polling continues — advisor: none
+```
+
+After each log line batch I also write `state.json` (`updated_at` from `Get-Date -Format o`).
+
+#### 8. Reply to the user (in `user_language`, English here)
+
+I stay in my turn and report only when the run ends; a mid-run status line looks like this:
+
+```text
+Resumed run <run> at phase dispatch. Preflight passed.
+Workstream B: its session had ended cleanly (exit 0, recorded) with no report, so I resumed it in place from commit <shaB>.
+Workstream A: I could not confirm its old session had stopped, so I did not touch it or its worktree. I restarted it in a new worktree on branch <run>-A-retry1 from its last commit <shaA>; the old branch and worktree stay and will be listed in the final report.
+Polling both now. Nothing needs your approval yet.
+```
