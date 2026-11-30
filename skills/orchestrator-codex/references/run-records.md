@@ -2,13 +2,13 @@
 
 ## Run directory
 
-`~/.orchestrator-codex/runs/<repo-slug>/<YYYYMMDD-HHMM>-<task-slug>/` (this is `{{run_dir}}` in the briefs, `<run dir>` elsewhere).
+`~/.orchestrator-codex/runs/<repo-slug>/<YYYYMMDD-HHMM>-<task-slug>/` (`{{run_dir}}` in the briefs, `<run dir>` elsewhere).
 
 - `<repo-slug>`: the repo's top-level directory name, lowercased, non-alphanumerics replaced by `-`.
 - `<task-slug>`: 3 to 6 English words from the request (translate a non-English one), same rule; it becomes branch names (`<run>`).
 - A directory that already exists gets `-2`, `-3`, ... appended; never reuse one.
 
-Contents: `decisions.md`, `state.json`, `briefs/` (everything sent), `reports/`, `docs-drafts/`, `frontier.md`, `clarified-brief.md` (`references/research-and-clarify.md`), `contract-base.txt` (DAG).
+Contents: `decisions.md`, `state.json`, `briefs/`, `reports/`, `docs-drafts/`, `frontier.md`, `clarified-brief.md` (`references/research-and-clarify.md`), `contract-base.txt` (DAG).
 
 Create the directory, `decisions.md`, `state.json` and `<run dir>/roster.json` at step 1 (Start), before any worker. Before the preflight launch, add `.orchestrator-codex/` to `<git common dir>/info/exclude` (file tool; denied: log it, and expect every plain remove refused). Write every run record and brief with your file-writing tool, never with a heredoc, a script fed by one, or an escalated command. Workers never write into the run dir.
 
@@ -19,7 +19,7 @@ One line per entry, appended in time order, in the template under `## Log` in SK
 - Mechanical entries are optional; Taste, Hard and Gate entries are required.
 - Hard entries log `advisor: none (orchestrator-codex has no advisor)` and the evidence weighed.
 - Gate entries record what was asked, when, how (`request_user_input_async` or end of turn), and the answer.
-- Also log: size class, preflight result, rejected reports, missing or reduced review coverage, accepted risks, stall triggers, user-checkout porcelain differences, and `finding -> verdict` per checked fix.
+- Also log: size class, preflight result, rejected reports, missing or reduced review coverage, accepted risks, stall triggers, user-checkout porcelain differences.
 
 ## state.json
 
@@ -49,7 +49,7 @@ Write after every dispatch and settle: each start, exit, ASK, report verdict, ea
 
 Gate answers: log the answer and clear the item from `pending_gates`; a mid-run answer keeps `phase`. You run an approved command only for run work (push, PR, merge, a worker's shared-state action); user-owned actions (install scripts, persisted rules or permissions, global config, credentials) go to the user as exact commands. `phase` becomes `done` only after the final report, with nothing pending.
 
-Cleanup, only after the terminal review closed and every worker's exit is confirmed: archive each worktree's declared artifacts (report, `last.md`) into `reports/`, then plain `git -C <user's checkout> worktree remove <wt>` (escalated) for each lead and integrator worktree (and any review worktree left) this run created, never `--force`; branches stay. Ignored run files do not block it. A refused (dirty) worktree is kept, logged, and listed in the final report with its contents and remove command.
+Cleanup, only after the terminal review closed and every worker's exit is confirmed: archive each worktree's declared artifacts (report, `last.md`) into `reports/`, then plain `git -C <user's checkout> worktree remove <wt>` (escalated; justification `<name>: worktree remove <wt>`) for each lead and integrator worktree (and any review worktree left) this run created, never `--force`; branches stay. Ignored run files do not block it. A refused (dirty) worktree is kept, logged, and listed in the final report with its contents and remove command; so is an earlier `<run>-preflight-*` one.
 
 ## Lifetime rules
 

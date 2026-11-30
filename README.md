@@ -302,7 +302,7 @@ When the Claude CLI is missing, refused, failing after one restart, or cannot be
 | The skill stops at the preflight launch | The escalated test launch was refused or failed. Approve it, or check that `codex exec` runs in your shell. |
 | Many approval prompts | Expected: one per escalated command, roughly 10-20 per standard run plus one `mkdir` per worktree. |
 | A gate question arrives late | Without `request_user_input_async`, it waits until the running headless workers settle. |
-| Workers run on a model you did not expect | The log says `model: inherit (no roster tiers)`. Add ids to `~/.orchestrator-codex/roster.json`. |
+| Workers run on a model you did not expect | A Codex worker never runs on a default: a role with no permitted Codex id stops (a Hard decision). Add ids to `~/.orchestrator-codex/roster.json`. `model: inherit (no roster tiers)` in the log applies only to outside `claude -p` workers, which then run on the Claude default. |
 
 ### Known risks: `orchestrator-claude` and `orchestrator-codex`
 

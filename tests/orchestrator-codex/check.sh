@@ -215,7 +215,8 @@ check_records() {
            'pause set or lifted' \
            'A saved ASK (`asking`): answer it (`## On wake`), never as a lost worker' \
            '(`Attempt`, branch and worktree match `state.json`)' \
-           '(status only with `--no-optional-locks`)'; do
+           '(status only with `--no-optional-locks`)' \
+           '(escalated; justification `<name>: worktree remove <wt>`)' 'so is an earlier `<run>-preflight-*` one'; do
     grep -qF -- "$t" "$f" || fail records "run-records.md missing '$t'"
   done
   # Finding 1's original defect must not come back: cleanup or phase done on a gate answer.
@@ -352,17 +353,35 @@ check_self_contained() {
   return 0
 }
 
-# No-advisor allowlist: orchestrator-codex has no advisor capability. After removing these whole statements (the
-# documented no-advisor statement, the log field, the `## Advisor caps` heading and references to it, and the
-# claude -p tool-list note), any line still mentioning "advisor" (any case) fails. Key it to STATEMENTS: a new
-# no-advisor statement or log field is added here deliberately; never loosen a pattern to a bare word.
-ADVISOR_OK='orchestrator-codex has no advisor
-advisor: none
+# No-advisor allowlist: orchestrator-codex has no advisor capability. Every line mentioning "advisor" (any case) must
+# equal, after trimming both ends, an approved WHOLE line listed under its file's `@<file>` header below (the
+# documented no-advisor statements, the log field, the `## Advisor caps` heading and references to it, the claude -p
+# tool-list note). Lines are compared whole, never stripped as substrings, so no new instruction can ride on an
+# approved phrase. Editing an approved line means updating it here deliberately; never loosen this to a pattern.
+ADVISOR_OK=$(cat <<'EOF_ADVISOR'
+@SKILL.md
+| Hard | Architecture, spec or plan approval, changing an approved spec or frozen contract, scope cuts, conflicting sources, a stall | Decide alone from the evidence; log why, what you weighed, `advisor: none (orchestrator-codex has no advisor)`. |
+orchestrator-codex has no advisor (`## Advisor caps` in `references/coordinator-checks.md`).
+- <HH:MM> [Mechanical|Taste|Hard|Gate] <decision> — why: <…> — rejected: <…> — cost if wrong: <…> — advisor: none
+@coordinator-checks.md
+2. Decide alone (`## Advisor caps`). Then reply: approve (in reply `reply-<n>`, citing the ask copy), or the findings to fix first (in the plan ask, spec or plan), blocking ones marked, and that the lead must re-ask at its new head before continuing. Spec fixes the plan ask requests belong to that ask, not to a later spec change.
+Re-check after "fix first": never let the lead proceed without that re-ask. You decide it alone, with no advisor and no new challenger, even after a redesign: read `git diff <old>..<new>` against each blocking finding, log `finding -> verdict` per finding, and log the approval as Hard. A self-reported fix table is a claim, not evidence. At most 2 fix rounds per ask; anything still open after that you rule yourself: name the fix, or approve with logged accepted risks.
 ## Advisor caps
-with no advisor and no new challenger
-(and a read-only advisor)'
+orchestrator-codex has no advisor (the user's decision), so you decide every Hard call alone from the evidence (reports, diffs, the clarified brief) and log `advisor: none (orchestrator-codex has no advisor)`; the plan-ask challenger and the layer-3 reviewers are the independent checks.
+@native-mechanics.md
+`--safe-mode` skips project hooks (probed). It cannot run git: for reviewers and lenses, save `git diff <base>..<head>` (wave 2: `<old>..<new>`; integration: its range) to `reports/<name>.diff` and name it in `{{inputs}}`. Its `Verify with:` check-runner in that worktree finishes before the reviewer launches. Save the JSON result's text to `reports/<name>.md`. It reports or uses any tool beyond Read, Grep, Glob (and a read-only advisor), or the CLI rejects the flags: `reduced coverage: same-vendor review (outside reviewer tools not restricted)`.
+@research-and-clarify.md
+A research or doc task logs `size: research` instead of a size class. Its final recommendation is a Hard decision, made alone from the evidence and logged `advisor: none (orchestrator-codex has no advisor)` before it goes into `clarified-brief.md`.
+- **Repo-bound judgment:** your own Hard call. orchestrator-codex has no advisor: decide alone from the read-only workers' evidence (file:line, command output), log the reasons and what you weighed, with `advisor: none (orchestrator-codex has no advisor)`.
+@review-and-parallel.md
+- valid trade-off (real, but the current choice is defensible): decide (Taste or Hard, alone; `## Advisor caps` in `references/coordinator-checks.md`); log it; fix only if reversed.
+@run-records.md
+- Hard entries log `advisor: none (orchestrator-codex has no advisor)` and the evidence weighed.
+EOF_ADVISOR
+)
 
-# Remove the approved sentences from each file, then fail on any remaining guarded term.
+# Remove the approved bypass and prefix_rule sentences, then fail on any remaining guarded term; every advisor mention
+# must be an approved whole line of its own file.
 check_safety() {
   local f="$SKILL_DIR/references/native-mechanics.md" t out
   [ -f "$f" ] || fail safety "native-mechanics.md missing"
@@ -371,7 +390,7 @@ check_safety() {
     grep -qF -- "$S_PREFIX" "$f" || fail safety "native-mechanics.md lacks the approved prefix_rule sentence"
   fi
   while IFS= read -r f; do
-    out=$(S1="$S_BYPASS" S2="$S_PREFIX" OK="$ADVISOR_OK" TERMS='--dangerously-skip-permissions
+    out=$(S1="$S_BYPASS" S2="$S_PREFIX" OK="$ADVISOR_OK" BASE="$(basename "$f")" TERMS='--dangerously-skip-permissions
 bypassPermissions
 --dangerously-bypass-approvals-and-sandbox
 danger-full-access
@@ -383,11 +402,17 @@ prefix_rule' perl -0777 -ne '
         # No-advisor amendment: these terms are forbidden anywhere, case-insensitive.
         my $lc = lc $_;
         for my $w ("advisor-fallback", "advisor fallback", "consult the advisor") { print "$w\n" if index($lc, $w) >= 0 }
-        # Advisor capability: strip the allowlisted statements line by line; any remaining mention fails.
+        # Advisor capability: each mentioning line, trimmed, must equal an approved whole line for this file.
+        my (%ok, $cur);
+        for my $ap (split /\n/, $ENV{OK}) {
+          $ap =~ s/^\s+|\s+$//g;
+          if ($ap =~ /^\@(\S+)$/) { $cur = $1; next }
+          $ok{"$cur\n$ap"} = 1 if defined $cur && length $ap;
+        }
         for my $ln (split /\n/, $_) {
-          my $x = $ln;
-          for my $ok (split /\n/, $ENV{OK}) { $x =~ s/\Q$ok\E//g }
-          if ($x =~ /advisor/i) { my $t = $ln; $t =~ s/^\s+//; print "advisor mention outside the no-advisor allowlist: " . substr($t, 0, 80) . "\n" }
+          my $t = $ln; $t =~ s/^\s+|\s+$//g;
+          next unless $t =~ /advisor/i;
+          print "advisor mention outside the no-advisor allowlist: " . substr($t, 0, 80) . "\n" unless $ok{"$ENV{BASE}\n$t"};
         }' "$f")
     while IFS= read -r t; do
       [ -n "$t" ] && fail safety "$(basename "$f") contains guarded term '$t' outside the approved sentences"

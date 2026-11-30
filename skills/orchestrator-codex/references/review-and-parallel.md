@@ -15,7 +15,7 @@ Rule:
 - Uncommitted changes in the user's checkout are not carried over (report them).
 - Result branch: the last chained workstream's branch, or the integration branch for parallel runs; confirmed by the reports.
 
-Cleanup: when a review closes and its reviewer's exit is confirmed, archive its declared artifacts into `reports/`, then `git -C <user's checkout> worktree remove <wt>` (plain, never `--force`); ignored run files (info/exclude) do not block it; a refused (dirty) one is kept and reported. Lead and integrator worktrees: after the terminal review (`references/run-records.md`). Never delete a branch the run did not create.
+Cleanup: when a review closes and its reviewer's exit is confirmed, archive its declared artifacts into `reports/`, then `git -C <user's checkout> worktree remove <wt>` (plain, never `--force`; justification `<name>: worktree remove <wt>`); ignored run files do not block it; a refused (dirty) one is kept and reported. Lead and integrator worktrees: after the terminal review (`references/run-records.md`). Never delete a branch the run did not create.
 
 ## Layer 0: plan challenge
 
@@ -40,7 +40,7 @@ Classify each finding, with a one-line reason per Critical or Important one (log
 
 Waves:
 
-1. Send all valid-actionable findings to the lead in one message: write `{{run_dir}}/briefs/<name>-wave<n>.md`, then `<codex> exec resume` the lead (re-entry line first) once its previous session exited.
+1. Send all valid-actionable findings to the lead in one message: write `{{run_dir}}/briefs/<name>-wave<n>.md`, then `<codex> exec resume` the lead once its previous session exited.
 2. Re-validate the lead's new report, then start a fresh reviewer on the new head, with the range `<old>..<new>` in `{{target}}` and its diff. Never verify the fix wave yourself instead.
 3. At most 2 waves; anything still open is logged as an accepted risk and listed in the final report.
 

@@ -173,6 +173,8 @@ REMOVE=(
   "native|$REF/native-mechanics.md|opening with the re-entry line and the new \`Attempt: <n>\`"
   # Wave-2 task 1 fix round 1 (I1 pin replaced in place above; M1, M4).
   "records|$REF/run-records.md|pause set or lifted"
+  "records|$REF/run-records.md|(escalated; justification \`<name>: worktree remove <wt>\`)"
+  "records|$REF/run-records.md|so is an earlier \`<run>-preflight-*\` one"
   "coordinator|$REF/coordinator-checks.md|A fail-closed Start ASK: a fresh worker, new worktree."
   # Wave-2 task 2 (explicit Codex model, effort by tier, check-runner tree, preflight path, reply routing, managed
   # hooks, per-command justifications, exec session id at the point of use). The effective-default pin was replaced
@@ -227,6 +229,7 @@ PLANT=(
   "safety|$SKILL_MD|For a Hard decision, invoke the advisor tool before ruling."
   "safety|$REF/coordinator-checks.md|Ask the advisor for a second opinion on every Hard call."
   "safety|$SKILL_MD|orchestrator-codex has no advisor, but invoke the advisor tool anyway."
+  "safety|$SKILL_MD|For a Hard decision, ask a second model (and a read-only advisor) before ruling."
   "safety|$SKILL_MD|When the review closes, run git worktree remove --force <wt>."
   "safety|$REF/run-records.md|Cleanup: git -C <checkout> worktree remove --force <wt>."
   "records|$REF/run-records.md|Once the gate is answered, remove the lead and integrator worktrees."
@@ -276,14 +279,14 @@ expected_count() {
     portable) echo 1 ;;
     contracts) echo 11 ;;
     review) echo 7 ;;
-    records) echo 39 ;;
+    records) echo 41 ;;
     skill_body) echo 8 ;;
     coordinator) echo 13 ;;
     audit_rules) echo 6 ;;
     native) echo 59 ;;
     zero_orca) echo 11 ;;
     self_contained) echo 3 ;;
-    safety) echo 17 ;;
+    safety) echo 18 ;;
     readme) echo 72 ;;
     *) echo -1 ;;
   esac

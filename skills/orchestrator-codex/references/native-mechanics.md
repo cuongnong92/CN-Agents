@@ -33,7 +33,7 @@ mkdir <wt>/.orchestrator-codex
 <codex> exec -C <wt> -s workspace-write --json -o <wt>/.orchestrator-codex/last.md -m <id> -c model_reasoning_effort=<lvl> "Your brief is <absolute brief path>. Read it and follow it exactly."
 ```
 
-  `<wt>` is `~/.orchestrator-codex/worktrees/<repo-slug>/<name>`, absolute. Same-vendor reviewers: `worktree add --detach <wt> <head_sha>`. A headless lead's own `spawn_agent` children inherit its worktree. Never spawn a writer: a child runs in your cwd and sandbox.
+  `<wt>` is `~/.orchestrator-codex/worktrees/<repo-slug>/<name>`, absolute. Same-vendor reviewers: `worktree add --detach <wt> <head_sha>` (justification `<name>: worktree add <wt>`). A headless lead's own `spawn_agent` children inherit its worktree. Never spawn a writer: a child runs in your cwd and sandbox.
 - Handle: launch record (with exec session id) per `## Lifetime rules` (`references/run-records.md`); never relaunch while the first launch's state is unknown.
 - Read-only workers that run no checks (specialist, research, ChatGPT delegate): `spawn_agent` with the brief line as `message`, `fork_turns: "none"`, `model`, `reasoning_effort`, and a `task_name` of lowercase letters, digits and underscores, unique per run (`<run>_<role>_<n>`). Finish is a reply only, saved to `reports/<name>.md`. A child runs in the user's checkout: compare `git status --porcelain` there before the spawn and after the reply, ignoring paths this run made; any other difference is logged verbatim, reported, and a Hard decision, not an automatic stop.
 - Start block: `references/worker-contracts.md` (no base switch; fails closed).
@@ -51,7 +51,7 @@ Before anything else: run `pwd` and `git branch --show-current`; they must be <w
 
 ## Waiting
 
-No wake exists, and a headless worker dies with its launching session: the coordinator never ends a turn while a headless worker runs. Poll exec sessions with an empty `write_stdin` (`yield_time_ms` up to 300000) and children with `wait_agent` (up to 3600000; short while exec sessions run), alternating, writing the log and `state.json` between polls. On exit, save `last.md` at once. No wrapper scripts or `sleep` loops.
+A headless worker dies with its launching session: the coordinator never ends a turn while a headless worker runs. Poll exec sessions with an empty `write_stdin` (`yield_time_ms` up to 300000) and children with `wait_agent` (up to 3600000; short while exec sessions run), alternating, writing the log and `state.json` between polls. On exit, save `last.md` at once. No wrapper scripts or `sleep` loops.
 
 Asking the user meanwhile: with `request_user_input_async`, ask and keep polling. Otherwise, or with no answer yet: park the item in `pending_gates`, tell the raising worker to park it, let every headless worker settle, write `state.json`, then end the turn with the question; resume workers with `<codex> exec resume` after the answer.
 
@@ -63,13 +63,13 @@ Tests run in a check-runner: a launch as in `## Workers` (justification `<name>:
 
 ## Outside agent
 
-Outside reviewers, challengers and lenses: escalated `claude -p` (justification `<name>: outside review <wt>; managed hooks still run`) with `workdir` = a detached review worktree at the reviewed SHA:
+Outside reviewers, challengers and lenses: escalated `claude -p` (justification `<name>: outside review <wt>; managed hooks still run`) with `workdir` = a detached review worktree at the reviewed SHA (justification `<name>: worktree add <wt>`):
 
 ```text
 claude -p --safe-mode --model <value> --effort <lvl> --tools "Read,Grep,Glob" --strict-mcp-config --disable-slash-commands --permission-mode dontAsk --allowedTools Read Grep Glob --output-format json "Your brief is <absolute brief path>. Read it and follow it exactly."
 ```
 
-`--safe-mode` skips project hooks (probed: design spec C13; tool set unchanged). It cannot run git: for reviewers and lenses, save `git diff <base>..<head>` (wave 2: `<old>..<new>`; integration: its range) to `reports/<name>.diff` and name it in `{{inputs}}`. Its `Verify with:` check-runner in that worktree finishes before the reviewer launches. Save the JSON result's text to `reports/<name>.md`. It reports or uses any tool beyond Read, Grep, Glob (and a read-only advisor), or the CLI rejects the flags: `reduced coverage: same-vendor review (outside reviewer tools not restricted)`.
+`--safe-mode` skips project hooks (probed). It cannot run git: for reviewers and lenses, save `git diff <base>..<head>` (wave 2: `<old>..<new>`; integration: its range) to `reports/<name>.diff` and name it in `{{inputs}}`. Its `Verify with:` check-runner in that worktree finishes before the reviewer launches. Save the JSON result's text to `reports/<name>.md`. It reports or uses any tool beyond Read, Grep, Glob (and a read-only advisor), or the CLI rejects the flags: `reduced coverage: same-vendor review (outside reviewer tools not restricted)`.
 
 ## Accepted risks
 

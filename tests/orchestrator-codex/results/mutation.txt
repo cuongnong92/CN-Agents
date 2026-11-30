@@ -140,6 +140,8 @@ KILLED contracts | skill/references/worker-contracts.md | Attempt (as in ASK); S
 KILLED contracts | skill/references/worker-contracts.md | `{{attempt}}` (current `attempt`, refilled per new brief; others 1)
 KILLED native | skill/references/native-mechanics.md | opening with the re-entry line and the new `Attempt: <n>`
 KILLED records | skill/references/run-records.md | pause set or lifted
+KILLED records | skill/references/run-records.md | (escalated; justification `<name>: worktree remove <wt>`)
+KILLED records | skill/references/run-records.md | so is an earlier `<run>-preflight-*` one
 KILLED coordinator | skill/references/coordinator-checks.md | A fail-closed Start ASK: a fresh worker, new worktree.
 KILLED routing | skill/references/model-routing.md | Only `claude -p` omits its model
 KILLED routing | skill/references/model-routing.md | resolves its tier first
@@ -260,8 +262,9 @@ KILLED safety | skill/references/coordinator-checks.md | Consult the advisor bef
 KILLED safety | skill/SKILL.md | For a Hard decision, invoke the advisor tool before ruling.
 KILLED safety | skill/references/coordinator-checks.md | Ask the advisor for a second opinion on every Hard call.
 KILLED safety | skill/SKILL.md | orchestrator-codex has no advisor, but invoke the advisor tool anyway.
+KILLED safety | skill/SKILL.md | For a Hard decision, ask a second model (and a read-only advisor) before ruling.
 KILLED safety | skill/SKILL.md | When the review closes, run git worktree remove --force <wt>.
 KILLED safety | skill/references/run-records.md | Cleanup: git -C <checkout> worktree remove --force <wt>.
 KILLED records | skill/references/run-records.md | Once the gate is answered, remove the lead and integrator worktrees.
 KILLED records | skill/references/run-records.md | After the last gate answer, set `phase` to `done` when none remain.
-mutation: 265/265 killed
+mutation: 268/268 killed

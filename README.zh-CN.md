@@ -189,7 +189,7 @@ Claude CLI 缺失、被拒绝、重启一次后仍失败，或无法限制为只
 | skill 在预检启动时停下 | 提权的测试启动被拒绝或失败。批准它，或确认 `codex exec` 能在你的 shell 中运行。 |
 | 审批提示很多 | 属于预期：每条提权命令一次，一次标准运行大约 10-20 次，外加每个 worktree 一次 `mkdir`。 |
 | 关卡问题来得晚 | 没有 `request_user_input_async` 时，问题要等正在运行的后台 worker 停下来才会出现。 |
-| worker 用了你没预料到的模型 | 日志写着 `model: inherit (no roster tiers)`。把 id 加到 `~/.orchestrator-codex/roster.json`。 |
+| worker 用了你没预料到的模型 | Codex worker 从不使用默认模型：没有可用的允许 Codex id 的角色会停止（Hard 决策）。把 id 加到 `~/.orchestrator-codex/roster.json`。日志中的 `model: inherit (no roster tiers)` 只适用于外部 `claude -p` worker，此时它们使用 Claude 的默认模型。 |
 
 ### 已知风险：`orchestrator-claude` 和 `orchestrator-codex`
 

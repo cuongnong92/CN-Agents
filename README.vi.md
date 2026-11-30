@@ -189,7 +189,7 @@ Khi thiếu Claude CLI, bị từ chối, lỗi sau một lần khởi động l
 | Skill dừng ở lần khởi động thử | Lần khởi động nâng quyền thử bị từ chối hoặc lỗi. Hãy phê duyệt, hoặc kiểm tra `codex exec` chạy được trong shell. |
 | Quá nhiều lần hỏi phê duyệt | Bình thường: mỗi lệnh nâng quyền một lần, khoảng 10-20 lần cho một lần chạy chuẩn, cộng một lần `mkdir` cho mỗi worktree. |
 | Câu hỏi cổng kiểm soát đến muộn | Khi không có `request_user_input_async`, câu hỏi chờ đến khi các worker chạy nền dừng hẳn. |
-| Worker chạy trên model bạn không ngờ | Log ghi `model: inherit (no roster tiers)`. Thêm id vào `~/.orchestrator-codex/roster.json`. |
+| Worker chạy trên model bạn không ngờ | Worker Codex không bao giờ chạy trên model mặc định: vai trò không có id Codex nào được phép sẽ dừng (quyết định Hard). Thêm id vào `~/.orchestrator-codex/roster.json`. `model: inherit (no roster tiers)` trong log chỉ áp dụng cho worker `claude -p` bên ngoài, khi đó chúng chạy trên model mặc định của Claude. |
 
 ### Rủi ro đã biết: `orchestrator-claude` và `orchestrator-codex`
 
