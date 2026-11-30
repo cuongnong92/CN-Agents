@@ -208,23 +208,54 @@ for rf in $READMES; do
 done
 [ "$INV_BAD" = 0 ] || exit 1
 
+fatal() { echo "FATAL: $1" >&2; exit 3; }
+
+# --skip may only name known check ids; a typo must not silently run nothing.
+if [ -n "$SKIP" ]; then
+  OLDIFS="$IFS"; IFS=','
+  for s in $SKIP; do
+    case " $IDS " in *" $s "*) ;; *) IFS="$OLDIFS"; echo "unknown --skip id: '$s' (known: $IDS)" >&2; exit 2 ;; esac
+  done
+  IFS="$OLDIFS"
+fi
+
 is_skipped() {
   local s
   case ",$SKIP," in *",$1,"*) return 0 ;; esac
   return 1
 }
 
+# Fail closed when the skips leave nothing to run: "0/0 killed" must never look like success.
+RUNNABLE=0
+for e in "${ALL[@]}"; do
+  r="${e#*|}"; id="${r%%|*}"
+  is_skipped "$id" || RUNNABLE=$((RUNNABLE + 1))
+done
+[ "$RUNNABLE" -gt 0 ] || { echo "no mutations selected: every id was skipped" >&2; exit 2; }
+
 [ -d "$SKILL_SRC" ] || { echo "BASELINE FAIL: $SKILL_SRC does not exist"; exit 1; }
 
-TMP="$(mktemp -d)"
+# Temp dir: fail closed if mktemp fails or the result is not a directory directly under the resolved temp root.
+# fresh_copy runs rm -rf, so nothing below may run with an empty or foreign $TMP.
+TMP_ROOT="$(cd "${TMPDIR:-/tmp}" 2>/dev/null && pwd -P)" || TMP_ROOT=""
+[ -n "$TMP_ROOT" ] && [ -d "$TMP_ROOT" ] && [ "$TMP_ROOT" != "/" ] || fatal "no usable temp root '${TMPDIR:-/tmp}'"
+TMP="$(mktemp -d "$TMP_ROOT/orch-mut.XXXXXX")" || fatal "mktemp -d failed"
+[ -n "$TMP" ] && [ -d "$TMP" ] || fatal "mktemp -d returned an empty or non-directory path '$TMP'"
+TMP="$(cd "$TMP" && pwd -P)" || fatal "cannot resolve '$TMP'"
+case "$TMP" in "$TMP_ROOT"/orch-mut.?*) ;; *) fatal "temp dir '$TMP' is not inside '$TMP_ROOT'" ;; esac
 trap 'rm -rf "$TMP"' EXIT
 W="$TMP/w"
 
+# Every step must succeed: a failed rm/mkdir/cp aborts the run instead of scoring a stale or partial copy.
 fresh_copy() {
-  rm -rf "$W"; mkdir -p "$W"
-  cp -R "$SKILL_SRC" "$W/skill"
+  case "$W" in "$TMP"/?*) ;; *) fatal "refusing to clean '$W' outside the temp dir" ;; esac
+  rm -rf "$W" || fatal "rm -rf '$W' failed"
+  mkdir -p "$W" || fatal "mkdir '$W' failed"
+  cp -R "$SKILL_SRC" "$W/skill" || fatal "copy of the skill failed"
   local rf
-  for rf in $READMES; do [ -f "$REPO_ROOT/$rf" ] && cp "$REPO_ROOT/$rf" "$W/$rf"; done
+  for rf in $READMES; do
+    if [ -f "$REPO_ROOT/$rf" ]; then cp "$REPO_ROOT/$rf" "$W/$rf" || fatal "copy of $rf failed"; fi
+  done
   return 0
 }
 
@@ -250,7 +281,7 @@ for e in "${ALL[@]}"; do
   fresh_copy
   target="$W/$file"
   if [ ! -f "$target" ]; then echo "NOOP $entry (file missing)"; BAD=1; continue; fi
-  cp "$target" "$TMP/before"
+  cp "$target" "$TMP/before" || fatal "cp to $TMP/before failed"
   if [ "$kind" = R ]; then
     S="$text" perl -0pi -e 's/\Q$ENV{S}\E//g' "$target"
   else
@@ -266,5 +297,6 @@ for e in "${ALL[@]}"; do
 done
 
 echo "mutation: $KILLED/$TOTAL killed"
+[ "$TOTAL" -gt 0 ] || { echo "no mutations ran" >&2; exit 2; }
 [ "$BAD" = 0 ] && [ "$KILLED" -eq "$TOTAL" ] || exit 1
 exit 0
