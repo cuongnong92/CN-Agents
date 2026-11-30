@@ -31,6 +31,12 @@ skill_files() {
   return 0
 }
 
+# Fail closed: a skill dir with no skill files must not pass a check that only iterates skill_files.
+require_skill_files() {
+  [ -n "$(skill_files)" ] || { fail "$1" "no skill files in $SKILL_DIR"; return 1; }
+  return 0
+}
+
 check_exists() {
   [ -f "$SKILL_MD" ] || fail exists "$SKILL_MD not found"
 }
@@ -72,6 +78,7 @@ check_links() {
 
 check_budget() {
   local f n max
+  require_skill_files budget || return
   while IFS= read -r f; do
     case "$f" in */SKILL.md) max=1300 ;; *) max=1200 ;; esac
     n=$(wc -w < "$f" | tr -d ' ')
@@ -81,6 +88,7 @@ check_budget() {
 
 check_english() {
   local f
+  require_skill_files english || return
   while IFS= read -r f; do
     perl -CSD -Mutf8 -ne 'exit 1 if /[ăâđêôơưạảấầẩẫậắằẳẵặẹẻẽếềểễệỉịọỏốồổỗộớờởỡợụủứừửữựỳỵỷỹ]/i' "$f" \
       || fail english "$(basename "$f") contains Vietnamese diacritics"
@@ -89,6 +97,7 @@ check_english() {
 
 check_no_heredoc() {
   local f
+  require_skill_files no_heredoc || return
   while IFS= read -r f; do
     perl -ne '$in=!$in if /^\s*```/; if($in && /<</){print "$.\n"; $bad=1} END{exit $bad?1:0}' "$f" >/dev/null \
       || fail no_heredoc "$(basename "$f") has << inside a fenced code block"
@@ -122,6 +131,7 @@ check_routing() {
 
 check_portable() {
   local f
+  require_skill_files portable || return
   # No vendor model ids outside the illustrative example line of model-routing.md.
   while IFS= read -r f; do
     perl -ne 'next if /^Example \(/; if(/\b(claude-(fable|opus|sonnet|haiku)-\d|gpt-\d)/){$bad=1} END{exit $bad?1:0}' "$f" \
@@ -192,6 +202,7 @@ check_skill_body() {
 
 check_readme_effort() {
   local f="$README_ROOT/README.md" p
+  [ -f "$SKILL_MD" ] || fail readme_effort "SKILL.md missing in $SKILL_DIR: no skill to document"
   [ -f "$f" ] || { fail readme_effort "README.md missing at $f"; return; }
   for p in 'only ever picks `medium` or `high`' 'Frontier models always run at `medium`'; do
     grep -qF -- "$p" "$f" || fail readme_effort "README.md missing '$p'"
@@ -257,6 +268,7 @@ check_native() {
 
 check_zero_orca() {
   local f t
+  require_skill_files zero_orca || return 0
   while IFS= read -r f; do
     grep -qi -- 'orca' "$f" && fail zero_orca "$(basename "$f") mentions orca"
     for t in 'orchestration skill' 'orchestration worker-' 'orchestration send' 'orchestration ask' 'worker-start' \
@@ -269,6 +281,7 @@ check_zero_orca() {
 
 check_self_contained() {
   local f t
+  require_skill_files self_contained || return 0
   while IFS= read -r f; do
     for t in 'skills/orchestrator-' '../' 'orchestrator-codex/references'; do
       grep -qF -- "$t" "$f" && fail self_contained "$(basename "$f") contains '$t'"
@@ -305,6 +318,7 @@ EOF_T
 
 check_readme() {
   local name f t m out line
+  [ -f "$SKILL_MD" ] || fail readme "SKILL.md missing in $SKILL_DIR: no skill to document"
   for name in README.md README.vi.md README.zh-CN.md; do
     f="$README_ROOT/$name"
     [ -f "$f" ] || { fail readme "$name missing at $f"; continue; }

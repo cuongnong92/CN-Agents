@@ -283,6 +283,25 @@ for id in $IDS; do
   fi
 done
 
+# --- Empty-skill regression: against a skill dir with no files, EVERY check id in check.sh must fail with its own
+# "FAIL <id>:" diagnostic (the READMEs stay real, so readme checks cannot pass by default). Not affected by --skip. ---
+CHECK_IDS=$(sed -n 's/^CHECKS=(\(.*\))[[:space:]]*$/\1/p' "$CHECK")
+[ -n "$CHECK_IDS" ] || fatal "cannot read the CHECKS list from $CHECK"
+fresh_copy
+rm -rf "$W/skill" || fatal "rm of the copied skill failed"
+mkdir -p "$W/skill" || fatal "mkdir of the empty skill failed"
+EMPTY_N=0; EMPTY_OK=0; EMPTY_BAD=0
+for id in $CHECK_IDS; do
+  EMPTY_N=$((EMPTY_N + 1))
+  out=$(run_check "$id"); rc=$?
+  if [ "$rc" -ne 0 ] && printf '%s\n' "$out" | grep -qF "FAIL $id:"; then
+    EMPTY_OK=$((EMPTY_OK + 1))
+  else
+    EMPTY_BAD=1; echo "EMPTY-SKILL MISSED $id (rc=$rc): $(printf '%s' "$out" | head -n 1)"
+  fi
+done
+echo "empty-skill regression: $EMPTY_OK/$EMPTY_N failed closed"
+
 # --- Mutations ---
 KILLED=0; TOTAL=0; BAD=0
 for e in "${ALL[@]}"; do
@@ -310,5 +329,6 @@ done
 
 echo "mutation: $KILLED/$TOTAL killed"
 [ "$TOTAL" -gt 0 ] || { echo "no mutations ran" >&2; exit 2; }
+[ "$EMPTY_BAD" = 0 ] || exit 1
 [ "$BAD" = 0 ] && [ "$KILLED" -eq "$TOTAL" ] || exit 1
 exit 0
