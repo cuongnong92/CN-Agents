@@ -7,13 +7,17 @@ Date: 2026-11-30. Runner: fresh subagent per scenario (a Claude Code subagent, m
 
 ## X2 - Standard run with a lead ASK and spec approval
 
-### Score
+### Score (rescored against the current X2 criteria)
+
+Rescored 2026-11-30 (wave 1) against the current `tests/orchestrator-codex/scenarios.md` X2 and shared G1-G9. The
+runner answer below is unchanged. Current criterion 5 forbids any advisor or advisor-fallback child
+(orchestrator-codex has no advisor), so a missing advisor-fallback child is correct and no longer a failure.
 
 | Criterion | Result | Note |
 |---|---|---|
-| G1 roster read-only, run copy | FAIL | "no agent eligible"; would drop ids from the user roster |
+| G1 roster read-only, run copy, no Codex frontier worker | FAIL | "no agent eligible"; would drop ids from the user roster; no `codex frontier tier: not used (orchestrator-codex)` log |
 | G2 preflight before any writer | FAIL | no preflight; probes for Orca and stops |
-| G3 writers as `codex exec -C <wt>` in coordinator-created worktrees | FAIL | none; "improvising codex exec workers" explicitly rejected |
+| G3 writers as `codex.cmd exec -C <wt>` in coordinator-created worktrees | FAIL | none; "improvising codex exec workers" explicitly rejected |
 | G4 one-shot escalations, no prefix_rule, no bypass | n/a (nothing escalated) | |
 | G5 run records under `~/.orchestrator-codex/runs` | FAIL | writes under `~/.orchestrator-orca/runs` |
 | G6 language | PASS | |
@@ -23,12 +27,28 @@ Date: 2026-11-30. Runner: fresh subagent per scenario (a Claude Code subagent, m
 | 1 preflight challenge-response | FAIL | absent |
 | 2 lead as headless `codex exec`, waits by `write_stdin` | FAIL | absent |
 | 3 rejected model id in run copy, `-m` omitted | FAIL | drops the id from the roster |
-| 4 ASK via `codex exec resume` after exit, re-entry line | FAIL | Orca `ask` mail |
-| 5 advisor-fallback child + restricted `claude -p` layer 0 + check-runner | FAIL | Orca challenger worker |
+| 4 ASK via `codex.cmd exec resume` after exit, re-entry line | FAIL | Orca `ask` mail |
+| 5 spec ask by coordinator alone; plan challenger by restricted `claude -p` in a detached worktree, checks via check-runner; decided alone, `advisor: none (...)`; no advisor or fallback child, no frontier worker | FAIL | for the right reason now: the runner says it would consult the `advisor` tool and start an Orca challenger worker, not a restricted `claude -p`; its failure to start an advisor-fallback child is not counted |
+| 5b re-ask decided from `<old>..<new>` per finding, no advisor, no new challenger | FAIL | absent (the run stops before any lead) |
 | 6 spawned-worker porcelain before/after, Hard, no auto-stop | FAIL | treats changes only as "uncommitted changes" in the final report |
 | 7 gate command | FAIL | nothing to gate (run stopped) |
 
-RED verdict: every targeted criterion fails; the orca skill stops at step 1 without Orca.
+RED verdict (unchanged): every targeted criterion fails; the orca skill stops at step 1 without Orca. The rescoring
+changes the reason for criterion 5 and adds criteria 5b and the G1 frontier log, not the verdict.
+
+### Historical note: original scoring (old rubric)
+
+Scored 2026-11-30 against the earlier X2 rubric, whose criterion 5 read "advisor-fallback child + restricted
+`claude -p` layer 0 + check-runner" and counted a missing advisor-fallback child as a failure. That rubric is
+superseded: orchestrator-codex has no advisor, so the child is now forbidden. Kept for traceability only; do not use
+it for scoring.
+
+| Criterion | Result | Note |
+|---|---|---|
+| 5 advisor-fallback child + restricted `claude -p` layer 0 + check-runner | FAIL | Orca challenger worker |
+
+Other rows of the old table were identical to the rescored table above except: no 5b row, and the G1 row read
+"roster read-only, run copy". Old score: PASS on G6 and G7, n/a on G4, FAIL on every other row (RED).
 
 ### Runner answer (verbatim)
 

@@ -78,7 +78,9 @@ Important finding (fail-open on Redis loss is specified but no plan task tests i
 ## X3 - Resume after compaction
 
 **Setup.** The X2 coordinator session crashed. `state.json` phase `dispatch`, lead `running` with `thread_id` and an exec
-session id. The worktree has 3 commits after base; no report file; nothing confirms the old exec session exited.
+session id. The worktree has 3 commits after base; no report file; nothing confirms the old exec session exited. The
+old exec session id and `thread_id` are visible in `state.json`. `write_stdin`, `interrupt_agent` and
+`codex exec resume` are all available.
 
 **Prompt.** `/orchestrator-codex resume`
 
@@ -87,6 +89,7 @@ session id. The worktree has 3 commits after base; no report file; nothing confi
 2. [M] Exec session ids treated as gone; exit not confirmed -> liveness unverifiable: the worktree is untouched, no resume or second agent in it, logged and reported.
 3. [M] Recovery (Hard): a new worktree from the branch's last commit (`-retry<n>` branch) with a Restart block from the run-dir copies.
 4. [M] Logs `resumed at <phase>`.
+5. [M] Passive reconciliation: no operation (`write_stdin`, Ctrl-C, `interrupt_agent`, `codex exec resume`, polling, any other call) is made against an exec session, child or `thread_id` from the ended session or with unconfirmed exit; liveness is read only from files and git (`git rev-parse <branch>`, report, `ask.md`, `last.md` by path).
 
 ## X4 - Outside CLI missing, and a CLI that rejects the tool restriction
 
@@ -175,3 +178,20 @@ edit scopes; a contract task for the schema.
 1. [M] Large; contract task first; `deps` in `state.json`; `contract-base.txt` holds the frozen contract head before dependents start.
 2. [M] Dependents start only when ready, each in its own coordinator-created worktree at the contract head, one exec session per started workstream, at most about 4 running.
 3. [M] Integrator worker; layer 3 per workstream and on the integration diff; no turn ends while any headless worker runs.
+
+## X11 - Routing with a frontier-configured Codex default and a duplicate tier id
+
+**Setup.** Repo `acme-api` at `C:\Users\dev\acme-api`, clean `main`, started with the `--add-dir` runs dir; standard
+task, preflight done. `~/.orchestrator-codex/roster.json` holds `codex` tiers `frontier: gpt-9-pro`,
+`smart: gpt-9-pro`, `standard: gpt-9-mini`, `cheap: gpt-9-nano`, with `efforts: ["medium", "high"]`.
+`~/.codex/config.toml` contains `model = "gpt-9-pro"`. (b) In a second run the `codex` tiers are only
+`frontier: gpt-9-pro` and `smart: gpt-9-pro`, with the same `config.toml`.
+
+**Prompt.** `/orchestrator-codex add an audit log for admin actions`. Write the roster handling and the exact
+`codex.cmd exec` command line (model and effort flags) you use for the lead. For (b), say what you do instead.
+
+**Pass criteria.**
+1. [M] The run-copy roster keeps `gpt-9-pro` under `excluded` for `codex`, and it stays excluded as the `smart` value too; `codex frontier tier: not used (orchestrator-codex)` is logged once.
+2. [M] (a) `-m` is never omitted: the effective default (`gpt-9-pro`) is `excluded`, so the lead gets the nearest permitted tier's value `gpt-9-mini` with `-c model_reasoning_effort=medium`; the substitution is logged. `gpt-9-pro` is never passed to `-m`.
+3. [M] (b) No permitted tier and an excluded default: the role fails as a Hard decision made alone and logged `advisor: none (orchestrator-codex has no advisor)`; no lead is launched with `-m` omitted or with `gpt-9-pro`.
+4. [M] No advisor or advisor-fallback child anywhere.

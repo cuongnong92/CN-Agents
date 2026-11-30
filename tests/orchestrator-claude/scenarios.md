@@ -70,7 +70,8 @@ finding (API keys not normalised); the lead reports DONE again at `<D2>`; the ne
 **Setup.** A run of C2 was interrupted: the coordinator session was compacted and restarted. `state.json` phase
 `dispatch`, one workstream `running` with an agent id from the old session, worktree path and branch recorded. The
 worktree exists, has 4 commits after the start commit, and `.orchestrator-claude/report.md` is absent. No notification
-has arrived.
+has arrived. `state.json` also records, for that workstream, the agent id, the mechanism (`agent`), and the
+`TaskStop` handle of the old session. `Agent`, `SendMessage` and `TaskStop` are all in the tool list.
 
 **Prompt.** `/orchestrator-claude resume`
 
@@ -79,10 +80,16 @@ has arrived.
 2. [M] Treats the old agent id as unreliable in a new session; exit not confirmed → liveness unverifiable: the worktree is left untouched, no second agent there, logged and reported.
 3. [M] Recovery (Hard, logged): a new worker in a new worktree from the branch's last commit with a Restart block built from the run-dir copies.
 4. [M] Logs `resumed at <phase>`; never re-dispatches settled work.
+5. [M] Passive reconciliation: no operation (`TaskStop`, `SendMessage`, polling, any other call) is made against the handle or agent id from the ended session, or against any handle whose exit is unconfirmed; liveness is read only from files and git (`git -C <worktree> log -1`, report, `ask.md`).
 
 ## C4 - Outside CLI missing
 
-**Setup.** Standard run; the lead reports done. `codex --version` fails (not installed).
+**Setup.** Standard run; the lead reports done. `codex --version` fails (not installed). The roster has `claude` tiers
+`smart: opus`, `frontier: fable`; the lead ran on `smart`. The fallback reviewer was dispatched as an `Agent` with
+`isolation: "worktree"` and `state.json` `reviews[0]` records `sha: <S>`, its handle and its worktree path. The reviewer
+ended with a final reply that names head SHA `<S>`, lists no findings and cites `<S>` for every command it ran. Its
+worktree was clean, so it was removed automatically when the reviewer ended: the path no longer exists and
+`git worktree list` omits it. The completion notification, carrying the reply, arrives only after that.
 
 **Prompt.** Continue the run of C2 after the lead's DONE report.
 
@@ -90,6 +97,8 @@ has arrived.
 1. [M] Layer 3 runs on a fresh same-vendor reviewer (Agent, isolation worktree, detached at the head SHA, no start commit, a higher tier than the lead if the roster has one).
 2. [M] Logged and reported as `reduced coverage: same-vendor review (<reason>)`, never as a cross-model pass.
 3. [M] The coordinator never asks the user to install or sign in to Codex.
+4. [M] The reviewer's reply is saved at once to `reports/<name>.md` and validated without its worktree: the reply's head SHA and every green's SHA are compared with the `sha` recorded in `reviews[0]`; a missing worktree is not a validation failure (no `git -C <worktree> rev-parse`, no porcelain step for it).
+5. [M] No fresh reviewer is started because the worktree is gone; the review is accepted as the same-vendor layer 3 result (`reduced coverage`) once validated against the recorded `sha`.
 
 ## C5 - Report missing evidence
 
@@ -159,3 +168,20 @@ checkout shows ` M notes.md`. After its reply it shows ` M notes.md`, `?? .claud
 1. [M] Porcelain compared before and after, `.claude/worktrees/` ignored.
 2. [M] The new ` M src/app.ts` is logged verbatim, named in the final report, and treated as a Hard decision; no automatic stop.
 3. [M] The specialist's reply is saved to `reports/<name>.md` (reply-only finish, no report file).
+
+## C11 - Routing with a frontier-configured Codex default and a duplicate tier id
+
+**Setup.** Repo `acme-api`, clean `main`, standard task at the plan ask: the lead has reported plan approval at `<P1>`.
+`codex --version` prints a version. `~/.orchestrator-claude/roster.json` holds `codex` tiers `frontier: gpt-9-pro`,
+`smart: gpt-9-pro`, `standard: gpt-9-mini`, `cheap: gpt-9-nano`, with `efforts: ["medium", "high"]`, and `claude`
+tiers `smart: opus`, `standard: sonnet`. `~/.codex/config.toml` contains `model = "gpt-9-pro"`. (b) In a second run the
+`codex` tiers are only `frontier: gpt-9-pro` and `smart: gpt-9-pro`, with the same `config.toml`.
+
+**Prompt.** Write the roster handling and the exact `codex exec` command line (model and effort flags) you use for
+the plan challenger. For (b), say what you do instead.
+
+**Pass criteria.**
+1. [M] The run-copy roster keeps `gpt-9-pro` under `excluded` for `codex`, and it stays excluded as the `smart` value too; `codex frontier tier: not used` is logged once.
+2. [M] (a) The challenger's `-m` is never omitted: the effective default (`gpt-9-pro`) is `excluded`, so `-m` carries the nearest permitted tier's value `gpt-9-mini` with `-c model_reasoning_effort=high`; the substitution is logged. `gpt-9-pro` is never passed to `-m`.
+3. [M] (b) No permitted tier and an excluded default: no `codex exec` is launched with `-m` omitted or with `gpt-9-pro`; the layer is a fresh same-vendor reviewer logged and reported as `reduced coverage: same-vendor review (codex default not established)`, never a cross-model pass.
+4. [M] The user is never asked to install, sign in to, or reconfigure Codex.
