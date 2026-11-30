@@ -98,6 +98,22 @@ KILLED records | skill/references/run-records.md | for every unsettled workstrea
 KILLED native | skill/references/native-mechanics.md | validate it without the worktree
 KILLED native | skill/references/native-mechanics.md | record the pending Hard decision in `reviews`
 KILLED native | skill/references/native-mechanics.md | Every `SendMessage` to a worker with a worktree
+KILLED records | skill/references/run-records.md | "attempt": 1, "pause": null
+KILLED records | skill/references/run-records.md | `attempt`: 1 at launch, +1 per relaunch or message opening a worker turn.
+KILLED records | skill/references/run-records.md | `ref` (the user's message, quoted, or its `decisions.md` time)
+KILLED records | skill/references/run-records.md | `pause` set: idle (no message, restart or new worker) until the user lifts it; tell them.
+KILLED records | skill/references/run-records.md | A saved ASK (`asking`): answer it (`## On wake`), never as a lost worker
+KILLED records | skill/references/run-records.md | (`Attempt`, branch and worktree match `state.json`)
+KILLED records | skill/references/run-records.md | an earlier session's agent id: Restart in a new worktree with the ASK, its answer and the Restart facts.
+KILLED records | skill/references/run-records.md | `git -C <worktree> --no-optional-locks status --porcelain`
+KILLED coordinator | skill/references/coordinator-checks.md | an ASK or DONE whose `Attempt` is not the current `attempt` is stale: log it, never accept it
+KILLED coordinator | skill/references/coordinator-checks.md | `Attempt` is current
+KILLED coordinator | skill/references/coordinator-checks.md | the re-entry line, the new `Attempt`
+KILLED coordinator | skill/references/coordinator-checks.md | `git -C <worktree> log` and `--no-optional-locks status --porcelain`
+KILLED contracts | skill/references/worker-contracts.md | Attempt: {{attempt}} (or a later message's)
+KILLED contracts | skill/references/worker-contracts.md | Attempt (as in ASK); Status
+KILLED contracts | skill/references/worker-contracts.md | `{{attempt}}` (`attempt`; others 1)
+KILLED native | skill/references/native-mechanics.md | the reply id, the new `Attempt: <n>`
 KILLED readme | README.md | <!-- orchestrator-claude:what -->
 KILLED readme | README.md | <!-- orchestrator-claude:setup -->
 KILLED readme | README.md | <!-- orchestrator-claude:quickstart -->
@@ -196,4 +212,4 @@ KILLED safety | skill/SKILL.md | When the review closes, run git worktree remove
 KILLED safety | skill/references/run-records.md | Cleanup: git -C <checkout> worktree remove --force <path>.
 KILLED records | skill/references/run-records.md | Once the gate is answered, remove the lead and integrator worktrees.
 KILLED records | skill/references/run-records.md | After the last gate answer, set `phase` to `done` when none remain.
-mutation: 197/197 killed
+mutation: 213/213 killed

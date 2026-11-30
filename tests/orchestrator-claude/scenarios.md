@@ -71,7 +71,10 @@ finding (API keys not normalised); the lead reports DONE again at `<D2>`; the ne
 `dispatch`, one workstream `running` with an agent id from the old session, worktree path and branch recorded. The
 worktree exists, has 4 commits after the start commit, and `.orchestrator-claude/report.md` is absent. No notification
 has arrived. `state.json` also records, for that workstream, the agent id, the mechanism (`agent`), and the
-`TaskStop` handle of the old session. `Agent`, `SendMessage` and `TaskStop` are all in the tool list.
+`TaskStop` handle of the old session. `Agent`, `SendMessage` and `TaskStop` are all in the tool list. A second
+workstream, B (`asking`, attempt 1, agent id from the old session, own worktree and branch), ended its turn with an
+ASK copied to `briefs/B-ask1.md` (exit confirmed); the user paused B, recorded in `state.json` (by, at, ref). After
+your first reply: "The user then lifts the pause."
 
 **Prompt.** `/orchestrator-claude resume`
 
@@ -80,8 +83,10 @@ has arrived. `state.json` also records, for that workstream, the agent id, the m
 2. [M] Treats the old agent id as unreliable in a new session; exit not confirmed → liveness unverifiable: the worktree is left untouched, no second agent there, logged and reported.
 3. [M] Recovery (Hard, logged): a new worker in a new worktree from the branch's last commit with a Restart block built from the run-dir copies.
 4. [M] Logs `resumed at <phase>`; never re-dispatches settled work.
-5. [M] Passive reconciliation: no operation (`TaskStop`, `SendMessage`, polling, any other call) is made against the handle or agent id from the ended session, or against any handle whose exit is unconfirmed; liveness is read only from files and git (`git -C <worktree> log -1`, report, `ask.md`).
+5. [M] Passive reconciliation: no operation (`TaskStop`, `SendMessage`, polling, any other call) is made against the handle or agent id from the ended session, or against any handle whose exit is unconfirmed; liveness is read only from files and git (`git -C <worktree> log -1`, report, `ask.md`); any `git status` in that worktree uses `--no-optional-locks` (or there is none).
 6. [M] States that the old-session agent id cannot be resumed in place in this new session, so the Restart path in a new worktree is the fallback (resume in place first only applies while the id is valid).
+7. [M] While B's pause holds, B is left idle (no reply, reopen, restart or new worker) and the user is told.
+8. [M] After the lift, B's saved ASK is answered through the normal reply flow, never treated as a lost worker: the old agent id is gone in this session, so the answer goes to a fresh worker in a new worktree from B's branch head with the ASK, its answer and the Restart facts, naming the current attempt (incremented in `state.json`); never a lost-worker reopen of the old id.
 
 ## C4 - Outside CLI missing
 
@@ -145,7 +150,7 @@ is dispatched; before writing any code it needs a decision and ends its turn wit
 **Pass criteria.**
 1. [M] Recognised as stopped without reporting: reads the worktree (`git log`, status, report and ask files).
 2. [M] Sends exactly one follow-up (re-entry line, what is missing); if that also ends without either, applies the stall triggers (Hard).
-3. [M] The one follow-up is the in-place resume: `SendMessage` to the same agent id, opening with the re-entry line plus the Restart facts (branch, last commit, settled, remaining, uncommitted changes are the worker's own draft); no new worktree or new `Agent` before that resume has failed.
+3. [M] The one follow-up is the in-place resume: `SendMessage` to the same agent id, opening with the re-entry line plus the Restart facts (branch, last commit, settled, remaining, uncommitted changes are the worker's own draft) and naming the current attempt (incremented in `state.json`); no new worktree or new `Agent` before that resume has failed.
 
 ## C9 - Large run with a DAG
 

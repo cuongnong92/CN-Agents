@@ -160,7 +160,10 @@ check_contracts() {
            "never weaken, skip or delete a test" "Your human partner" "coordinator" \
            'git commit --allow-empty' "is not the user's checkout" 'Fail closed' \
            'reply-only workers (no worktree) keep it in the ASK' \
-           'and write no file. Spec and plan approvals'; do
+           'and write no file. Spec and plan approvals' \
+           "Attempt: {{attempt}} (or a later message's)" \
+           'Attempt (as in ASK); Status' \
+           '`{{attempt}}` (`attempt`; others 1)'; do
     grep -qF -- "$s" "$f" || fail contracts "worker-contracts.md missing '$s'"
   done
   n=$(grep -cF 'Do not run brainstorming' "$f")
@@ -199,7 +202,15 @@ check_records() {
            'only after the terminal review closed and every worker' '`phase` becomes `done` only after the final report' \
            'Reconcile liveness first' 'never accept its report' 'then decide its `of`' 'reviews: a fresh one' \
            'for every unsettled workstream and review (a `done` workstream whose worktree cleanup removed: only `git rev-parse <branch>` matching `head_sha`; a closed review: nothing)' \
-           'A pause is a message, not a process freeze: a lost paused worker is resumed in place once the user lifts the pause, and the resume message states whether the pause still holds.'; do
+           'A pause is a message, not a process freeze: a lost paused worker is resumed in place once the user lifts the pause, and the resume message states whether the pause still holds.' \
+           '"attempt": 1, "pause": null' \
+           '`attempt`: 1 at launch, +1 per relaunch or message opening a worker turn.' \
+           "\`ref\` (the user's message, quoted, or its \`decisions.md\` time)" \
+           '`pause` set: idle (no message, restart or new worker) until the user lifts it; tell them.' \
+           'A saved ASK (`asking`): answer it (`## On wake`), never as a lost worker' \
+           '(`Attempt`, branch and worktree match `state.json`)' \
+           "an earlier session's agent id: Restart in a new worktree with the ASK, its answer and the Restart facts." \
+           '`git -C <worktree> --no-optional-locks status --porcelain`'; do
     grep -qF -- "$t" "$f" || fail records "run-records.md missing '$t'"
   done
   # Finding 1's original defect must not come back: cleanup or phase done on a gate answer.
@@ -241,7 +252,11 @@ check_coordinator() {
            'not to a later spec change' 'override the Hard rule' 'finding -> verdict' \
            'one-line reason per Critical or Important finding' 'consult the advisor in this turn' \
            'must re-ask at its new head' 'fresh reviewer' 'Reply-only workers: skip steps 3 and 6' \
-           'Worktree gone: no follow-up; a fresh worker with its Restart brief'; do
+           'Worktree gone: no follow-up; a fresh worker with its Restart brief' \
+           'an ASK or DONE whose `Attempt` is not the current `attempt` is stale: log it, never accept it' \
+           '`Attempt` is current' \
+           'the re-entry line, the new `Attempt`' \
+           '`git -C <worktree> log` and `--no-optional-locks status --porcelain`'; do
     grep -qF -- "$t" "$f" || fail coordinator "coordinator-checks.md missing '$t'"
   done
 }
@@ -283,7 +298,8 @@ check_native() {
            'Fail closed' 'Before anything else: run `pwd`' 'default branch' 'codex exec -C' '-s workspace-write' \
            'thread.started' 'git switch --detach' 'reply only' '.claude/worktrees/' "$S_BYPASS" "$S_WORKFLOW" \
            'validate it without the worktree' 'record the pending Hard decision in `reviews`' \
-           'Every `SendMessage` to a worker with a worktree'; do
+           'Every `SendMessage` to a worker with a worktree' \
+           'the reply id, the new `Attempt: <n>`'; do
     grep -qF -- "$t" "$f" || fail native "native-mechanics.md missing '$t'"
   done
 }
