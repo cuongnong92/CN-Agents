@@ -59,8 +59,8 @@ Every `<HH:MM>` and `updated_at` comes from the shell clock at write time (`date
 1. Preflight items 1-3 (`## Start preflight` in `references/native-mechanics.md`).
 2. Resume check: step 1 of `## Resume` in `references/run-records.md`, with or without `resume`. With `resume` and no unfinished run, say so and stop.
 3. New run: create the run dir, `decisions.md` and `state.json` per `references/run-records.md`; this is the run-root write test. Denied: stop per preflight item 4.
-4. Preflight item 5 (escalated launch, challenge word). Failing: stop and say why.
-5. Build the run copy of the roster per `## Roster` in `references/model-routing.md`.
+4. Build the run copy of the roster per `## Roster` in `references/model-routing.md`.
+5. Preflight item 5 (escalated launch, challenge word). Failing: stop and say why.
 
 Done when `state.json` has `user_language` (or "resumed at <phase>" is logged), preflight passed and the roster is logged.
 
@@ -94,7 +94,7 @@ Done when every started worker's `handle` is in `state.json` and its launch conf
 
 ### 5. Poll and handle
 
-Stay in your turn, polling. Handle each settle per `## On wake` (`references/coordinator-checks.md`): **ASK** (reply as its human partner with `codex exec resume`; plan approval runs layer 0), **gate item** (ask now or park; `pending_gates`; the worker parks only that item), **DONE** (validate first), **neither**, or a **stall** (Hard). Write `state.json` after each.
+Stay in your turn, polling. Handle each settle per `## On wake` (`references/coordinator-checks.md`): **ASK** (reply as its human partner with `<codex> exec resume`; plan approval runs layer 0), **gate item** (ask now or park; `pending_gates`; the worker parks only that item), **DONE** (validate first), **neither**, or a **stall** (Hard). Write `state.json` after each.
 
 Done when each settle is answered or its report validated.
 

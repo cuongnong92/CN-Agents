@@ -40,7 +40,7 @@ Classify each finding, with a one-line reason per Critical or Important one (log
 
 Waves:
 
-1. Send all valid-actionable findings to the lead in one message: write `{{run_dir}}/briefs/<name>-wave<n>.md`, then `codex exec resume` the lead (re-entry line first) once its previous session exited.
+1. Send all valid-actionable findings to the lead in one message: write `{{run_dir}}/briefs/<name>-wave<n>.md`, then `<codex> exec resume` the lead (re-entry line first) once its previous session exited.
 2. Re-validate the lead's new report, then start a fresh reviewer on the new head, with the range `<old>..<new>` in `{{target}}` and its diff. Never verify the fix wave yourself instead.
 3. At most 2 waves; anything still open is logged as an accepted risk and listed in the final report.
 
