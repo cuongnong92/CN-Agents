@@ -147,7 +147,7 @@ Khi thiếu Codex CLI, chưa đăng nhập, hoặc nó lỗi sau một lần kh�
 - **Kiểm tra lúc khởi đầu:** trước mọi việc, skill chạy thử một lần khởi động nâng quyền thật (một `codex exec` không làm gì trong worktree tạm) và dừng nếu bị từ chối hoặc lỗi.
 - **Phê duyệt:** mỗi lệnh nâng quyền là một lần hỏi phê duyệt, khoảng 10-20 lần cho một lần chạy chuẩn, cộng một lần `mkdir` cho mỗi worktree, không có quy tắc dùng lại.
 - **Reviewer ngoài (tùy chọn):** CLI `claude`, đã cài và đăng nhập.
-- **Model:** `~/.orchestrator-codex/roster.json` chứa model id theo agent và bậc; coordinator chỉ đọc, không bao giờ ghi. Khi không có bậc nào, log ghi `model: inherit (no roster tiers)` và worker chạy trên model mặc định của agent.
+- **Model:** `~/.orchestrator-codex/roster.json` chứa model id theo agent và bậc; coordinator chỉ đọc, không bao giờ ghi. Khi không có bậc nào, log ghi `model: inherit (no roster tiers)`. Worker Codex không có id cho bậc của nó chỉ chạy trên model mặc định của Codex khi `model` trong `~/.codex/config.toml` đã biết và không bị loại (model frontier của Codex luôn bị loại); nếu không, nó dùng bậc được phép gần nhất, và khi không còn bậc nào thì vai trò đó thất bại (quyết định Hard). Worker `claude` bên ngoài chạy trên model mặc định của Claude.
 - **Bậc và effort:** skill không bao giờ dùng bậc frontier của Codex. Worker Codex chạy ở mức `medium`, bậc cheap của Codex ở mức `high`.
 
 ### Bắt đầu nhanh với `orchestrator-codex`

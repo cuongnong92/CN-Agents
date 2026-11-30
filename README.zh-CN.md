@@ -147,7 +147,7 @@ Codex CLI 缺失、未登录或重启一次后仍失败时，由一个在独立 
 - **启动预检：** 在开始任何工作之前，skill 会先做一次真实的提权启动（在临时 worktree 中运行一个空操作的 `codex exec`），被拒绝或失败就停止。
 - **审批：** 每条提权命令都是一次审批提示，一次标准运行大约 10-20 次，外加每个 worktree 一次 `mkdir`，没有可复用的规则。
 - **外部评审（可选）：** 已安装并登录的 `claude` CLI。
-- **模型：** `~/.orchestrator-codex/roster.json` 按 agent 和档位记录模型 id；coordinator 只读、从不写入。没有任何档位时，日志写 `model: inherit (no roster tiers)`，worker 使用 agent 的默认模型。
+- **模型：** `~/.orchestrator-codex/roster.json` 按 agent 和档位记录模型 id；coordinator 只读、从不写入。没有任何档位时，日志写 `model: inherit (no roster tiers)`。没有档位 id 的 Codex worker，只有在 `~/.codex/config.toml` 中的 `model` 已知且未被排除时（Codex frontier 模型总是被排除）才使用 Codex 默认模型；否则使用最近的允许档位，没有可用档位时该角色失败（Hard 决策）。外部 `claude` worker 使用 Claude 的默认模型。
 - **档位与 effort：** 该 skill 从不使用 Codex 的 frontier 档位。Codex worker 以 `medium` 运行，Codex 的 cheap 档位以 `high` 运行。
 
 ### `orchestrator-codex` 快速上手

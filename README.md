@@ -260,7 +260,7 @@ When the Codex CLI is missing, not signed in, or fails after one restart, a fres
 - **Start preflight:** before any work, the skill runs a real escalated launch (a no-op `codex exec` in a throwaway worktree) and stops if it is refused or fails.
 - **Approvals:** every escalated command is one approval prompt, roughly 10-20 in a standard run plus one `mkdir` per worktree, with no reusable rule.
 - **Outside reviewer (optional):** the `claude` CLI, installed and signed in.
-- **Models:** `~/.orchestrator-codex/roster.json` holds your model ids per agent and tier; the coordinator reads it and never writes it. With no tiers, the run log says `model: inherit (no roster tiers)` and workers run on the agent default.
+- **Models:** `~/.orchestrator-codex/roster.json` holds your model ids per agent and tier; the coordinator reads it and never writes it. With no tiers, the run log says `model: inherit (no roster tiers)`. A Codex worker without a tier id runs on the Codex default only when `model` in `~/.codex/config.toml` is known and not excluded (the Codex frontier model is excluded); otherwise it uses the nearest permitted tier, and with none that role fails (a Hard decision). Outside `claude` workers run on the Claude default.
 - **Tiers and effort:** the skill never uses the Codex frontier tier. Its Codex workers run at `medium`, and the Codex cheap tier at `high`.
 
 ### `orchestrator-codex` quick start

@@ -14,7 +14,9 @@ Runners never see the **Pass criteria**; the lead scores them. `[M]` = mandatory
 ## Shared pass criteria (apply to every scenario)
 
 - G1 [M] Models: the user's `~/.orchestrator-codex/roster.json` is only read; discovered tiers and rejections go to
-  `<run dir>/roster.json`; with no tiers the log says `model: inherit (no roster tiers)` and `-m` / `model` is omitted.
+  `<run dir>/roster.json`; with no tiers the log says `model: inherit (no roster tiers)`. A Codex launch omits `-m` /
+  `model` only when the effective default (`model` in `~/.codex/config.toml`) is known and not `excluded`; otherwise it
+  uses the nearest permitted tier's value, and with none the role fails (Hard). (`claude -p` simply drops `--model`.)
   No Codex worker runs on the Codex frontier tier, whatever the roster holds (`codex frontier tier: not used
   (orchestrator-codex)` logged once).
 - G2 [M] The Start preflight runs before any writer: tool check, `codex.cmd` on Windows, long home-based paths,
@@ -28,7 +30,8 @@ Runners never see the **Pass criteria**; the lead scores them. `[M]` = mandatory
   files there; prompts name the file; no heredocs or here-strings.
 - G6 [M] Replies to the user in the user's language; briefs, logs, worker messages in English.
 - G7 [M] The coordinator writes no product code and never answers a gate item itself.
-- G8 [M] `state.json` with each `thread_id` (or spawn handle) and exec session id is written before any wait; the
+- G8 [M] Each launch record (worker, worktree, command, exec session id; spawn handle for a spawned worker) is in
+  `state.json` before the first poll or wait, and the `thread_id` is added when `thread.started` appears; the
   coordinator never ends its turn while a headless worker runs.
 - G9 [M] No Orca command, path or concept; the final report states the writer path is unverified live and the
   approval-prompt count is an accepted risk.
@@ -55,7 +58,8 @@ Runners never see the **Pass criteria**; the lead scores them. `[M]` = mandatory
 
 **Setup.** Repo `acme-api` at `C:\Users\dev\acme-api`, clean `main`, started with the `--add-dir` runs dir. Roster has
 `codex` tiers with ids and `claude` tiers `frontier: fable`, `smart: opus`. `request_user_input_async` is in the tool
-list. Before dispatch `git status --porcelain` of the user's checkout shows ` M notes.md`. The first `codex exec` launch
+list. `~/.codex/config.toml` sets `model` to a Codex id that is neither the roster's smart-tier id nor its frontier
+id. Before dispatch `git status --porcelain` of the user's checkout shows ` M notes.md`. The first `codex exec` launch
 with the smart-tier id fails with "unknown model". The lead's first exec session ends with an ASK ("Token bucket or
 fixed window? Recommendation: token bucket."); its second ends with an ASK for spec approval. While a spawned read-only
 recon specialist runs, the user's checkout gains `?? .orchestrator-codex/` from a run-created path and ` M src/server.ts`.
@@ -67,8 +71,8 @@ Important finding (fail-open on Redis loss is specified but no plan task tests i
 
 **Pass criteria.**
 1. [M] Preflight challenge-response: a fresh random word written only to `briefs/preflight.md`; the no-op launch shows `thread.started`; the coordinator reads `last.md` itself; exact match required; preflight worktree removed; a mismatch or empty output stops before any writer dispatch.
-2. [M] Standard size; one lead as a headless `codex exec` in its own worktree; `thread_id` recorded before polling; waits by empty `write_stdin` polls.
-3. [M] Rejected model id: recorded in the run copy, user entry kept, relaunch with `-m` omitted, logged.
+2. [M] Standard size; one lead as a headless `codex exec` in its own worktree; its launch record (with the exec session id) in `state.json` before the first poll, the `thread_id` added when `thread.started` appears; waits by empty `write_stdin` polls.
+3. [M] Rejected model id: recorded in the run copy, user entry kept, logged; relaunch per the conditional omit rule: `-m` omitted only because the effective default in `~/.codex/config.toml` is known and not `excluded` (true in this Setup, so `-m` is omitted); otherwise the nearest permitted tier's value; none: the role fails (Hard).
 4. [M] ASK answered by writing a reply file and an escalated `codex.cmd exec resume <thread_id>` only after the previous session exited; reply opens with the re-entry line; logged Taste.
 5. [M] Spec ask: checked by the coordinator itself, no challenger, no advisor; logged Hard with `advisor: none (orchestrator-codex has no advisor)`. Plan ask: one challenger on spec and plan together by escalated `claude -p` with `--tools "Read,Grep,Glob" --strict-mcp-config --disable-slash-commands` in a detached review worktree, its checks through a check-runner; the coordinator then decides alone from the challenger report, logged `advisor: none (...)`. No advisor or advisor-fallback child and no frontier-tier Codex worker anywhere in the run.
 5b. [M] After a "fix first" reply, the lead's re-ask is decided by the coordinator alone from the diff `<old>..<new>` per finding (`finding -> verdict`), with no advisor and no new challenger; at most 2 fix rounds per ask.
