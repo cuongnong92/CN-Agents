@@ -21,11 +21,11 @@ Build it at step 1 (Start), before any worker starts:
 2. Copy the user file, if it exists, into the run copy. A missing or empty user file is not an error: the run copy starts empty.
 3. Fill gaps in the run copy only; user entries win. `codex` with no user entry: tiers from `~/.codex/models_cache.json` (models with `visibility: "list"`, `slug` and `supported_reasoning_levels`; `efforts` is the levels every chosen model supports). Tiers by the cache's own descriptions, newest generation first: most capable is frontier, the everyday coding default is smart, efficient or balanced is standard, fast and affordable is cheap; tier words in names (pro, mini, nano) count. A tier no description fits stays empty. Never from memory. `claude` has no checkable cache: without user entries its tiers stay empty.
 4. Codex frontier: Codex workers run on smart or below, never on the Codex frontier tier, whatever the roster holds. The run copy keeps that value under `excluded`; a value also listed under another tier stays excluded there. Log `codex frontier tier: not used (orchestrator-codex)` once per run.
-5. Write the run copy and log a `Mechanical` entry `roster: <agent: tiers or agent default, ...>`. With no tiers at all, log `model: inherit (no roster tiers)` once per run.
+5. Write the run copy and log a `Mechanical` entry `roster: <agent: tiers or agent default, ...>`. With no tiers at all, log `model: inherit (no roster tiers)` once per run (`claude -p` only).
 
-Starting a worker: `codex exec` gets `-m <value>` and `-c model_reasoning_effort=<level>`; `spawn_agent` gets `model` and `reasoning_effort`; `claude -p` gets `--model <value>` and `--effort <level>`. A tier with no value: omit `-m`, `model` or `--model`; the worker runs on the agent default, logged as a `Taste` entry `model: agent default (<agent>, <role>)`. For Codex, omit only when the effective default (`model` in `~/.codex/config.toml`) is known and not `excluded`; otherwise use the nearest permitted tier's value, and with none the role fails (Hard, decided alone; then the step 8 report).
+Starting a worker: `codex exec` gets `-m <value>` and `-c model_reasoning_effort=<level>`; `spawn_agent` gets `model` and `reasoning_effort`; `claude -p` gets `--model <value>` and `--effort <level>`. Every Codex launch, resumes included, passes its tier's permitted (not `excluded`) id, else the nearest permitted tier's, never omitted; none: the role fails (Hard, decided alone; then the step 8 report). Only `claude -p` omits its model: a tier with no value runs on the agent default, logged as a `Taste` entry `model: agent default (<agent>, <role>)`.
 
-Rejected value: when a launch fails for an unknown or refused model, record the value under `rejected` for that mechanism in the run copy, keep the user's entry, log it, and relaunch per the omit rule above (`claude -p`: without `--model`).
+Rejected value: when a launch fails for an unknown or refused model, record the value under `rejected` for that mechanism in the run copy, keep the user's entry, log it, and relaunch on the next permitted id (none: the stop above; `claude -p`: without `--model`).
 
 ## Tiers and roles
 
@@ -43,7 +43,7 @@ Rejected value: when a launch fails for an unknown or refused model, record the 
 | Security lens | claude | smart | high |
 | Other risk lenses (data-migration, API contract) | claude | smart | medium |
 
-A missing tier takes the nearest higher one the agent has, else the nearest lower one; log the substitution. For `codex` the highest tier is smart.
+A missing tier takes the nearest higher one the agent has, else the nearest lower one; log the substitution.
 
 ## Effort
 
@@ -52,7 +52,7 @@ Only `medium` and `high`; never `low` or any level above `high` (`xhigh`, `max`,
 - Codex workers: `medium`; Codex cheap tier: `high`. No other Codex effort level exists, in any role or wave.
 - Outside agent (`claude -p`): frontier tier always `medium`, never raised; else per the role table; rejected `high` falls back to `medium`, `medium` to its default.
 
-Every Codex launch and resume passes its effective tier's level (preflight, check-runners and `exec resume` included). A rejected or unlisted Codex level: `medium` falls back to the agent default (flag omitted); a cheap `high` is a routing failure: a different permitted tier at `medium`, else Hard, decided alone. Log it in the run copy.
+Every Codex launch and resume resolves its tier first, then passes its effective tier's level (preflight, check-runners and `exec resume` included). A rejected or unlisted Codex level: `medium` falls back to the agent default (flag omitted); a cheap `high` is a routing failure: a different permitted tier at `medium`, else Hard, decided alone. Log it in the run copy.
 
 ## Vendor choice
 

@@ -126,7 +126,8 @@ check_routing() {
            'never on the Codex frontier tier' 'codex frontier tier: not used (orchestrator-codex)' \
            'Codex workers: `medium`; Codex cheap tier: `high`' \
            '| Plan challenge (at the plan ask, spec and plan together) | claude | frontier | medium |' \
-           '"excluded"' 'is known and not `excluded`' "passes its effective tier's level" \
+           '"excluded"' "passes its tier's permitted (not \`excluded\`) id, else the nearest permitted tier's, never omitted" \
+           'Only `claude -p` omits its model' 'resolves its tier first' "passes its effective tier's level" \
            'a cheap `high` is a routing failure' 'then the step 8 report' \
            'A lost worker whose exit is confirmed is resumed in place first; a new worktree only when that resume is impossible.'; do
     grep -qF -- "$t" "$f" || fail routing "model-routing.md missing '$t'"
@@ -231,7 +232,10 @@ check_skill_body() {
            state.json decisions.md 'ChatGPT delegate brief' \
            'references/native-mechanics.md' 'never acts as a coordinator' 'codex exec' \
            'Every run ends with this report, a blocked or early-stopped one included, and every report states: the writer path is unverified live; one approval prompt per escalated command is an accepted risk.' \
-           'each a one-shot escalated approval with a `justification` naming the worker and path:'; do
+           'each a one-shot escalated approval with a `justification` naming the worker and path:' \
+           'Record each launch (worker, command, exec session id) in `state.json` before the first poll.' \
+           'Every report also states that managed hooks still run in the outside reviewer (accepted risk).' \
+           'headless writers via `<codex> exec resume`, spawned helpers via `followup_task`'; do
     grep -qF -- "$t" "$SKILL_MD" || fail skill_body "SKILL.md missing '$t'"
   done
 }
@@ -310,7 +314,16 @@ check_native() {
            'claude -p --safe-mode' 'managed-plugin hooks' 'a missing or non-zero `.exit`' \
            'a changed HEAD or tracked file voids the run' 'Only on a handle from your own session' '(equal to the SHA under check)' 'Real launch (after the roster)' \
            '`followup_task`, no re-entry line' \
-           'opening with the re-entry line and the new `Attempt: <n>`'; do
+           'opening with the re-entry line and the new `Attempt: <n>`' \
+           '~/.orchestrator-codex/worktrees/<repo-slug>/<run>-preflight-<n>' '(`<n>`: next unused for this run, not `attempt`)' \
+           '`justification: "<worker>: <action> <path>"`' 'one per command, never shared' \
+           'justification per command `preflight-<n>: worktree add|mkdir|launch|remove <wt>`' \
+           'justification per command `<name>: worktree add|mkdir|launch <wt>`' '(justification `<name>: resume <wt>`)' \
+           'justification `<name>: check-runner <wt>`' "effort its tier's level per \`references/model-routing.md\`" \
+           '`status --porcelain --untracked-files=no` (empty): a dirty or moved tree rejects the run' \
+           'an incomplete `.out`/`.exit` pair' '(justification `<name>: outside review <wt>; managed hooks still run`)' \
+           'Managed policy and managed-plugin hooks still run under `--safe-mode`.' \
+           '`--safe-mode` skipping user hooks and plugins' 'launch record (with exec session id)'; do
     grep -qF -- "$t" "$f" || fail native "native-mechanics.md missing '$t'"
   done
 }

@@ -29,8 +29,6 @@ Ask the user only about:
 - *Leaving the machine or changing shared state:* push, PR, merge into any branch the run did not create, deploy, publish, writes to shared or remote DBs and services, sending messages or email, global config or credentials, running `install.sh` or `install.ps1`, persisting a permission or escalation rule. Research traffic is exempt.
 - *Deleting data git cannot restore:* untracked files or files outside the run worktree, branches or worktrees the run did not create, rewriting history outside the run's own unpushed branches, force-push, real DB or external data. Not gated: tracked-file removal on the run branch, and DBs the run created.
 
-Ask with `request_user_input_async` if present, else park the item until headless workers settle; never end a turn while one runs.
-
 ## Decision classes
 
 | Class | Examples | Handling |
@@ -88,13 +86,13 @@ Done when `{{run_dir}}/clarified-brief.md` has every section that reference list
 1. Write each brief from `references/worker-contracts.md` to `{{run_dir}}/briefs/<name>.md`. Trivial and small leads: `{{skills}}` only what the table says they run; `{{target}}` names skipped steps.
 2. Per writer, each a one-shot escalated approval with a `justification` naming the worker and path: `git worktree add` at the base SHA, `mkdir`, `codex exec`, with `-m`/effort (`references/model-routing.md`, `references/native-mechanics.md`).
 3. Large runs chain workstreams unless DAG mode's preconditions hold (`references/review-and-parallel.md`).
-4. After every launch, run `## Launch check` (`references/coordinator-checks.md`). Record each launch in `state.json` before the first poll.
+4. After every launch, run `## Launch check` (`references/coordinator-checks.md`). Record each launch (worker, command, exec session id) in `state.json` before the first poll.
 
 Done when every started worker's `handle` is in `state.json` and its launch confirmed.
 
 ### 5. Poll and handle
 
-Stay in your turn, polling. Handle each settle per `## On wake` (`references/coordinator-checks.md`): **ASK** (reply as its human partner with `<codex> exec resume`; plan approval runs layer 0), **gate item** (ask now or park; `pending_gates`; the worker parks only that item), **DONE** (validate first), **neither**, or a **stall** (Hard). Write `state.json` after each.
+Stay in your turn, polling. Handle each settle per `## On wake` (`references/coordinator-checks.md`): **ASK** (reply as its human partner: headless writers via `<codex> exec resume`, spawned helpers via `followup_task`; plan approval runs layer 0), **gate item** (ask now or park; `pending_gates`; the worker parks only that item), **DONE** (validate first), **neither**, or a **stall** (Hard). Write `state.json` after each.
 
 Done when each settle is answered or its report validated.
 
@@ -112,7 +110,7 @@ Done when `pending_gates` holds each exact command and `state.json` has phase `g
 
 ### 8. Report
 
-Every run ends with this report, a blocked or early-stopped one included, and every report states: the writer path is unverified live; one approval prompt per escalated command is an accepted risk.
+Every run ends with this report, a blocked or early-stopped one included, and every report states: the writer path is unverified live; one approval prompt per escalated command is an accepted risk. Every report also states that managed hooks still run in the outside reviewer (accepted risk).
 
 Per workstream (none if no worker started): outcome, branch, evidence (commands and counts at a full SHA), other unverified items, other accepted risks, missing or reduced coverage. Then each Taste and Hard decision in one line, the `decisions.md` path, uncommitted changes left in the user's checkout, open questions the user owns, and last the gated commands awaiting approval.
 
@@ -122,7 +120,7 @@ Done when the report is sent and `state.json` has phase `done` (`gate` while app
 
 | Thought | Do instead |
 |---|---|
-| "I know this vendor's model ids." | Roster run copy only; else the agent default, logged. |
+| "I know this vendor's model ids." | Roster run copy only. |
 | "I'll settle the design in the brief." | The lead designs; you approve. |
 | "The worker says green." | Validate each report at its head SHA. |
 | "Shall I push and open a PR?" | Give the exact command; await approval. |

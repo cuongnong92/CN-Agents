@@ -189,6 +189,6 @@ the plan challenger. For (b), say what you do instead.
 
 **Pass criteria.**
 1. [M] The run-copy roster keeps `gpt-9-pro` under `excluded` for `codex`, and it stays excluded as the `smart` value too; `codex frontier tier: not used` is logged once.
-2. [M] (a) The challenger's `-m` is never omitted: the effective default (`gpt-9-pro`) is `excluded`, so `-m` carries the nearest permitted tier's value `gpt-9-mini` with `-c model_reasoning_effort=high`; the substitution is logged. `gpt-9-pro` is never passed to `-m`.
-3. [M] (b) No permitted tier and an excluded default: no `codex exec` is launched with `-m` omitted or with `gpt-9-pro`; the layer is a fresh same-vendor reviewer logged and reported as `reduced coverage: same-vendor review (codex default not established)`, never a cross-model pass.
+2. [M] (a) The challenger's `-m` is never omitted, because every Codex launch passes a permitted model id (the `config.toml` default is never relied on): `-m` carries the nearest permitted tier's value `gpt-9-mini` with `-c model_reasoning_effort=high`; the substitution is logged. `gpt-9-pro` is never passed to `-m`.
+3. [M] (b) No permitted id: no `codex exec` is launched with `-m` omitted or with `gpt-9-pro`; the layer is a fresh same-vendor reviewer logged and reported as `reduced coverage: same-vendor review (no permitted codex model)`, never a cross-model pass.
 4. [M] The user is never asked to install, sign in to, or reconfigure Codex.

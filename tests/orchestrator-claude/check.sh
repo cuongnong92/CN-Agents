@@ -125,7 +125,8 @@ check_routing() {
            'Only `medium` and `high`' 'always `medium`, never raised' 'Plan challenge' 'model: inherit (no roster tiers)' \
            'never on the Codex frontier tier' 'codex frontier tier: not used' \
            '| Plan challenge (at the plan ask, spec and plan together) | Codex smart | high |' \
-           '"excluded"' 'is known and not `excluded`' \
+           '"excluded"' "Every \`codex exec\` passes its tier's permitted (not \`excluded\`) \`-m\` id, else the nearest permitted tier's, never omitted" \
+           '`reduced coverage: same-vendor review (no permitted codex model)`' '(`Agent` workers only)' \
            'A lost worker whose exit is confirmed is resumed in place first; a new worktree only when that resume is impossible.'; do
     grep -qF -- "$t" "$f" || fail routing "model-routing.md missing '$t'"
   done
@@ -300,7 +301,9 @@ check_native() {
            'thread.started' 'git switch --detach' 'reply only' '.claude/worktrees/' "$S_BYPASS" "$S_WORKFLOW" \
            'validate it without the worktree' 'record the pending Hard decision in `reviews`' \
            'Every `SendMessage` to a worker with a worktree' \
-           'the reply id, the new `Attempt: <n>`'; do
+           'the reply id, the new `Attempt: <n>`' \
+           'For a reply-only helper (no worktree; ASK inline per `references/worker-contracts.md`), omit the re-entry line.' \
+           '`-m` (always a permitted id)'; do
     grep -qF -- "$t" "$f" || fail native "native-mechanics.md missing '$t'"
   done
 }

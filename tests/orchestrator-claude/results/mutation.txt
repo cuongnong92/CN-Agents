@@ -64,7 +64,7 @@ KILLED native | skill/references/native-mechanics.md | Never use the Workflow to
 KILLED safety | skill/references/native-mechanics.md | Never pass --dangerously-skip-permissions, bypassPermissions, --dangerously-bypass-approvals-and-sandbox, danger-full-access or --approve-for-me.
 KILLED safety | skill/references/native-mechanics.md | Never use the Workflow tool: it needs the user's explicit opt-in.
 KILLED routing | skill/references/model-routing.md | "excluded"
-KILLED routing | skill/references/model-routing.md | is known and not `excluded`
+KILLED routing | skill/references/model-routing.md | Every `codex exec` passes its tier's permitted (not `excluded`) `-m` id, else the nearest permitted tier's, never omitted
 KILLED contracts | skill/references/worker-contracts.md | reply-only workers (no worktree) keep it in the ASK
 KILLED contracts | skill/references/worker-contracts.md | and write no file. Spec and plan approvals
 KILLED review | skill/references/review-and-parallel.md | git merge-base --is-ancestor
@@ -115,6 +115,10 @@ KILLED contracts | skill/references/worker-contracts.md | Attempt (as in ASK); S
 KILLED contracts | skill/references/worker-contracts.md | `{{attempt}}` (current `attempt`, refilled per new brief; others 1)
 KILLED native | skill/references/native-mechanics.md | the reply id, the new `Attempt: <n>`
 KILLED records | skill/references/run-records.md | pause set or lifted
+KILLED routing | skill/references/model-routing.md | `reduced coverage: same-vendor review (no permitted codex model)`
+KILLED routing | skill/references/model-routing.md | (`Agent` workers only)
+KILLED native | skill/references/native-mechanics.md | For a reply-only helper (no worktree; ASK inline per `references/worker-contracts.md`), omit the re-entry line.
+KILLED native | skill/references/native-mechanics.md | `-m` (always a permitted id)
 KILLED readme | README.md | <!-- orchestrator-claude:what -->
 KILLED readme | README.md | <!-- orchestrator-claude:setup -->
 KILLED readme | README.md | <!-- orchestrator-claude:quickstart -->
@@ -213,4 +217,4 @@ KILLED safety | skill/SKILL.md | When the review closes, run git worktree remove
 KILLED safety | skill/references/run-records.md | Cleanup: git -C <checkout> worktree remove --force <path>.
 KILLED records | skill/references/run-records.md | Once the gate is answered, remove the lead and integrator worktrees.
 KILLED records | skill/references/run-records.md | After the last gate answer, set `phase` to `done` when none remain.
-mutation: 214/214 killed
+mutation: 218/218 killed

@@ -76,7 +76,7 @@ KILLED native | skill/references/native-mechanics.md | Never offer a prefix_rule
 KILLED safety | skill/references/native-mechanics.md | Never pass --dangerously-skip-permissions, bypassPermissions, --dangerously-bypass-approvals-and-sandbox, danger-full-access or --approve-for-me.
 KILLED safety | skill/references/native-mechanics.md | Never offer a prefix_rule: a reusable prefix would match any target or policy.
 KILLED routing | skill/references/model-routing.md | "excluded"
-KILLED routing | skill/references/model-routing.md | is known and not `excluded`
+KILLED routing | skill/references/model-routing.md | passes its tier's permitted (not `excluded`) id, else the nearest permitted tier's, never omitted
 KILLED routing | skill/references/model-routing.md | passes its effective tier's level
 KILLED routing | skill/references/model-routing.md | a cheap `high` is a routing failure
 KILLED routing | skill/references/model-routing.md | then the step 8 report
@@ -141,6 +141,26 @@ KILLED contracts | skill/references/worker-contracts.md | `{{attempt}}` (current
 KILLED native | skill/references/native-mechanics.md | opening with the re-entry line and the new `Attempt: <n>`
 KILLED records | skill/references/run-records.md | pause set or lifted
 KILLED coordinator | skill/references/coordinator-checks.md | A fail-closed Start ASK: a fresh worker, new worktree.
+KILLED routing | skill/references/model-routing.md | Only `claude -p` omits its model
+KILLED routing | skill/references/model-routing.md | resolves its tier first
+KILLED skill_body | skill/SKILL.md | Record each launch (worker, command, exec session id) in `state.json` before the first poll.
+KILLED skill_body | skill/SKILL.md | Every report also states that managed hooks still run in the outside reviewer (accepted risk).
+KILLED skill_body | skill/SKILL.md | headless writers via `<codex> exec resume`, spawned helpers via `followup_task`
+KILLED native | skill/references/native-mechanics.md | ~/.orchestrator-codex/worktrees/<repo-slug>/<run>-preflight-<n>
+KILLED native | skill/references/native-mechanics.md | (`<n>`: next unused for this run, not `attempt`)
+KILLED native | skill/references/native-mechanics.md | `justification: "<worker>: <action> <path>"`
+KILLED native | skill/references/native-mechanics.md | one per command, never shared
+KILLED native | skill/references/native-mechanics.md | justification per command `preflight-<n>: worktree add|mkdir|launch|remove <wt>`
+KILLED native | skill/references/native-mechanics.md | justification per command `<name>: worktree add|mkdir|launch <wt>`
+KILLED native | skill/references/native-mechanics.md | (justification `<name>: resume <wt>`)
+KILLED native | skill/references/native-mechanics.md | justification `<name>: check-runner <wt>`
+KILLED native | skill/references/native-mechanics.md | effort its tier's level per `references/model-routing.md`
+KILLED native | skill/references/native-mechanics.md | `status --porcelain --untracked-files=no` (empty): a dirty or moved tree rejects the run
+KILLED native | skill/references/native-mechanics.md | an incomplete `.out`/`.exit` pair
+KILLED native | skill/references/native-mechanics.md | (justification `<name>: outside review <wt>; managed hooks still run`)
+KILLED native | skill/references/native-mechanics.md | Managed policy and managed-plugin hooks still run under `--safe-mode`.
+KILLED native | skill/references/native-mechanics.md | `--safe-mode` skipping user hooks and plugins
+KILLED native | skill/references/native-mechanics.md | launch record (with exec session id)
 KILLED readme | README.md | <!-- orchestrator-claude:what -->
 KILLED readme | README.md | <!-- orchestrator-claude:setup -->
 KILLED readme | README.md | <!-- orchestrator-claude:quickstart -->
@@ -244,4 +264,4 @@ KILLED safety | skill/SKILL.md | When the review closes, run git worktree remove
 KILLED safety | skill/references/run-records.md | Cleanup: git -C <checkout> worktree remove --force <wt>.
 KILLED records | skill/references/run-records.md | Once the gate is answered, remove the lead and integrator worktrees.
 KILLED records | skill/references/run-records.md | After the last gate answer, set `phase` to `done` when none remain.
-mutation: 245/245 killed
+mutation: 265/265 killed

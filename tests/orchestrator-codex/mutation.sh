@@ -105,7 +105,7 @@ REMOVE=(
   "safety|$REF/native-mechanics.md|$S_PREFIX"
   # Wave-1 review findings 1-12 (task 2): one entry per new pin.
   "routing|$REF/model-routing.md|\"excluded\""
-  "routing|$REF/model-routing.md|is known and not \`excluded\`"
+  "routing|$REF/model-routing.md|passes its tier's permitted (not \`excluded\`) id, else the nearest permitted tier's, never omitted"
   "routing|$REF/model-routing.md|passes its effective tier's level"
   "routing|$REF/model-routing.md|a cheap \`high\` is a routing failure"
   "routing|$REF/model-routing.md|then the step 8 report"
@@ -174,6 +174,29 @@ REMOVE=(
   # Wave-2 task 1 fix round 1 (I1 pin replaced in place above; M1, M4).
   "records|$REF/run-records.md|pause set or lifted"
   "coordinator|$REF/coordinator-checks.md|A fail-closed Start ASK: a fresh worker, new worktree."
+  # Wave-2 task 2 (explicit Codex model, effort by tier, check-runner tree, preflight path, reply routing, managed
+  # hooks, per-command justifications, exec session id at the point of use). The effective-default pin was replaced
+  # in place above by the explicit-model pin.
+  "routing|$REF/model-routing.md|Only \`claude -p\` omits its model"
+  "routing|$REF/model-routing.md|resolves its tier first"
+  "skill_body|$SKILL_MD|Record each launch (worker, command, exec session id) in \`state.json\` before the first poll."
+  "skill_body|$SKILL_MD|Every report also states that managed hooks still run in the outside reviewer (accepted risk)."
+  "skill_body|$SKILL_MD|headless writers via \`<codex> exec resume\`, spawned helpers via \`followup_task\`"
+  "native|$REF/native-mechanics.md|~/.orchestrator-codex/worktrees/<repo-slug>/<run>-preflight-<n>"
+  "native|$REF/native-mechanics.md|(\`<n>\`: next unused for this run, not \`attempt\`)"
+  "native|$REF/native-mechanics.md|\`justification: \"<worker>: <action> <path>\"\`"
+  "native|$REF/native-mechanics.md|one per command, never shared"
+  "native|$REF/native-mechanics.md|justification per command \`preflight-<n>: worktree add|mkdir|launch|remove <wt>\`"
+  "native|$REF/native-mechanics.md|justification per command \`<name>: worktree add|mkdir|launch <wt>\`"
+  "native|$REF/native-mechanics.md|(justification \`<name>: resume <wt>\`)"
+  "native|$REF/native-mechanics.md|justification \`<name>: check-runner <wt>\`"
+  "native|$REF/native-mechanics.md|effort its tier's level per \`references/model-routing.md\`"
+  "native|$REF/native-mechanics.md|\`status --porcelain --untracked-files=no\` (empty): a dirty or moved tree rejects the run"
+  "native|$REF/native-mechanics.md|an incomplete \`.out\`/\`.exit\` pair"
+  "native|$REF/native-mechanics.md|(justification \`<name>: outside review <wt>; managed hooks still run\`)"
+  "native|$REF/native-mechanics.md|Managed policy and managed-plugin hooks still run under \`--safe-mode\`."
+  "native|$REF/native-mechanics.md|\`--safe-mode\` skipping user hooks and plugins"
+  "native|$REF/native-mechanics.md|launch record (with exec session id)"
 )
 
 PLANT=(
@@ -249,15 +272,15 @@ expected_count() {
   case "$1" in
     frontmatter) echo 1 ;;
     gate) echo 1 ;;
-    routing) echo 14 ;;
+    routing) echo 16 ;;
     portable) echo 1 ;;
     contracts) echo 11 ;;
     review) echo 7 ;;
     records) echo 39 ;;
-    skill_body) echo 5 ;;
+    skill_body) echo 8 ;;
     coordinator) echo 13 ;;
     audit_rules) echo 6 ;;
-    native) echo 44 ;;
+    native) echo 59 ;;
     zero_orca) echo 11 ;;
     self_contained) echo 3 ;;
     safety) echo 17 ;;

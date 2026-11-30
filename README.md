@@ -218,7 +218,7 @@ If your agent has no slash commands, say "use the orchestrator-orca skill to ...
 <!-- orchestrator-claude:setup -->
 - **Coordinator:** Claude Code, on Windows or macOS, with its `Agent` tool (background subagents, worktree isolation) and `SendMessage`.
 - **Outside reviewer (optional):** the `codex` CLI, installed and signed in. It runs plan challenges and cross-model reviews; without it see the fallback below.
-- **Models:** `~/.orchestrator-claude/roster.json` holds your model ids per agent and tier. The coordinator reads it and never writes it. With no tiers, the run log says `model: inherit (no roster tiers)` and workers run on the agent default.
+- **Models:** `~/.orchestrator-claude/roster.json` holds your model ids per agent and tier. The coordinator reads it and never writes it. With no tiers, the run log says `model: inherit (no roster tiers)` and Claude workers run on the agent default. The outside `codex exec` reviewer always gets an explicit permitted model id; with none, that layer becomes a same-vendor review (reduced coverage).
 - **Tiers and effort:** the skill never runs a worker on the Codex frontier tier; its plan challenger uses the Codex smart tier at `high`.
 
 ### `orchestrator-claude` quick start
@@ -260,7 +260,7 @@ When the Codex CLI is missing, not signed in, or fails after one restart, a fres
 - **Start preflight:** before any work, the skill runs a real escalated launch (a no-op `codex exec` in a throwaway worktree) and stops if it is refused or fails.
 - **Approvals:** every escalated command is one approval prompt, roughly 10-20 in a standard run plus one `mkdir` per worktree, with no reusable rule.
 - **Outside reviewer (optional):** the `claude` CLI, installed and signed in.
-- **Models:** `~/.orchestrator-codex/roster.json` holds your model ids per agent and tier; the coordinator reads it and never writes it. With no tiers, the run log says `model: inherit (no roster tiers)`. A Codex worker without a tier id runs on the Codex default only when `model` in `~/.codex/config.toml` is known and not excluded (the Codex frontier model is excluded); otherwise it uses the nearest permitted tier, and with none that role fails (a Hard decision). Outside `claude` workers run on the Claude default.
+- **Models:** `~/.orchestrator-codex/roster.json` holds your model ids per agent and tier; the coordinator reads it and never writes it. With no tiers, the run log says `model: inherit (no roster tiers)`. Every Codex launch passes an explicit model id from the roster (or Codex's model cache): its tier's id, else the nearest permitted tier's, never the Codex frontier model and never left to the Codex default; with no permitted id, that role fails (a Hard decision). Outside `claude` workers run on the Claude default when their tier has no id.
 - **Tiers and effort:** the skill never uses the Codex frontier tier. Its Codex workers run at `medium`, and the Codex cheap tier at `high`.
 
 ### `orchestrator-codex` quick start

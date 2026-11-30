@@ -105,7 +105,7 @@ Orchestrator 不是泛泛的"并行跑多个 agent"脚本。它从业内知名�
 <!-- orchestrator-claude:setup -->
 - **Coordinator：** Windows 或 macOS 上的 Claude Code，需要 `Agent` 工具（后台 subagent、worktree 隔离）和 `SendMessage`。
 - **外部评审（可选）：** 已安装并登录的 `codex` CLI。它负责计划质询和跨厂商评审；没有它时见下方的降级方案。
-- **模型：** `~/.orchestrator-claude/roster.json` 按 agent 和档位记录模型 id。coordinator 只读、从不写入。没有任何档位时，日志写 `model: inherit (no roster tiers)`，worker 使用 agent 的默认模型。
+- **模型：** `~/.orchestrator-claude/roster.json` 按 agent 和档位记录模型 id。coordinator 只读、从不写入。没有任何档位时，日志写 `model: inherit (no roster tiers)`，Claude worker 使用 agent 的默认模型。外部 `codex exec` reviewer 总是获得明确的允许模型 id；没有时，该层改为同厂商评审（覆盖降低）。
 - **档位与 effort：** 该 skill 从不让 worker 运行在 Codex 的 frontier 档位上；计划质询使用 Codex 的 smart 档位，effort 为 `high`。
 
 ### `orchestrator-claude` 快速上手
@@ -147,7 +147,7 @@ Codex CLI 缺失、未登录或重启一次后仍失败时，由一个在独立 
 - **启动预检：** 在开始任何工作之前，skill 会先做一次真实的提权启动（在临时 worktree 中运行一个空操作的 `codex exec`），被拒绝或失败就停止。
 - **审批：** 每条提权命令都是一次审批提示，一次标准运行大约 10-20 次，外加每个 worktree 一次 `mkdir`，没有可复用的规则。
 - **外部评审（可选）：** 已安装并登录的 `claude` CLI。
-- **模型：** `~/.orchestrator-codex/roster.json` 按 agent 和档位记录模型 id；coordinator 只读、从不写入。没有任何档位时，日志写 `model: inherit (no roster tiers)`。没有档位 id 的 Codex worker，只有在 `~/.codex/config.toml` 中的 `model` 已知且未被排除时（Codex frontier 模型总是被排除）才使用 Codex 默认模型；否则使用最近的允许档位，没有可用档位时该角色失败（Hard 决策）。外部 `claude` worker 使用 Claude 的默认模型。
+- **模型：** `~/.orchestrator-codex/roster.json` 按 agent 和档位记录模型 id；coordinator 只读、从不写入。没有任何档位时，日志写 `model: inherit (no roster tiers)`。每次启动 Codex 都会传入来自 roster（或 Codex 模型缓存）的明确模型 id：使用该档位的 id，否则使用最近的允许档位的 id；绝不使用 Codex frontier 模型，也绝不交给 Codex 默认模型决定；没有可用的允许 id 时，该角色失败（Hard 决策）。外部 `claude` worker 在其档位没有 id 时使用 Claude 的默认模型。
 - **档位与 effort：** 该 skill 从不使用 Codex 的 frontier 档位。Codex worker 以 `medium` 运行，Codex 的 cheap 档位以 `high` 运行。
 
 ### `orchestrator-codex` 快速上手

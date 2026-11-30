@@ -93,7 +93,7 @@ REMOVE=(
   "safety|$REF/native-mechanics.md|$S_WORKFLOW"
   # Wave-1 review findings 1-12 (task 2): one entry per new pin.
   "routing|$REF/model-routing.md|\"excluded\""
-  "routing|$REF/model-routing.md|is known and not \`excluded\`"
+  "routing|$REF/model-routing.md|Every \`codex exec\` passes its tier's permitted (not \`excluded\`) \`-m\` id, else the nearest permitted tier's, never omitted"
   "contracts|$REF/worker-contracts.md|reply-only workers (no worktree) keep it in the ASK"
   "contracts|$REF/worker-contracts.md|and write no file. Spec and plan approvals"
   "review|$REF/review-and-parallel.md|git merge-base --is-ancestor"
@@ -148,6 +148,12 @@ REMOVE=(
   "native|$REF/native-mechanics.md|the reply id, the new \`Attempt: <n>\`"
   # Wave-2 task 1 fix round 1 (I1 pin replaced in place above; M1, M4).
   "records|$REF/run-records.md|pause set or lifted"
+  # Wave-2 task 2 (explicit Codex model on the outside reviewer; reply-only helpers). The effective-default pin was
+  # replaced in place above by the explicit-model pin.
+  "routing|$REF/model-routing.md|\`reduced coverage: same-vendor review (no permitted codex model)\`"
+  "routing|$REF/model-routing.md|(\`Agent\` workers only)"
+  "native|$REF/native-mechanics.md|For a reply-only helper (no worktree; ASK inline per \`references/worker-contracts.md\`), omit the re-entry line."
+  "native|$REF/native-mechanics.md|\`-m\` (always a permitted id)"
 )
 
 PLANT=(
@@ -218,7 +224,7 @@ expected_count() {
   case "$1" in
     frontmatter) echo 1 ;;
     gate) echo 1 ;;
-    routing) echo 10 ;;
+    routing) echo 12 ;;
     portable) echo 1 ;;
     contracts) echo 11 ;;
     review) echo 7 ;;
@@ -226,7 +232,7 @@ expected_count() {
     skill_body) echo 3 ;;
     coordinator) echo 16 ;;
     audit_rules) echo 5 ;;
-    native) echo 24 ;;
+    native) echo 26 ;;
     zero_orca) echo 11 ;;
     self_contained) echo 3 ;;
     safety) echo 12 ;;

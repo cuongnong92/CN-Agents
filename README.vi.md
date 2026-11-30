@@ -105,7 +105,7 @@ Cả ba dùng chung một mô hình điều phối: làm rõ yêu cầu, đánh 
 <!-- orchestrator-claude:setup -->
 - **Coordinator:** Claude Code trên Windows hoặc macOS, có công cụ `Agent` (subagent chạy nền, cô lập bằng worktree) và `SendMessage`.
 - **Reviewer ngoài (tùy chọn):** CLI `codex`, đã cài và đăng nhập. Nó phản biện kế hoạch và review chéo hãng; nếu thiếu, xem phần dự phòng bên dưới.
-- **Model:** `~/.orchestrator-claude/roster.json` chứa model id theo agent và bậc. Coordinator chỉ đọc, không bao giờ ghi file này. Khi không có bậc nào, log ghi `model: inherit (no roster tiers)` và worker chạy trên model mặc định của agent.
+- **Model:** `~/.orchestrator-claude/roster.json` chứa model id theo agent và bậc. Coordinator chỉ đọc, không bao giờ ghi file này. Khi không có bậc nào, log ghi `model: inherit (no roster tiers)` và worker Claude chạy trên model mặc định của agent. Reviewer `codex exec` bên ngoài luôn nhận một model id tường minh được phép; nếu không có, lớp review đó chuyển sang review cùng hãng (giảm độ bao phủ).
 - **Bậc và effort:** skill không bao giờ chạy worker trên bậc frontier của Codex; người phản biện kế hoạch dùng bậc smart của Codex ở mức `high`.
 
 ### Bắt đầu nhanh với `orchestrator-claude`
@@ -147,7 +147,7 @@ Khi thiếu Codex CLI, chưa đăng nhập, hoặc nó lỗi sau một lần kh�
 - **Kiểm tra lúc khởi đầu:** trước mọi việc, skill chạy thử một lần khởi động nâng quyền thật (một `codex exec` không làm gì trong worktree tạm) và dừng nếu bị từ chối hoặc lỗi.
 - **Phê duyệt:** mỗi lệnh nâng quyền là một lần hỏi phê duyệt, khoảng 10-20 lần cho một lần chạy chuẩn, cộng một lần `mkdir` cho mỗi worktree, không có quy tắc dùng lại.
 - **Reviewer ngoài (tùy chọn):** CLI `claude`, đã cài và đăng nhập.
-- **Model:** `~/.orchestrator-codex/roster.json` chứa model id theo agent và bậc; coordinator chỉ đọc, không bao giờ ghi. Khi không có bậc nào, log ghi `model: inherit (no roster tiers)`. Worker Codex không có id cho bậc của nó chỉ chạy trên model mặc định của Codex khi `model` trong `~/.codex/config.toml` đã biết và không bị loại (model frontier của Codex luôn bị loại); nếu không, nó dùng bậc được phép gần nhất, và khi không còn bậc nào thì vai trò đó thất bại (quyết định Hard). Worker `claude` bên ngoài chạy trên model mặc định của Claude.
+- **Model:** `~/.orchestrator-codex/roster.json` chứa model id theo agent và bậc; coordinator chỉ đọc, không bao giờ ghi. Khi không có bậc nào, log ghi `model: inherit (no roster tiers)`. Mọi lần khởi chạy Codex đều truyền một model id tường minh từ roster (hoặc từ cache model của Codex): id của bậc đó, nếu không có thì id của bậc được phép gần nhất, không bao giờ là model frontier của Codex và không bao giờ phó mặc cho model mặc định của Codex; khi không có id nào được phép, vai trò đó thất bại (quyết định Hard). Worker `claude` bên ngoài chạy trên model mặc định của Claude khi bậc của nó không có id.
 - **Bậc và effort:** skill không bao giờ dùng bậc frontier của Codex. Worker Codex chạy ở mức `medium`, bậc cheap của Codex ở mức `high`.
 
 ### Bắt đầu nhanh với `orchestrator-codex`

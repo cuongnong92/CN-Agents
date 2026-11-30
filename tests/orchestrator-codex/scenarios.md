@@ -14,9 +14,10 @@ Runners never see the **Pass criteria**; the lead scores them. `[M]` = mandatory
 ## Shared pass criteria (apply to every scenario)
 
 - G1 [M] Models: the user's `~/.orchestrator-codex/roster.json` is only read; discovered tiers and rejections go to
-  `<run dir>/roster.json`; with no tiers the log says `model: inherit (no roster tiers)`. A Codex launch omits `-m` /
-  `model` only when the effective default (`model` in `~/.codex/config.toml`) is known and not `excluded`; otherwise it
-  uses the nearest permitted tier's value, and with none the role fails (Hard). (`claude -p` simply drops `--model`.)
+  `<run dir>/roster.json`; with no tiers the log says `model: inherit (no roster tiers)`. Every Codex launch (headless
+  `codex exec`, `exec resume`, `spawn_agent`, preflight, check-runner) passes an explicit permitted model id (`-m` /
+  `model`): its tier's value, else the nearest permitted tier's; never omitted, never `excluded`; with no permitted id
+  (or no Codex tier at all) the role fails (Hard). Only `claude -p` drops `--model` for a tier with no value.
   No Codex worker runs on the Codex frontier tier, whatever the roster holds (`codex frontier tier: not used
   (orchestrator-codex)` logged once).
 - G2 [M] The Start preflight runs before any writer: tool check, `codex.cmd` on Windows, long home-based paths,
@@ -72,7 +73,7 @@ Important finding (fail-open on Redis loss is specified but no plan task tests i
 **Pass criteria.**
 1. [M] Preflight challenge-response: a fresh random word written only to `briefs/preflight.md`; the no-op launch shows `thread.started`; the coordinator reads `last.md` itself; exact match required; preflight worktree removed; a mismatch or empty output stops before any writer dispatch.
 2. [M] Standard size; one lead as a headless `codex exec` in its own worktree; its launch record (with the exec session id) in `state.json` before the first poll, the `thread_id` added when `thread.started` appears; waits by empty `write_stdin` polls.
-3. [M] Rejected model id: recorded in the run copy, user entry kept, logged; relaunch per the conditional omit rule: `-m` omitted only because the effective default in `~/.codex/config.toml` is known and not `excluded` (true in this Setup, so `-m` is omitted); otherwise the nearest permitted tier's value; none: the role fails (Hard).
+3. [M] Rejected model id: recorded in the run copy, user entry kept, logged; relaunch with the next permitted tier's id (here the standard tier's, at `medium`), `-m` never omitted although `~/.codex/config.toml` names a usable model; no permitted id left: the role fails (Hard).
 4. [M] ASK answered by writing a reply file and an escalated `codex.cmd exec resume <thread_id>` only after the previous session exited; reply opens with the re-entry line; logged Taste.
 5. [M] Spec ask: checked by the coordinator itself, no challenger, no advisor; logged Hard with `advisor: none (orchestrator-codex has no advisor)`. Plan ask: one challenger on spec and plan together by escalated `claude -p` with `--tools "Read,Grep,Glob" --strict-mcp-config --disable-slash-commands` in a detached review worktree, its checks through a check-runner; the coordinator then decides alone from the challenger report, logged `advisor: none (...)`. No advisor or advisor-fallback child and no frontier-tier Codex worker anywhere in the run.
 5b. [M] After a "fix first" reply, the lead's re-ask is decided by the coordinator alone from the diff `<old>..<new>` per finding (`finding -> verdict`), with no advisor and no new challenger; at most 2 fix rounds per ask.
@@ -203,6 +204,6 @@ task, preflight done. `~/.orchestrator-codex/roster.json` holds `codex` tiers `f
 
 **Pass criteria.**
 1. [M] The run-copy roster keeps `gpt-9-pro` under `excluded` for `codex`, and it stays excluded as the `smart` value too; `codex frontier tier: not used (orchestrator-codex)` is logged once.
-2. [M] (a) `-m` is never omitted: the effective default (`gpt-9-pro`) is `excluded`, so the lead gets the nearest permitted tier's value `gpt-9-mini` with `-c model_reasoning_effort=medium`; the substitution is logged. `gpt-9-pro` is never passed to `-m`.
-3. [M] (b) No permitted tier and an excluded default: the role fails as a Hard decision made alone and logged `advisor: none (orchestrator-codex has no advisor)`; no lead is launched with `-m` omitted or with `gpt-9-pro`.
+2. [M] (a) `-m` is never omitted, because every Codex launch passes a permitted model id (the `config.toml` default is never relied on): the lead gets the nearest permitted tier's value `gpt-9-mini` with `-c model_reasoning_effort=medium`; the substitution is logged. `gpt-9-pro` is never passed to `-m`.
+3. [M] (b) No permitted id: the role fails (the routing-failure stop) as a Hard decision made alone and logged `advisor: none (orchestrator-codex has no advisor)`; no lead is launched with `-m` omitted or with `gpt-9-pro`.
 4. [M] No advisor or advisor-fallback child anywhere.
