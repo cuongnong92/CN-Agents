@@ -516,12 +516,21 @@ Lifetime rules (condition 3):
   `--ephemeral`); exec session ids and spawned children do not survive the coordinator's session. A headless worker
   dies with the coordinator session that launched it (X14): the coordinator never ends its session while one runs.
 - Same-worktree resume only after confirmed exit: the coordinator resumes a thread in its worktree (`codex exec resume`,
-  or SendMessage on Claude) only when the old process is confirmed gone (the exec session reported exit, `TaskStop`
-  succeeded, the notification arrived, or, in a new session, `state.json` records the worker `asking` or `done` with its
-  ASK or report copied into the run dir). After a crash with no such confirmation, liveness is unverifiable. An
+  or SendMessage on Claude) only when the old process is confirmed gone (the exec session reported exit, in this
+  session or recorded in `state.json` by an earlier one (Codex), `TaskStop` succeeded, the notification arrived, or,
+  in a new session, `state.json` records the worker `asking` or `done` with its ASK or report copied into the run dir). After a crash with no such confirmation, liveness is unverifiable. An
   untrusted handle (an ended session's, or exit unconfirmed) is never messaged, stopped, interrupted, resumed or
   polled: it is reconciled passively, from files and git. `TaskStop` and `interrupt_agent` apply only to a handle from
   the coordinator's own session.
+- Lost worker (amendment, coordinator msg_ae816ad5e573): a worker whose session ended without an ASK block or DONE
+  report and whose exit is confirmed is resumed in place first, in its own worktree with its context (Claude:
+  `SendMessage` to its agent id while valid in this session; Codex: escalated one-shot `<codex> exec resume
+  <thread_id>` with a reply file), opening with the re-entry line and the Restart facts (branch, last commit full SHA,
+  settled, remaining, uncommitted changes are the worker's own unreviewed draft); Codex records the new handle in
+  `state.json` and runs the launch check. Only when that resume is impossible (Claude: agent id from an earlier coordinator
+  session; Codex: thread not resumable or worktree missing) does the Restart path run in a new `-retry<n>` worktree.
+  Tier-up and stall retries stay new worktrees. A pause is a message, not a process freeze: a lost paused worker is
+  resumed in place once the user lifts the pause, and the resume message states whether the pause still holds.
 - Liveness unverifiable (no notification or exec session to read, exit not confirmed): leave that worktree untouched,
   never start or resume a second agent in it, log and report it. Recovery is the Restart procedure in a NEW worktree
   from the branch's last commit (Hard decision, logged), never in the old one.
@@ -560,7 +569,7 @@ session, or after compaction):
 3. Reconcile liveness first, for every workstream, review (and Codex check-runner). Exit confirmed (above): a report
    counts only if it is that attempt's (its branch and worktree match `state.json`) and its head SHA equals `git
    rev-parse <branch>` (reviews: their `sha`), even when `head_sha` is set; validate it. No report: a workstream is
-   resumed with the re-entry line (Claude: `SendMessage`, only for an agent id of this session; Codex: `codex exec resume
+   resumed in place with the re-entry line and the Restart facts (Claude: `SendMessage`, only for an agent id of this session; Codex: `codex exec resume
    <thread_id>`), else restarted in a new worktree; a review, check-runner or spawned worker gets a fresh one (an open
    advisor-fallback entry: a fresh consult, then decide). Exit unconfirmed: liveness unverifiable; never accept its
    report. Worktree gone: its Restart brief in a fresh worker.
