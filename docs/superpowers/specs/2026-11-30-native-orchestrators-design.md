@@ -463,14 +463,15 @@ Recommendation: <yours>
 Context file: <absolute path or none>
 Parked: <items parked until the reply, or none>
 Worktree: <absolute path> Branch: <branch> Head: <full SHA>
+Attempt: {{attempt}} (or a later message's)
 ```
 
-The coordinator's reply names a reply id (`reply-<n>`, the reply file's name); the worker writes "approved" only next
+`{{attempt}}` is the workstream's `attempt` (other workers: 1); a later message's number replaces it. The coordinator's reply names a reply id (`reply-<n>`, the reply file's name); the worker writes "approved" only next
 to that id.
 
 ### 9.2 DONE block and report
 
-The report file holds orca's Finish fields in order, with `Worktree` after `Branch`: Status; Branch; Worktree; head
+The report file holds orca's Finish fields in order, with `Worktree` after `Branch` and `Attempt` (as in the ASK block) first: Attempt; Status; Branch; Worktree; head
 SHA; Base; Verification; Unverified; Failed or skipped; Also changed; Decisions; Result; Open risks. The final message
 starts with `DONE <status>` and repeats the report. Status as before (done, done_with_concerns, blocked, failed).
 
@@ -534,6 +535,17 @@ Lifetime rules (condition 3):
   session; Codex: thread not resumable or worktree missing) does the Restart path run in a new `-retry<n>` worktree.
   Tier-up and stall retries stay new worktrees. A pause is a message, not a process freeze: a lost paused worker is
   resumed in place once the user lifts the pause, and the resume message states whether the pause still holds.
+- Attempt numbers (review wave 2): each workstream's `attempt` in `state.json` is 1 at launch and +1 per relaunch or
+  message opening a worker turn (reply, send-back, follow-up, resume); that message names `Attempt: <n>`, and the ASK
+  and DONE blocks copy it. An ASK or DONE whose `Attempt` is not the current `attempt` is stale: logged, never accepted.
+- Pause persistence: a user pause is recorded per workstream as `pause` (`by`, `at`, `ref`: the user's message, quoted,
+  or its `decisions.md` entry time). Resume checks it before any reopen or restart: a paused worker stays idle (no
+  message, restart or new worker) until the user lifts it, and the user is told. A saved ASK (`asking`, ASK copied to
+  the run dir) is answered through the normal reply flow, never as a lost worker (Claude in a new session: Restart in
+  a new worktree with the ASK, its answer and the Restart facts; Codex: escalated `exec resume` with a reply file).
+- A worktree whose liveness is unverifiable is read with no status, or only with `--no-optional-locks` (Claude:
+  `git -C <worktree> --no-optional-locks status --porcelain`; Codex: the `safe.directory` form), so git does not
+  refresh or write its index.
 - Liveness unverifiable (no notification or exec session to read, exit not confirmed): leave that worktree untouched,
   never start or resume a second agent in it, log and report it. Recovery is the Restart procedure in a NEW worktree
   from the branch's last commit (Hard decision, logged), never in the old one.
@@ -556,7 +568,7 @@ Lifetime rules (condition 3):
  "size": "trivial|small|standard|large|research", "base_sha": "",
  "workstreams": [{"name": "", "mechanism": "", "handle": "", "agent": "", "model": "", "effort": "",
    "branch": "", "worktree": "", "base_ref": "", "deps": [], "head_sha": "",
-   "status": "pending|running|asking|done|failed|parked", "review_waves": 0}],
+   "status": "pending|running|asking|done|failed|parked", "review_waves": 0, "attempt": 1, "pause": null}],
  "reviews": [{"name": "", "mechanism": "", "handle": "", "of": "", "worktree": "",
    "status": "running|done|unavailable|reduced", "sha": "", "workstream": "", "fixed_by": ""}],
  "pending_gates": [{"item": "", "asked_at": ""}], "updated_at": ""}
@@ -574,7 +586,7 @@ session, or after compaction):
 3. Reconcile liveness first, for every unsettled workstream, review (and Codex check-runner); settled entries are not
    re-validated: a `done` workstream whose worktree cleanup removed is checked only by `git rev-parse <branch>` equal
    to `head_sha`, and a closed review needs nothing. Exit confirmed (above): a report
-   counts only if it is that attempt's (its branch and worktree match `state.json`) and its head SHA equals `git
+   counts only if it is that attempt's (its `Attempt`, branch and worktree match `state.json`) and its head SHA equals `git
    rev-parse <branch>` (reviews: their `sha`), even when `head_sha` is set; validate it. No report: a workstream is
    resumed in place with the re-entry line and the Restart facts (Claude: `SendMessage`, only for an agent id of this session; Codex: `codex exec resume
    <thread_id>`), else restarted in a new worktree; a review, check-runner or spawned worker gets a fresh one (an open
