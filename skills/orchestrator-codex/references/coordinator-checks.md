@@ -65,6 +65,6 @@ orchestrator-codex has no advisor (the user's decision), so you decide every Har
 
 A writer session ending with neither an ASK block nor a complete report (reviewers: a fresh reviewer; spawned reply-only workers: one `followup_task` asking for the DONE block, then a fresh worker):
 
-1. Read its state: `git log <branch>` from your checkout and the `safe.directory` porcelain, plus `.orchestrator-codex/report.md`, `ask.md` and `last.md` by path. Worktree gone: reconstruct it from the branch (`references/run-records.md`).
+1. Read its state: `git log <branch>` from your checkout and the `safe.directory` porcelain, plus `.orchestrator-codex/report.md`, `ask.md` and `last.md` by path. Worktree gone: no follow-up; a fresh worker with its Restart brief.
 2. Send one follow-up with `codex exec resume`: the re-entry line and exactly what is missing.
 3. If that session also ends without either, apply the stall triggers: a Hard decision.

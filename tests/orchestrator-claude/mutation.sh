@@ -95,6 +95,7 @@ REMOVE=(
   "routing|$REF/model-routing.md|\"excluded\""
   "routing|$REF/model-routing.md|is known and not \`excluded\`"
   "contracts|$REF/worker-contracts.md|reply-only workers (no worktree) keep it in the ASK"
+  "contracts|$REF/worker-contracts.md|and write no file. Spec and plan approvals"
   "review|$REF/review-and-parallel.md|git merge-base --is-ancestor"
   "review|$REF/review-and-parallel.md|newest started link"
   "review|$REF/review-and-parallel.md|never \`--force\`"
@@ -113,6 +114,7 @@ REMOVE=(
   "records|$REF/run-records.md|even when \`head_sha\` is set"
   "records|$REF/run-records.md|reconcile it passively"
   "coordinator|$REF/coordinator-checks.md|Reply-only workers: skip steps 3 and 6"
+  "coordinator|$REF/coordinator-checks.md|Worktree gone: no follow-up; a fresh worker with its Restart brief"
   "native|$REF/native-mechanics.md|validate it without the worktree"
   "native|$REF/native-mechanics.md|record the pending Hard decision in \`reviews\`"
   "native|$REF/native-mechanics.md|Every \`SendMessage\` to a worker with a worktree"
@@ -186,11 +188,11 @@ expected_count() {
     gate) echo 1 ;;
     routing) echo 9 ;;
     portable) echo 1 ;;
-    contracts) echo 7 ;;
+    contracts) echo 8 ;;
     review) echo 7 ;;
     records) echo 18 ;;
     skill_body) echo 3 ;;
-    coordinator) echo 11 ;;
+    coordinator) echo 12 ;;
     audit_rules) echo 5 ;;
     native) echo 23 ;;
     zero_orca) echo 11 ;;

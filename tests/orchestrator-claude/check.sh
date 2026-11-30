@@ -158,7 +158,8 @@ check_contracts() {
   for s in "Unverified" "Result" "Failed or skipped" "Also changed" "head SHA" "Worktree" \
            "never weaken, skip or delete a test" "Your human partner" "coordinator" \
            'git commit --allow-empty' "is not the user's checkout" 'Fail closed' \
-           'reply-only workers (no worktree) keep it in the ASK'; do
+           'reply-only workers (no worktree) keep it in the ASK' \
+           'and write no file. Spec and plan approvals'; do
     grep -qF -- "$s" "$f" || fail contracts "worker-contracts.md missing '$s'"
   done
   n=$(grep -cF 'Do not run brainstorming' "$f")
@@ -229,7 +230,8 @@ check_coordinator() {
            'no advisor and no new challenger' 'at most once each' 'only for a Critical finding' \
            'not to a later spec change' 'override the Hard rule' 'finding -> verdict' \
            'one-line reason per Critical or Important finding' 'consult the advisor in this turn' \
-           'must re-ask at its new head' 'fresh reviewer' 'Reply-only workers: skip steps 3 and 6'; do
+           'must re-ask at its new head' 'fresh reviewer' 'Reply-only workers: skip steps 3 and 6' \
+           'Worktree gone: no follow-up; a fresh worker with its Restart brief'; do
     grep -qF -- "$t" "$f" || fail coordinator "coordinator-checks.md missing '$t'"
   done
 }

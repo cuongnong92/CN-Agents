@@ -71,8 +71,8 @@ Re-asks after "fix first" and fix waves get no consult. These caps override the 
 
 A worker turn ending with neither an ASK block nor a complete report:
 
-1. Read its worktree: `git -C <worktree> log` and `status --porcelain`, plus `.orchestrator-claude/report.md` and `ask.md` by path. Worktree gone: reconstruct it from the branch (`references/run-records.md`).
+1. Read its worktree: `git -C <worktree> log` and `status --porcelain`, plus `.orchestrator-claude/report.md` and `ask.md` by path. Worktree gone: no follow-up; a fresh worker with its Restart brief.
 2. Send one follow-up with `SendMessage`: the re-entry line and exactly what is missing.
 3. If that turn also ends without either, apply the stall triggers: a Hard decision.
 
-Reviewers, challengers and lenses get a fresh reviewer instead (`## Validating a report`). Reply-only workers have no worktree to read: one follow-up asking for the DONE block, then a fresh worker.
+Reviewers, challengers and lenses get a fresh reviewer instead. Reply-only workers have no worktree to read: one follow-up asking for the DONE block, then a fresh worker.

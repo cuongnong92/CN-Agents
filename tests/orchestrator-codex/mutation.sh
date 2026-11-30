@@ -107,6 +107,7 @@ REMOVE=(
   "routing|$REF/model-routing.md|passes its effective tier's level"
   "routing|$REF/model-routing.md|a cheap \`high\` is a routing failure"
   "contracts|$REF/worker-contracts.md|reply-only workers (no worktree) keep it in the ASK"
+  "contracts|$REF/worker-contracts.md|and write no file. Spec and plan approvals"
   "review|$REF/review-and-parallel.md|git merge-base --is-ancestor"
   "review|$REF/review-and-parallel.md|newest started link"
   "review|$REF/review-and-parallel.md|never \`--force\`"
@@ -127,6 +128,7 @@ REMOVE=(
   "records|$REF/run-records.md|Record each launch (worker, worktree, command, exec session id)"
   "records|$REF/run-records.md|Before the preflight launch"
   "coordinator|$REF/coordinator-checks.md|Reply-only workers: skip steps 3 and 6"
+  "coordinator|$REF/coordinator-checks.md|Worktree gone: no follow-up; a fresh worker with its Restart brief"
   "native|$REF/native-mechanics.md|<codex> exec -C"
   "native|$REF/native-mechanics.md|\`codex.cmd\` on Windows, \`codex\` elsewhere"
   "native|$REF/native-mechanics.md|(\`exec resume\` takes no \`-s\`)"
@@ -212,11 +214,11 @@ expected_count() {
     gate) echo 1 ;;
     routing) echo 12 ;;
     portable) echo 1 ;;
-    contracts) echo 7 ;;
+    contracts) echo 8 ;;
     review) echo 7 ;;
     records) echo 20 ;;
     skill_body) echo 3 ;;
-    coordinator) echo 8 ;;
+    coordinator) echo 9 ;;
     audit_rules) echo 6 ;;
     native) echo 41 ;;
     zero_orca) echo 11 ;;
