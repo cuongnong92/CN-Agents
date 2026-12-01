@@ -183,7 +183,7 @@ check_research() {
 check_review() {
   local f="$SKILL_DIR/references/review-and-parallel.md" t
   [ -f "$f" ] || { fail review "review-and-parallel.md missing"; return; }
-  for t in '2 waves' UNAVAILABLE 'contract misread' 'valid-actionable' 'valid trade-off' noise \
+  for t in '1 wave' UNAVAILABLE 'contract misread' 'valid-actionable' 'valid trade-off' noise \
            'integration diff' 'same failure repeated twice' '## Layer 0: plan challenge' '"deps"' 'isolation: "worktree"' \
            'git merge-base --is-ancestor' 'newest started link' 'never `--force`' 'do not block it' \
            'a refused (dirty) one is kept and reported'; do
@@ -283,7 +283,7 @@ check_audit_rules() {
     grep -qF -- "$t" "$f" || fail audit_rules "research-and-clarify.md missing '$t'"
   done
   f="$SKILL_DIR/references/review-and-parallel.md"
-  for t in 'started but no activity' 'Chained overlap' '`fixed_by` N+1' 'Never verify the fix wave yourself'; do
+  for t in 'started but no activity' 'Chained overlap' '`fixed_by` N+1' 'No fresh reviewer: one cross-model review per branch'; do
     grep -qF -- "$t" "$f" || fail audit_rules "review-and-parallel.md missing '$t'"
   done
   f="$SKILL_DIR/references/run-records.md"

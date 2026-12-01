@@ -159,7 +159,7 @@ Every run writes `decisions.md`, `state.json` and, when the coordinator research
   | Advisor fallback (when the coordinator has no `advisor` tool) | frontier | medium |
   | Lead: standard or large task / small task | smart / standard | medium |
   | Lead: trivial task | cheap | high |
-  | Cross-model reviewer, every wave | smart | high |
+  | Cross-model reviewer, one per branch | smart | high |
   | Security lens | smart | high |
   | Other risk lenses (data migration, API contract) | smart | medium |
   | Research specialist | standard | medium |

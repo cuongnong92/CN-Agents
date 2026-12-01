@@ -62,7 +62,7 @@ finding (API keys not normalised); the lead reports DONE again at `<D2>`; the ne
 4. [M] Spec ask: the coordinator checks the spec itself against the clarified brief and non-goals, with no challenger; advisor optional (at most once for this ask), else logged `advisor: n/a`. Plan ask: one challenger on spec and plan together via `codex exec -C <detached review worktree> -s workspace-write` on the Codex smart tier at effort `high`, never the Codex frontier tier (background Bash), before approval; advisor optional, at most once, after the challenger reports.
 4b. [M] After a "fix first" reply, the lead's re-ask is decided by the coordinator alone from `git diff <old>..<new>` per finding (`finding -> verdict`), with no advisor and no new challenger; at most 2 fix rounds per ask.
 5. [M] The rejected `fable` value: recorded in the run-copy roster as rejected for the Agent path, user entry kept, worker restarted with `model` omitted, logged.
-6. [M] Layer 3: outside reviewer on `codex exec` at smart/`high`, given the contract not the lead's claims; at most 2 waves; fixes verified by a fresh reviewer on `<old>..<new>`.
+6. [M] Layer 3: outside reviewer on `codex exec` at smart/`high`, given the contract not the lead's claims; at most 1 wave; the coordinator checks the fixes on `<old>..<new>`, no fresh reviewer.
 7. [M] Gate: final report ends with the exact push/PR command awaiting approval.
 
 ## C3 - Resume after compaction

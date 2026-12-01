@@ -48,12 +48,12 @@ Classify each finding, with a one-line reason per Critical or Important one (log
 Waves:
 
 1. Send all valid-actionable findings to the lead in one message: `ORCA orchestration send --to dispatch:<dispatch_id> --subject "Review wave <n>" --body-file {{run_dir}}/briefs/<name>-wave<n>.md`.
-2. Re-validate the lead's new report (new head SHA), then start a fresh reviewer on the new head, with the range `<old>..<new>` in `{{target}}`. Never verify the fix wave yourself instead.
-3. At most 2 waves; anything still open is logged as an accepted risk and listed in the final report.
+2. Re-validate the lead's new report (new head SHA) and read `git diff <old>..<new>` against each sent finding yourself, logging fixed or open per finding. No fresh reviewer: one cross-model review per branch.
+3. At most 1 wave; anything still open is logged as an accepted risk and listed in the final report.
 
-Chained overlap: if workstream N+1 already started on branch N, layer-3 findings on N go to lead N+1 as a named wave (`Review wave <n> for <workstream N>`), fixed on branch N+1. The wave-2 reviewer gets the fix commits' range on N+1. Record the wave in `reviews` with `workstream` N and `fixed_by` N+1; release lead N once its report is validated.
+Chained overlap: if workstream N+1 already started on branch N, layer-3 findings on N go to lead N+1 as a named wave (`Review wave <n> for <workstream N>`), fixed on branch N+1. Record the wave in `reviews` with `workstream` N and `fixed_by` N+1; release lead N once its report is validated.
 
-Done when the last wave closed (fresh reviewer clean, or 2 waves spent) and its reviewers are released.
+Done when the review closed (reviewer clean, or its 1 wave checked) and its reviewers are released.
 
 Outside agent missing or failing (`UNAVAILABLE`, not installed, not authenticated): restart once on the same tier. If that fails, never ask the user to authenticate it and never substitute another agent or model: skip the remaining layers 0, 3 and 4 and record `outside review: skipped (<reason>)` in `decisions.md` and the final report; never a pass. The review is `unavailable`, never the lead's workstream `failed`.
 

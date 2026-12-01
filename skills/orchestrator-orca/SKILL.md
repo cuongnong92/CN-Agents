@@ -104,7 +104,7 @@ Done when each message is answered, or validated with its report in `{{run_dir}}
 
 Standard and large runs: layers 3 and 4, plus integration for large runs, per `references/review-and-parallel.md`.
 
-Done when every review is closed (clean, fixed within 2 waves, or logged as accepted risk or missing coverage), its reviewers released, and the result head validated.
+Done when every review is closed (clean, fixed within 1 wave, or logged as accepted risk or missing coverage), its reviewers released, and the result head validated.
 
 ### 7. Gate
 

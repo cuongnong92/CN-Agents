@@ -57,7 +57,7 @@ Only `medium` and `high`; never `low` or any level above `high` (`xhigh`, `max`,
 
 - Frontier tier: always `medium`, never raised.
 - Cheap tier: `high` by default.
-- Smart and standard tiers: `high` for reviews (cross-model, security lens, every re-review), else `medium`, per the role table.
+- Smart and standard tiers: `high` for reviews (cross-model, security lens), else `medium`, per the role table.
 
 If the agent rejects a level or `efforts` lacks it: `high` falls back to `medium`; `medium` to `--model` alone (agent's default effort). Update the roster, log it.
 

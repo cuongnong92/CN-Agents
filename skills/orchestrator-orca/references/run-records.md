@@ -52,7 +52,7 @@ Field notes:
 - `base_sha`: full SHA the first workstream started from.
 - `head_sha`: the validated head from the worker's report; empty until then.
 - `status`: `parked` means the whole workstream waits on a gate item or a Hard decision; a lead that parked one item and keeps working stays `running` (the item is in `pending_gates`).
-- `review_waves`: layer-3 waves sent to that lead (at most 2; `references/review-and-parallel.md`).
+- `review_waves`: layer-3 waves sent to that lead (at most 1; `references/review-and-parallel.md`).
 - `reviews`: every non-lead worker (reviewer, lens, advisor fallback, ChatGPT delegate) and what it covers, so a resume can reconcile it. Optional `workstream`: the workstream it reviews; `fixed_by`: the workstream whose lead fixes its findings, when that is a later chained one.
 - `updated_at`: ISO 8601 with timezone, from the shell clock at write time (`date`; `Get-Date -Format o`), never estimated.
 

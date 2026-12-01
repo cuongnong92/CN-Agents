@@ -186,7 +186,7 @@ check_research() {
 check_review() {
   local f="$SKILL_DIR/references/review-and-parallel.md" t
   [ -f "$f" ] || { fail review "review-and-parallel.md missing"; return; }
-  for t in '2 waves' UNAVAILABLE 'contract misread' 'valid-actionable' 'valid trade-off' noise \
+  for t in '1 wave' UNAVAILABLE 'contract misread' 'valid-actionable' 'valid trade-off' noise \
            'integration diff' 'same failure repeated twice' '## Layer 0: plan challenge' '"deps"' 'git worktree add' \
            'git merge-base --is-ancestor' 'newest started link' 'never `--force`' 'do not block it' \
            'a refused (dirty) one is kept and reported'; do
@@ -291,7 +291,7 @@ check_audit_rules() {
     grep -qF -- "$t" "$f" || fail audit_rules "research-and-clarify.md missing '$t'"
   done
   f="$SKILL_DIR/references/review-and-parallel.md"
-  for t in 'started but no activity' 'Chained overlap' '`fixed_by` N+1' 'Never verify the fix wave yourself'; do
+  for t in 'started but no activity' 'Chained overlap' '`fixed_by` N+1' 'No fresh reviewer: one cross-model review per branch'; do
     grep -qF -- "$t" "$f" || fail audit_rules "review-and-parallel.md missing '$t'"
   done
   f="$SKILL_DIR/references/run-records.md"
@@ -369,7 +369,7 @@ Re-check after "fix first": never let the lead proceed without that re-ask. You 
 ## Advisor caps
 orchestrator-codex has no advisor (the user's decision), so you decide every Hard call alone from the evidence (reports, diffs, the clarified brief) and log `advisor: none (orchestrator-codex has no advisor)`; the plan-ask challenger and the layer-3 reviewers are the independent checks.
 @native-mechanics.md
-`--safe-mode` skips project hooks (probed). It cannot run git: for reviewers and lenses, save `git diff <base>..<head>` (wave 2: `<old>..<new>`; integration: its range) to `reports/<name>.diff` and name it in `{{inputs}}`. Its `Verify with:` check-runner in that worktree finishes before the reviewer launches. Save the JSON result's text to `reports/<name>.md`. It reports or uses any tool beyond Read, Grep, Glob (and a read-only advisor), or the CLI rejects the flags: `reduced coverage: same-vendor review (outside reviewer tools not restricted)`.
+`--safe-mode` skips project hooks (probed). It cannot run git: for reviewers and lenses, save `git diff <base>..<head>` (integration: its range) to `reports/<name>.diff` and name it in `{{inputs}}`. Its `Verify with:` check-runner in that worktree finishes before the reviewer launches. Save the JSON result's text to `reports/<name>.md`. It reports or uses any tool beyond Read, Grep, Glob (and a read-only advisor), or the CLI rejects the flags: `reduced coverage: same-vendor review (outside reviewer tools not restricted)`.
 @research-and-clarify.md
 A research or doc task logs `size: research` instead of a size class. Its final recommendation is a Hard decision, made alone from the evidence and logged `advisor: none (orchestrator-codex has no advisor)` before it goes into `clarified-brief.md`.
 - **Repo-bound judgment:** your own Hard call. orchestrator-codex has no advisor: decide alone from the read-only workers' evidence (file:line, command output), log the reasons and what you weighed, with `advisor: none (orchestrator-codex has no advisor)`.
