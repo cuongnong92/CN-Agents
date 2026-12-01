@@ -68,12 +68,10 @@ Environment or tooling failures (worktree lost, tool error, refused approval) ge
 
 A lost worker whose exit is confirmed is resumed in place first; a new worktree only when that resume is impossible. Lost: no ASK or DONE. Resume: a reply (`references/native-mechanics.md`) with the re-entry line, the Restart facts below and "uncommitted changes are your own unreviewed draft", then `## Launch check` (`references/coordinator-checks.md`). Impossible: thread not resumable, or worktree missing.
 
-Restart, for a lost or stalled worker: write `{{run_dir}}/briefs/<name>-restart.md`, a `Restart:` block naming the previous branch, its last commit (full SHA), what is settled, what remains, and "start from that commit; do not redo settled work", from the run-dir copies, never from memory.
+Restart, for a lost or stalled worker: write `{{run_dir}}/briefs/<name>-restart.md`, a `Restart:` block naming the previous branch, its last commit (full SHA), what is settled, what remains, any open ASK with its answer, and "start from that commit; do not redo settled work", from the run-dir copies, never from memory.
 
-Retry only after a confirmed exit (`references/run-records.md`).
-
-Every retry (tier-up, stall or restart) is a new worktree and a new `codex exec`, never a resume of the old one: `git worktree add -b <run>-<workstream>-retry<n> <wt> <last commit SHA>`, that SHA as `{{base_ref}}`, launched per `## Workers` (`references/native-mechanics.md`). Its brief: the original plus the Restart block or failure summary, as a new file.
+Every retry (tier-up, stall or restart) is a new worktree and a new `codex exec`, never a resume of the old one: `git worktree add -b <run>-<workstream>-retry<n> <wt> <last commit SHA>`, that SHA as `{{base_ref}}`, launched per `## Workers` (`references/native-mechanics.md`). Its brief: the original (brainstorming dropped once a spec is approved) plus the Restart block or failure summary, as a new file.
 
 ## SDD inside a lead
 
-SDD's own model rules govern a lead's subagents; this file governs only the workers you start.
+SDD's own model rules govern a lead's subagents.

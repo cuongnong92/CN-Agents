@@ -44,9 +44,9 @@ Waves:
 2. Re-validate the lead's new report (new head SHA) and read `git diff <old>..<new>` against each sent finding yourself, logging fixed or open per finding. No fresh reviewer: one cross-model review per branch.
 3. At most 1 wave; anything still open is logged as an accepted risk and listed in the final report.
 
-Chained overlap: if a later workstream already started from branch N, layer-3 findings on N go to the newest started link of the chain (N+1, or N+2 if it already branched from N+1) as a named wave (`Review wave <n> for <workstream N>`), fixed on its branch. Record the wave in `reviews` with `workstream` N and `fixed_by` N+1 (or that later link); lead N is finished once its report is validated. Before the gate, check each accepted fix is on the result tip (`git merge-base --is-ancestor <fix commit> <result head>`, logged); a missing one goes to the last lead as a wave.
+Chained overlap: if a later workstream already started from branch N, layer-3 findings on N go to the newest started link of the chain as a named wave (`Review wave <n> for <workstream N>`), fixed on its branch. Record the wave in `reviews` with `workstream` N and `fixed_by` N+1 (or that later link); the wave counts toward N's `review_waves`, not the fixer's; lead N is finished once its report is validated. Before the gate, check each accepted fix is on the result tip (`git merge-base --is-ancestor <fix commit> <result head>`) and re-read its file:line there (still fixed), both logged; a missing or reverted one goes to the last lead as a wave.
 
-Done when the review closed (reviewer clean, or its 1 wave checked) and its review worktrees are removed (or kept and reported).
+Done when the review closed (clean, or its 1 wave checked) and its review worktrees removed (or kept and reported).
 
 Outside agent missing, failing or not restricted (`UNAVAILABLE`, not installed, not authenticated, restriction rejected): restart once, same tier; then the same-vendor fallback runs this and the remaining layers (`references/model-routing.md`), logged and reported as `reduced coverage: same-vendor review (<reason>)`, never a cross-model pass; never ask the user to install or authenticate it, never run it unrestricted. The review is `reduced`; the lead's workstream is not `failed`.
 

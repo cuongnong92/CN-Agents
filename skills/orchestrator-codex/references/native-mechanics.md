@@ -13,11 +13,11 @@ At step 1 (Start), in order, before any worker:
 2. Shell: `<codex>` in every command is `codex.cmd` on Windows, `codex` elsewhere.
 3. Paths: build paths from the home directory (`$HOME`, `$env:USERPROFILE`), long path form; never use temp.
 4. Run-root write test: write the run dir's `state.json` under `~/.orchestrator-codex/runs` with the default sandbox. Denied: stop, write records nowhere else, and tell the user to restart Codex from the repo with `codex --add-dir <absolute path of ~/.orchestrator-codex/runs>` (only `runs`, never its parent; persisting it in config is the user's choice, Gate).
-5. Real launch (after the roster), challenge-response: write a random word into `<run dir>/briefs/preflight.md`; then four escalated commands, justification per command `preflight-<n>: worktree add|mkdir|launch|remove <wt>`: `git worktree add --detach <wt> <base_sha>` at `~/.orchestrator-codex/worktrees/<repo-slug>/<run>-preflight-<n>` (`<n>`: next unused for this run, not `attempt`), `mkdir`, standard tier `<codex> exec -C <wt> -s workspace-write --json -o <wt>/.orchestrator-codex/last.md -m <id> -c model_reasoning_effort=<lvl> "Read <run dir>/briefs/preflight.md and reply with its one word."`. Pass: `thread.started` in its output and the word, read by you from `last.md`, matches exactly. Remove the worktree (refused: kept, reported). Refused or failing: stop, tell the user why the skill needs it; never fall back to writers in your workspace.
+5. Real launch (after the roster), challenge-response: write a random word into `<run dir>/briefs/preflight.md`; then four escalated commands, justification per command `preflight-<n>: worktree add|mkdir|launch|remove <wt>`: `git worktree add --detach <wt> <base_sha>` at `~/.orchestrator-codex/worktrees/<repo-slug>/<run>-preflight-<n>` (`<n>`: next unused for this run, not `attempt`), `mkdir`, standard tier `<codex> exec -C <wt> -s workspace-write --json -o <wt>/.orchestrator-codex/last.md -m <id> -c model_reasoning_effort=<lvl> "Read <run dir>/briefs/preflight.md and reply with its one word."`. Launch record first (`## Lifetime rules`). Pass: `thread.started` in its output and the word, read by you from `last.md`, matches exactly. Remove the worktree (refused: kept, reported). Refused or failing: stop, tell the user why the skill needs it; never fall back to writers in your workspace.
 
 ## Escalation
 
-Every escalated command (worktree add or remove, `mkdir`, launch, resume, outside review, check-runner) is one `exec_command` with `sandbox_permissions: "require_escalated"` and its own `justification: "<worker>: <action> <path>"`, one per command, never shared: a one-shot approval, never a reusable rule. Every new session fixes `-s workspace-write` (`exec resume` takes no `-s`); never `--ephemeral` (resume needs the session file).
+Every escalated command is one `exec_command` with `sandbox_permissions: "require_escalated"` and its own `justification: "<worker>: <action> <path>"`, one per command, never shared: a one-shot approval, never a reusable rule. Every new session fixes `-s workspace-write` (`exec resume` takes no `-s`); never `--ephemeral` (resume needs the session file).
 
 After each `git worktree add`, before any `-o` into it: `mkdir <absolute wt path>/.orchestrator-codex`, one line valid in PowerShell and bash (forward slashes; no `-p` or `&&`).
 
@@ -36,11 +36,11 @@ mkdir <wt>/.orchestrator-codex
   `<wt>` is `~/.orchestrator-codex/worktrees/<repo-slug>/<name>`, absolute. Same-vendor reviewers: `worktree add --detach <wt> <head_sha>` (justification `<name>: worktree add <wt>`). A headless lead's own `spawn_agent` children inherit its worktree. Never spawn a writer: a child runs in your cwd and sandbox.
 - Handle: launch record (with exec session id) per `## Lifetime rules` (`references/run-records.md`); never relaunch while the first launch's state is unknown.
 - Read-only workers that run no checks (specialist, research, ChatGPT delegate): `spawn_agent` with the brief line as `message`, `fork_turns: "none"`, `model`, `reasoning_effort`, and a `task_name` of lowercase letters, digits and underscores, unique per run (`<run>_<role>_<n>`). Finish is a reply only, saved to `reports/<name>.md`. A child runs in the user's checkout: compare `git status --porcelain` there before the spawn and after the reply, ignoring paths this run made; any other difference is logged verbatim, reported, and a Hard decision, not an automatic stop.
-- Start block: `references/worker-contracts.md` (no base switch; fails closed).
+- Start block: `references/worker-contracts.md`.
 
 ## Replies, resume and stop
 
-- Write the text to `<run dir>/briefs/<name>-reply-<n>.md` (reply id `reply-<n>`; send-backs `-fixup`, `-wave<n>`), opening with the re-entry line and the new `Attempt: <n>`. Headless: escalated `<codex> exec resume <thread_id> --json -o <wt>/.orchestrator-codex/last.md -m <id> -c model_reasoning_effort=<lvl> "Read <reply path> and follow it."` (justification `<name>: resume <wt>`), only after that thread's previous exec session exited. Spawned: `followup_task`, no re-entry line.
+- Only while `pause` is unset: write the text to `<run dir>/briefs/<name>-reply-<n>.md` (reply id `reply-<n>`; send-backs `-fixup`, `-wave<n>`), opening with the re-entry line and the new `Attempt: <n>`, then that `attempt` into `state.json`. Headless: escalated `<codex> exec resume <thread_id> --json -o <wt>/.orchestrator-codex/last.md -m <id> -c model_reasoning_effort=<lvl> "Read <reply path> and follow it."` (justification `<name>: resume <wt>`), only after that thread's previous exec session exited; record its exec session id before polling. Spawned: `followup_task`, no re-entry line.
 - Re-entry line:
 
 ```text
@@ -57,7 +57,7 @@ Asking the user meanwhile: with `request_user_input_async`, ask and keep polling
 
 ## Check-runner
 
-Plain `git -C <wt>` fails in your sandbox. Head, log, diff and porcelain checks: `git -c safe.directory=<wt> -C <wt> --no-optional-locks <command>`, logged coordinator-run. Branch heads and diffs also read from your checkout, no approval (`git rev-parse <branch>`, `git diff`).
+Plain `git -C <wt>` fails in your sandbox. Head, log, diff and porcelain checks: `git -c safe.directory=<wt> -C <wt> --no-optional-locks <command>`, logged coordinator-run. Branch heads and diffs also read from your checkout, no approval.
 
 Tests run in a check-runner: a launch as in `## Workers` (justification `<name>: check-runner <wt>`; standard tier, effort its tier's level per `references/model-routing.md`) with `-o <wt>/.orchestrator-codex/check-<n>.md` and its fixed brief (`references/worker-contracts.md`). Before it, record that worktree's `rev-parse HEAD` (equal to the SHA under check) and `status --porcelain --untracked-files=no` (empty): a dirty or moved tree rejects the run; `<n>` is new per run, so each command gets a fresh `check-<n>-<k>.out` and `.exit`. After its exit, re-read both: a changed HEAD or tracked file voids the run. Read every `.out` and `.exit` yourself: an incomplete `.out`/`.exit` pair or a missing or non-zero `.exit` fails that command. Copy them to `reports/<name>-check<n>/`; log the counts as run by the check-runner.
 

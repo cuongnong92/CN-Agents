@@ -13,7 +13,7 @@ You are the orchestrator: you own every decision, review and report. Orca worker
 
 1. You decide everything, pick the skills and assign the work.
 2. You choose agent, model and effort for every worker (`references/model-routing.md`); this skill is the user's standing say-so for `--model`.
-3. Brainstorming belongs to the worker that owns a design decision (a spec author, or a lead facing a gap the plan leaves); others work from the approved plan.
+3. Brainstorming runs once per standard workstream, for its first spec; trivial and small leads, waves, fixups, restarts and retries never require it: the lead decides.
 4. Unclear work is grilled first (step 3), then executed.
 
 Orca guide overrides: you answer every worker `ask` yourself; every writing worker starts with `--worktree new-child`.
@@ -68,7 +68,7 @@ Recon read-only, then classify:
 | Size | Signals | The lead runs |
 |---|---|---|
 | trivial | ≤2 files, obvious change, no design choice | The change, verification, report; no brainstorming, spec or plan. |
-| small | One concern, a few files, at most one design choice | A short design note (brainstorming), the change, a task review. |
+| small | One concern, a few files, at most one design choice | The change on its own design call (no brainstorming), a task review. |
 | standard | Multi-file feature or fix with real design choices | brainstorming, spec, writing-plans, SDD, final review. |
 | large | Several separable concerns, or more than one subsystem | You split it into workstreams, each a standard lead; contract-first. |
 

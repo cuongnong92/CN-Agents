@@ -14,11 +14,11 @@ Create the directory, `decisions.md`, `state.json` and `<run dir>/roster.json` a
 
 ## decisions.md
 
-One line per entry, appended in time order, in the template under `## Log` in SKILL.md. Re-read that template after a compaction or resume.
+One line per entry, appended in time order, in the template under `## Log` in SKILL.md.
 
 - Mechanical entries are optional; Taste, Hard and Gate entries are required.
 - Hard entries name the advisor consult made in the same turn (or the advisor-fallback worker's report) and its view, except where `## Advisor caps` (`references/coordinator-checks.md`) lets you skip it: log `advisor: n/a`.
-- Gate entries record what was asked, when, and the user's answer.
+- Gate entries record what was asked, when, and the answer.
 - Also log: size class, rejected reports, missing or reduced review coverage, accepted risks, stall triggers, porcelain differences in the user's checkout, and `finding -> verdict` per checked fix.
 
 ## state.json
@@ -30,26 +30,26 @@ One line per entry, appended in time order, in the template under `## Log` in SK
    "branch": "", "worktree": "", "base_ref": "", "deps": [], "head_sha": "",
    "status": "pending|running|asking|done|failed|parked", "review_waves": 0, "attempt": 1, "pause": null}],
  "reviews": [{"name": "", "mechanism": "", "handle": "", "of": "", "sha": "", "worktree": "",
-   "status": "running|done|unavailable|reduced", "workstream": "", "fixed_by": ""}],
+   "status": "running|done|unavailable|reduced", "workstream": "", "fixed_by": "", "attempt": 1}],
  "pending_gates": [{"item": "", "asked_at": ""}], "updated_at": ""}
 ```
 
 Field notes:
 
-- `repo`: canonical absolute path of the user's checkout (`git rev-parse --show-toplevel`); `common_dir`: its absolute `git rev-parse --git-common-dir`. `task`: the request. `user_language`: the request's language, for every message to the user, after a resume too.
+- `repo`: canonical absolute path of the user's checkout (`git rev-parse --show-toplevel`); `common_dir`: its absolute `git rev-parse --git-common-dir`. `task`: the request. `user_language`: the request's language, kept after a resume.
 - `mechanism`: `agent` or `bash-codex` (a background `codex exec`). `handle`: the agent id or background task id; never the only record.
 - `base_sha`: the first workstream's start SHA; `base_ref`: each Start block's SHA (full).
 - `branch` and `worktree`: from the worker's report. `head_sha`: the validated head; empty until then.
 - `status`: `asking`, its turn ended with an ASK; `parked`, the whole workstream waits on a gate item or Hard decision (a lead that parked one item stays `running`). `review_waves`: layer-3 waves sent to that lead.
-- `attempt`: 1 at launch, +1 per relaunch or message opening a worker turn. `pause`: `by`, `at`, `ref` (the user's message, quoted, or its `decisions.md` time) while a user pause holds.
-- `reviews`: every non-lead worker and what it covers; `sha`: the reviewed SHA; `reduced`: a same-vendor fallback ran it; optional `"workstream"` (reviewed) and `"fixed_by"` (the chained fixing workstream).
+- `attempt`: 1 at launch, +1 per relaunch or message opening a worker turn. Saved before that launch or send, reviews included. `pause`: `by`, `at`, `ref` (the user's message, quoted, or its `decisions.md` time) while a user pause holds.
+- `reviews`: every non-lead worker; `sha`: the reviewed SHA; `reduced`: a same-vendor fallback ran it; optional `"workstream"` (reviewed) and `"fixed_by"` (the chained fixing workstream).
 - `updated_at`: ISO 8601 with timezone, from the shell clock at write time.
 
 Write after every dispatch and settle: each start, ASK, report verdict, each approval reply, review wave, phase change, gate asked or answered, pause set or lifted. Rewrite the whole file each time.
 
 Gate answers: log the answer and clear the item from `pending_gates`; a mid-run answer keeps `phase`. You run an approved command only for run work (push, PR, merge, a worker's shared-state action); user-owned actions (install scripts, persisted rules or permissions, global config, credentials) go to the user as exact commands. `phase` becomes `done` only after the final report, with nothing pending.
 
-Cleanup, only after the terminal review closed and every worker's exit is confirmed: archive each worktree's declared artifacts (report, `last.md`) into `reports/`, then plain `git worktree remove <path>` for each lead and integrator worktree (and any review worktree left) this run created, never `--force`; branches stay. Ignored run files do not block it. A refused (dirty) worktree is kept, logged, and listed in the final report with its contents and remove command (cache-only leftovers listed separately).
+Cleanup, only after the terminal review closed and every worker's exit is confirmed: archive each worktree's declared artifacts (report, `last.md`) and any other ignored non-cache file (`status --porcelain --ignored`) into `reports/`, then plain `git worktree remove <path>` for each lead and integrator worktree (and any review worktree left) this run created, never `--force`; branches stay. Ignored run files do not block it. A refused (dirty) worktree is kept, logged, and listed in the final report with its contents and remove command (cache-only leftovers listed separately).
 
 ## Lifetime rules
 

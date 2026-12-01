@@ -44,10 +44,11 @@ If Target names steps to skip or a different role (integrator), it overrides the
 You are a top-level session, not a subagent: the SUBAGENT-STOP clause in
 superpowers:using-superpowers does not apply to you. Invoke these skills: {{skills}}
 Missing a named skill? Ask the coordinator; never improvise one.
-- superpowers:brainstorming only if you own an unsettled design decision; otherwise skip it.
-  Tell every implementer, reviewer and specialist you dispatch not to run brainstorming;
-  they work from the approved plan.
-- superpowers:writing-plans, then superpowers:subagent-driven-development (SDD).
+- superpowers:brainstorming only if listed above, once, to write this workstream's first spec.
+  Waves, fixups, restarts and fixes inside an approved spec: your own approach, no brainstorming
+  (this overrides using-superpowers). Tell every implementer, reviewer and specialist you
+  dispatch not to run brainstorming.
+- If listed: superpowers:writing-plans, then superpowers:subagent-driven-development (SDD).
   Ask the coordinator to approve the spec before writing-plans, then the plan before SDD.
   Write "approved" only next to the approval message id. After approval, any change to the
   spec or a frozen contract goes through ask before you commit it.
@@ -63,7 +64,7 @@ Verify with: {{verify_cmds}}
 Start: `git merge-base HEAD {{base_ref}}` must equal `git rev-parse {{base_ref}}` (your worktree
 descends from the base). Record both in your report. If not, ask the coordinator before any work.
 
-Your human partner for brainstorming approvals and SDD stop questions is the coordinator.
+Your human partner for approvals and SDD stop questions is the coordinator.
 Ask it with ORCA orchestration ask, include your recommendation, then end your turn.
 Orca wakes you with the reply. Never ask the user.
 If Orca says the coordinator stopped or is unavailable, decide and log only Mechanical or
@@ -76,10 +77,10 @@ work, and end your turn only when nothing unblocked remains.
 Docs: if {{run_dir}}/docs-drafts/ has files, commit them into your worktree with the spec.
 
 Copy each SDD ruling and decision into {{report_path}} as soon as it is made.
-Never point the report at SDD's ledger; SDD deletes it after a clean final review.
+Never point the report at SDD's ledger.
 
 Stop after SDD's final review and report. Never run
-superpowers:finishing-a-development-branch (its menu merges, opens PRs and discards).
+superpowers:finishing-a-development-branch.
 ```
 
 Variants: trivial and small leads name their skipped steps in `{{target}}`; for the integrator, fill it per `## Integration` in `references/review-and-parallel.md`.

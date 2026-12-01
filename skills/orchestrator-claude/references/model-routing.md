@@ -66,15 +66,13 @@ If the agent rejects a level or `efforts` lacks it: `high` falls back to `medium
 
 When a worker fails in a way that looks like a capability gap (wrong approach repeated, shallow analysis, cannot hold the context), retry once, one tier up. One tier up means the next tier's value in the run copy (for `codex`, never its frontier tier); if there is none (agent default), raise effort from `medium` to `high` if the tier allows it (not frontier), else treat it as the next step. If the retry also fails, treat it as a Hard decision: raise effort from `medium` to `high` once, on a non-frontier tier. If that fails too, set the workstream `failed` in `state.json`, log it, and list it in the final report as blocked, with its branch and last commit; never as done.
 
-Environment or tooling failures (worktree lost, tool error) get no tier-up: fix the cause, or restart the work once on the same tier. If the restart also fails, set the workstream `failed` (a review: `unavailable`, then the same-vendor fallback above) and report it blocked, as above; no effort raise.
+Environment or tooling failures (worktree lost, tool error) get no tier-up: fix the cause, or restart the work once on the same tier. If the restart also fails, set the workstream `failed` (a review: `unavailable`, then the same-vendor fallback above) and report it blocked, as above.
 
 A lost worker whose exit is confirmed is resumed in place first; a new worktree only when that resume is impossible. Lost: no ASK or DONE. Resume: `SendMessage` (`references/native-mechanics.md`) with the re-entry line, the Restart facts below and "uncommitted changes are your own unreviewed draft". Impossible: agent id from an earlier coordinator session, or worktree missing.
 
-Restart, for a lost or stalled worker: write `{{run_dir}}/briefs/<name>-restart.md`, a `Restart:` block naming the previous branch, its last commit (full SHA), what is settled, what remains, and "start from that commit; do not redo settled work", built from the run-dir copies, never from memory.
+Restart, for a lost or stalled worker: write `{{run_dir}}/briefs/<name>-restart.md`, a `Restart:` block naming the previous branch, its last commit (full SHA), what is settled, what remains, any open ASK with its answer, and "start from that commit; do not redo settled work", built from the run-dir copies, never from memory.
 
-Retry only after a confirmed exit (`references/run-records.md`).
-
-Every retry (tier-up, stall or restart) is a new `Agent` with `isolation: "worktree"`, never a resume of the old one: its Start block uses branch `<run>-<workstream>-retry<n>` and the last commit SHA as `{{base_ref}}`, plus `model`/`effort` per `## Roster`. Its brief: the original plus the Restart block or failure summary, as a new file.
+Every retry (tier-up, stall or restart) is a new `Agent` with `isolation: "worktree"`, never a resume of the old one: its Start block uses branch `<run>-<workstream>-retry<n>` and the last commit SHA as `{{base_ref}}`, plus `model`/`effort` per `## Roster`. Its brief: the original (brainstorming dropped once a spec is approved) plus the Restart block or failure summary, as a new file.
 
 ## SDD inside a lead
 

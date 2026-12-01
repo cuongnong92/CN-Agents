@@ -44,7 +44,7 @@ Waves:
 2. Re-validate the lead's new report (new head SHA) and read `git diff <old>..<new>` against each sent finding yourself, logging fixed or open per finding. No fresh reviewer: one cross-model review per branch.
 3. At most 1 wave; anything still open is logged as an accepted risk and listed in the final report.
 
-Chained overlap: if a later workstream already started from branch N, layer-3 findings on N go to the newest started link of the chain (N+1, or N+2 if it already branched from N+1) as a named wave (`Review wave <n> for <workstream N>`), fixed on its branch. Record the wave in `reviews` with `workstream` N and `fixed_by` N+1 (or that later link); lead N is finished once its report is validated. Before the gate, check each accepted fix is on the result tip (`git merge-base --is-ancestor <fix commit> <result head>`, logged); a missing one goes to the last lead as a wave.
+Chained overlap: if a later workstream already started from branch N, layer-3 findings on N go to the newest started link of the chain (N+1, or N+2 if it already branched from N+1) as a named wave (`Review wave <n> for <workstream N>`), fixed on its branch. Record the wave in `reviews` with `workstream` N and `fixed_by` N+1 (or that later link); the wave counts toward N's `review_waves`, not the fixer's; lead N is finished once its report is validated. Before the gate, check each accepted fix is on the result tip (`git merge-base --is-ancestor <fix commit> <result head>`) and re-read its file:line there (still fixed), both logged; a missing or reverted one goes to the last lead as a wave.
 
 Done when the review closed (reviewer clean, or its 1 wave checked) and its review worktrees are removed (or kept and reported).
 
@@ -56,7 +56,7 @@ Trigger: the diff touches any of auth, input handling, the DB or migrations, the
 
 - Skip rule: diffs under about 50 changed lines (`git diff --shortstat <base>...<head>`) skip the fan-out; layer 3 still runs.
 - Pick the lenses that apply: security, data-migration, API contract.
-- Start all lens reviewers in one message: one background command per lens, each in its own review worktree. Each gets the `## Reviewer brief` with its lens in `{{in_scope}}`.
+- Start all lenses in one message: one background command each, in its own review worktree. Each gets the `## Reviewer brief` with its lens in `{{in_scope}}`.
 - Dedupe findings naming the same file:line and problem; keep the highest severity. Then classify and send as in layer 3, same wave.
 
 ## DAG mode (large runs only)

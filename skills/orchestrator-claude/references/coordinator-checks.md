@@ -2,7 +2,7 @@
 
 ## On wake
 
-Each wake is a task notification (an `Agent` turn ended, or an outside review exited). Handle each (an ASK or DONE whose `Attempt` is not the current `attempt` is stale: log it, never accept it), write `state.json`, end your turn:
+Each wake is a task notification. Handle each (an ASK or DONE whose `Attempt` is not the current `attempt` is stale: log it, never accept it; a paused workstream gets no reply, send or relaunch until the pause lifts), write `state.json`, end your turn:
 
 - **ASK:** make the durable copies (`## Lifetime rules` in `references/run-records.md`). Reply as the worker's human partner, from the request, clarified brief, spec and `decisions.md`, after classing the decision. Spec approval and plan approval are Hard: layer 0 (below), advisor per `## Advisor caps`, then decide. Lead missing a skill: it works inline (hand-written spec and plan, tasks in turn); log Taste. A fail-closed Start ASK: a fresh worker, never a resume. Reply per `## Follow-up and stop` (`references/native-mechanics.md`).
 - **Gate item:** ask the user now, in their language, naming the exact action, why, and your recommendation. Add it to `pending_gates`, log a `Gate` entry, and reply to the worker: park that item, continue the rest, using only a DB or service the run creates itself (not gated), never a write to the shared one.
@@ -36,7 +36,7 @@ On any gap, send a writer back: write the missing items to `{{run_dir}}/briefs/<
 
 Read-only workers: also the user-checkout porcelain comparison.
 
-Who ran it: every count you log or report names who ran the command. Never write "verified", "our run" or "matches" for a number read only in a report.
+Every count you log or report names who ran the command. Never write "verified", "our run" or "matches" for a number read only in a report.
 
 ## Layer 0: plan challenge
 

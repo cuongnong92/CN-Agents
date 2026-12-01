@@ -2,7 +2,9 @@
 
 State as of 2026-12-01. GitHub repo: `cuongnong92/CN-Agents`. `install.ps1` / `install.sh` link every skill in `skills/` into `~/.claude/skills`, `~/.agents/skills` and `~/.omp/agent/skills`; on this machine those are junctions to this checkout, so `main` is what live sessions read.
 
-Layer-3 rule in all three orchestrator skills (2026-12-01): one cross-model review per branch, at most 1 fix wave; the coordinator checks the fix diff against each sent finding, no fresh re-review; anything still open is an accepted risk.
+Layer-3 rule in all three orchestrator skills (2026-12-01): one cross-model review per branch, at most 1 fix wave; the coordinator checks the fix diff against each sent finding, no fresh re-review; anything still open is an accepted risk. A chained named wave counts toward the reviewed workstream's `review_waves`.
+
+Brainstorming rule in all three (2026-12-01): a lead runs `superpowers:brainstorming` at most once, only to write a standard workstream's first spec. Trivial and small leads, review waves, fixups, restarts, retries and fixes inside an approved spec do not run it; the lead picks its own approach, and the Lead brief says this overrides using-superpowers. Evidence: Orca sessions from 2026-11-20 to 11-27 with no orchestrator run dir (Fin-30/Fin-309, cash-analytics) ran brainstorming in every lead, including three relaunches of an already-decided Fin-309 task. Leads dispatched by orchestrator-orca ran it only when authoring a spec, because the coordinator wrote "Do not run brainstorming" into restart briefs by hand.
 
 ## orchestrator-claude and orchestrator-codex
 
@@ -10,19 +12,22 @@ Native coordinators without Orca, merged 2026-12-01 (`660b273`). Spec `docs/supe
 
 Checks: `bash tests/orchestrator-claude/check.sh`, `bash tests/orchestrator-codex/check.sh`; `mutation.sh` in the same folders only when a pinned string is added or changed (slow).
 
-### Unfixed findings (from the last cross-model review, logged as accepted risks)
+### Cross-model review findings
 
-1. **R1, Critical: attempt written after dispatch.** The workstream's attempt number reaches `state.json` only after the follow-up is sent; a coordinator interrupted in between can accept an old ASK/DONE for the new attempt. Fix: write the new attempt to `state.json` before sending.
-2. **R2: pause checked only on resume.** Within a live session the coordinator can still reply to or restart a paused worker. Fix: check `pause` on every wake and before every send.
-3. **R3: reply-only helpers' attempt not stored.** Helpers without a worktree have no recorded attempt to validate against.
-4. **R4 (codex): saved ASK and answer lost on the Restart path.** A restart in a new worktree drops the pending ASK and its reply.
-5. **R5: managed hooks still run** under `claude -p --safe-mode` (admin policy and managed plugins). Disclosed in the skill; user-level hook suppression is unverified.
-6. **R6: a late fix in a chained workstream can be reverted** by a later commit; only the final range is re-read.
-7. **R7: plain `git worktree remove` deletes ignored draft files.**
-8. **R8: scenario exceptions (EXC-1).** X2, X3, X11, C3, C8, C11 recorded FAIL when scored as written (also X11 run 3, X3 run 3, C3 run 2 red). Mostly the blind runner skipping steps or criteria stricter than the skill.
-9. **R9 (codex): launch record not restated** at the preflight and resume recipes (exec session id / thread id).
+Fixed in the instructions on 2026-12-01 (wording only, checked by `check.sh`; not re-run in blind scenarios or live):
 
-R1–R4 and R9 are gaps in the instructions; fix them before relying on either skill.
+- **R1:** the new `attempt` is written to `state.json` before the launch or message is sent (`run-records.md` field note; reply recipe in `native-mechanics.md`).
+- **R2:** `pause` is checked on every wake and before every send (`## On wake`; reply recipe).
+- **R3:** `reviews` entries carry `attempt`, covering reply-only helpers.
+- **R4:** the Restart block carries any open ASK with its answer; codex `## Resume` restarts an unresumable saved ASK with it.
+- **R6:** before the gate, each accepted fix is checked with `--is-ancestor` and its file:line re-read at the result tip; a reverted fix goes back as a wave.
+- **R7:** cleanup archives ignored non-cache files (`status --porcelain --ignored`) before `git worktree remove`.
+- **R9 (codex):** the launch record is restated at preflight item 5 and at the `exec resume` recipe.
+
+Still open:
+
+- **R5:** managed hooks still run under `claude -p --safe-mode` (admin policy and managed plugins). Disclosed as an accepted risk; user-level hook suppression is unverified.
+- **R8:** scenario exceptions (EXC-1). X2, X3, X11, C3, C8, C11 recorded FAIL when scored as written (also X11 run 3, X3 run 3, C3 run 2 red). These are mostly the blind runner skipping steps or criteria stricter than the skill. The evidence in `tests/*/results/` predates the 2026-12-01 edits.
 
 ### Not verified
 
@@ -36,11 +41,10 @@ Coordinator on Orca workers. Evidence `tests/orchestrator-orca/results/` (`live-
 
 ### Known issues
 
-1. **Spec gate wording:** `docs/superpowers/specs/2026-11-28-orchestrator-skill-design.md` §6 still gates only merges into a "shared or default branch"; the skill gates any branch the run did not create.
-2. **Trivial and small lead briefs** still carry the template's writing-plans/SDD lines next to `skills: none`; a short variant would be cleaner.
-3. **Word budgets are tight** (`SKILL.md` and `review-and-parallel.md` at their limit); additions need a trim.
-4. **Audit F23 partly open:** Codex reviewers that run `uv sync`/`pytest` escalate and leave ACL-locked caches; no way to start Codex in the needed sandbox mode.
-5. **`review_waves` under chained overlap:** whether a named wave on lead N+1 counts toward N+1's cap (now 1) is undefined.
+1. **Word budgets are tight:** every `SKILL.md` and reference in the three skills sits within a few words of its `check.sh` cap, so additions need a trim.
+2. **Audit F23 partly open:** Codex reviewers that run `uv sync`/`pytest` escalate and leave ACL-locked caches; no way to start Codex in the needed sandbox mode.
+
+Fixed 2026-12-01: the spec gate wording (the integration line of `2026-11-28-orchestrator-skill-design.md` now gates any branch the run did not create); trivial and small lead briefs (the writing-plans/SDD lines now apply only "If listed"); `review_waves` under chained overlap (a named wave counts toward the reviewed workstream N).
 
 ### Not verified live
 

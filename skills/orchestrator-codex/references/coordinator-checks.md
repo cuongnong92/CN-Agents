@@ -2,7 +2,7 @@
 
 ## On wake
 
-Codex has no wake, so a wake here means a settle seen in a poll: an exec session exited, a spawned child replied, or a stall. Handle each (an ASK or DONE whose `Attempt` is not the current `attempt` is stale: log it, never accept it), write `state.json`, start ready work, keep polling:
+A wake is a settle seen in a poll (exit, child reply, stall). Handle each (an ASK or DONE whose `Attempt` is not the current `attempt` is stale: log it, never accept it; a paused workstream gets no reply, resume or relaunch until the pause lifts), write `state.json`, start ready work, keep polling:
 
 - **ASK:** make the durable copies (`## Lifetime rules` in `references/run-records.md`). Reply as the worker's human partner, from the request, clarified brief, spec and `decisions.md`, after classing the decision. Spec approval and plan approval are Hard: layer 0 (below), then decide alone from the evidence. Lead missing a skill: it works inline (hand-written spec and plan, tasks in turn); log Taste. A fail-closed Start ASK: a fresh worker, new worktree.
 - **Gate item:** ask the user now, in their language, naming the exact action, why, and your recommendation, per `## Waiting` in `references/native-mechanics.md`. Add it to `pending_gates`, log a `Gate` entry, and reply to the worker: park that item, continue the rest, using only a DB or service the run creates itself (not gated), never a write to the shared one.

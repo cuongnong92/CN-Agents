@@ -1,6 +1,6 @@
 # Review and parallel mode
 
-Orchestrator-level review (layers 0, 3, 4) and DAG mode. Layers 1 and 2 (SDD's reviews) run inside each lead. `ORCA` is the Orca CLI your session resolved.
+Layers 0, 3, 4 and DAG mode; layers 1 and 2 (SDD) run inside each lead. `ORCA` is your resolved Orca CLI.
 
 ## Worktrees and base branch
 
@@ -11,7 +11,7 @@ Rule:
 - First workstream: `--base-branch` is the user's current branch (`git rev-parse --abbrev-ref HEAD`), or the full HEAD SHA when HEAD is detached.
 - Chained workstream: `--base-branch` is the previous workstream's branch, after its report is validated; it need not wait for that branch's layer 3 (chained overlap, below).
 - Integration worktree: `--base-branch` is the run's base (the first workstream's base).
-- Pass the same ref's full SHA as `{{base_ref}}` in the brief; the lead checks it at start (`## Lead brief`).
+- Pass the same ref's full SHA as `{{base_ref}}`; the lead checks it at start.
 - Uncommitted changes in the user's checkout are not carried over (report them).
 - Result branch: the last chained workstream's branch, or the integration branch for parallel runs.
 
@@ -23,11 +23,7 @@ In `references/coordinator-checks.md` (same heading).
 
 ## Layer 3: cross-model review
 
-When it runs:
-
-- Standard runs: once, on the lead's branch after the lead reports done.
-- Large runs: once per workstream branch before integration, then once more on the integration diff (merge and conflict resolution only).
-- Trivial and small runs: skip it.
+When: standard runs once, on the lead's branch after its report; large runs once per workstream branch before integration, then on the integration diff (merge and conflict resolution only); trivial and small runs never.
 
 Reviewer:
 
@@ -51,7 +47,7 @@ Waves:
 2. Re-validate the lead's new report (new head SHA) and read `git diff <old>..<new>` against each sent finding yourself, logging fixed or open per finding. No fresh reviewer: one cross-model review per branch.
 3. At most 1 wave; anything still open is logged as an accepted risk and listed in the final report.
 
-Chained overlap: if workstream N+1 already started on branch N, layer-3 findings on N go to lead N+1 as a named wave (`Review wave <n> for <workstream N>`), fixed on branch N+1. Record the wave in `reviews` with `workstream` N and `fixed_by` N+1; release lead N once its report is validated.
+Chained overlap: if workstream N+1 already started on branch N, layer-3 findings on N go to lead N+1 as a named wave (`Review wave <n> for <workstream N>`), fixed on branch N+1. Record the wave in `reviews` with `workstream` N and `fixed_by` N+1; it counts toward N's `review_waves`. Release lead N once its report is validated. Before the gate, check each accepted fix is on the result tip (`git merge-base --is-ancestor <fix commit> <result head>`) and re-read its file:line there, both logged; a missing or reverted one goes to the last lead as a wave.
 
 Done when the review closed (reviewer clean, or its 1 wave checked) and its reviewers are released.
 
@@ -64,17 +60,17 @@ Trigger: the diff touches any of auth, input handling, the DB or migrations, the
 - Skip rule: diffs under about 50 changed lines (`git diff --shortstat <base>...<head>`) skip the fan-out; layer 3 still runs.
 - Pick the lenses that apply: security, data-migration, API contract.
 - Start all lens reviewers in one fan-out (one shell command, as in `## DAG mode (large runs only)`, step 2). Each gets the `## Reviewer brief` with its lens in `{{in_scope}}`.
-- Dedupe: merge findings that name the same file:line and problem; keep the highest severity. Then classify and send them as in layer 3, in the same wave.
+- Dedupe findings naming the same file:line and problem; keep the highest severity. Then classify and send them as in layer 3, in the same wave.
 
 ## DAG mode (large runs only)
 
 Preconditions, all required:
 
 - Workstreams have disjoint edit scopes (no file edited by two workstreams).
-- Contract-first: the shared contracts (API, schema, types) are written and frozen by a contract task that every dependent task depends on.
+- Contract-first: the shared contracts (API, schema, types) are written and frozen by a contract task every dependent depends on.
 - Each lead has its own `new-child` worktree.
 
-Shared files, migrations and global state stay sequential: chain those workstreams instead. Lockfiles and other generated shared files count as shared: the contract task adds every new dependency, dependents never commit those files, and a lead that needs another dependency asks.
+Shared files, migrations and global state stay sequential (chain them). Lockfiles and generated shared files count as shared: the contract task adds every dependency, dependents never commit those files, and a lead needing another asks.
 
 Steps:
 
@@ -88,7 +84,7 @@ DAG mechanics: `ORCA skills get orchestration --reference references/coordinator
 ## Integration
 
 - You start an integrator: a lead worker (Lead brief, smart tier), `--worktree new-child --name <run>-integration --base-branch <run base>`. Fill `{{skills}}` with none and state in `{{target}}`: merge only, skip brainstorming, writing-plans and SDD.
-- The integrator merges the workstream branches locally into the run's integration branch, resolves conflicts, runs the full test suite and reports.
+- The integrator merges the workstream branches locally into `<run>-integration`, resolves conflicts, runs the full suite and reports.
 - A local merge into the run's own integration branch is not gated; one into any other branch goes to the user gate.
 - Then run layer 3 on the integration diff.
 

@@ -1,6 +1,6 @@
 # Native mechanics
 
-How the coordinator starts, follows up, stops and waits for workers with Claude Code's own tools. Verified on Claude Code 2.1.332 (Windows 11); macOS not probed. Facts below are the ones this skill relies on; do not assume more.
+How the coordinator starts, follows up, stops and waits for workers with Claude Code's own tools. Verified on Claude Code 2.1.332 (Windows 11); macOS not probed. Assume no more than the facts below.
 
 ## Tools
 
@@ -60,7 +60,7 @@ A resumed worker's cwd is its worktree only while that worktree exists; otherwis
 
 ## Follow-up and stop
 
-- Reply or send back: write the text to `{{run_dir}}/briefs/<name>-reply-<n>.md` (reply id `reply-<n>`; send-backs `-fixup`, `-wave<n>`), then `SendMessage(to: <agent id>)`: the re-entry line, the reply id, the new `Attempt: <n>`, and "Read <absolute path> and follow it." The worker resumes with its context. For a reply-only helper (no worktree; ASK inline per `references/worker-contracts.md`), omit the re-entry line. Send only after a confirmed exit (`## Lifetime rules` in `references/run-records.md`).
+- Reply or send back, only while `pause` is unset: write the text to `{{run_dir}}/briefs/<name>-reply-<n>.md` (reply id `reply-<n>`; send-backs `-fixup`, `-wave<n>`), then the new `attempt` into `state.json`, then `SendMessage(to: <agent id>)`: the re-entry line, the reply id, the new `Attempt: <n>`, and "Read <absolute path> and follow it." The worker resumes with its context. For a reply-only helper (no worktree; ASK inline per `references/worker-contracts.md`), omit the re-entry line. Send only after a confirmed exit (`## Lifetime rules` in `references/run-records.md`).
 - Agent ids work only within this coordinator session; assume none survive into a new one (`references/run-records.md`).
 - Stop: `TaskStop(task_id: <agent id or background task id>)`, then confirm it stopped before any retry.
 - Take the branch from the worker's report, never from the notification.
@@ -83,4 +83,4 @@ codex exec -C <wt> -s workspace-write --json -o <wt>/.orchestrator-claude/last.m
 
 ## Waiting
 
-After any dispatch, write `state.json` (each agent id and each background task id) and end your turn; notifications wake you. Never sleep or poll in a loop. Launch, stall and stop checks: `references/coordinator-checks.md`. Lifetime rules (handles, confirmed exit, liveness unverifiable, durable copies): `references/run-records.md`.
+After any dispatch, write `state.json` (each agent id and each background task id) and end your turn; notifications wake you. Never sleep or poll in a loop. Launch, stall and stop checks: `references/coordinator-checks.md`. Lifetime rules: `references/run-records.md`.
