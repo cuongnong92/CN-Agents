@@ -122,7 +122,7 @@ Decisions are sorted into four classes so you are only interrupted when it matte
 |---|---|---|
 | Mechanical | Naming, file placement | Decided silently |
 | Taste | Two reasonable options | Recommended option taken, logged |
-| Hard | Architecture, spec or plan approval, changing an approved spec or frozen contract, scope cuts | Advisor consulted in the same turn, then decided and logged. Exception: spec approval, plan approval and the final review allow at most one consult each, only when the coordinator judges it useful (the final review only for a Critical finding); re-asks after fixes get none. At the plan ask on standard and large runs, the other vendor's frontier model, Claude or Codex, first challenges spec and plan together when installed |
+| Hard | Architecture, spec or plan approval, changing an approved spec or frozen contract, scope cuts | Advisor consulted in the same turn, then decided and logged. Exception: spec approval, plan approval and the final review allow at most one consult each, only when the coordinator judges it useful (the final review only for a Critical finding); re-asks after fixes get none. At the plan ask on standard and large runs, the other vendor's smart-tier model, Claude or Codex, first challenges spec and plan together when installed |
 | **Gate** | Push, merge, deploy, deleting data git can't restore | **Asks you first** |
 
 What the coordinator checks itself, in [`coordinator-checks.md`](skills/orchestrator-orca/references/coordinator-checks.md):
@@ -155,7 +155,7 @@ Every run writes `decisions.md`, `state.json` and, when the coordinator research
 
   | Role | Tier | Effort |
   |---|---|---|
-  | Plan challenge (the other vendor tests spec and plan together before plan approval) | frontier | medium |
+  | Plan challenge (the other vendor tests spec and plan together before plan approval) | smart | high |
   | Advisor fallback (when the coordinator has no `advisor` tool) | frontier | medium |
   | Lead: standard or large task / small task | smart / standard | medium |
   | Lead: trivial task | cheap | high |

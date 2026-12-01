@@ -38,7 +38,7 @@ Rejected value: when a launch fails for an unknown or refused model, record the 
 | Research specialist | codex (spawned) | standard | medium |
 | Check-runner | codex | standard | medium |
 | Same-vendor fallback reviewer or lens | codex | smart (above the lead's when it has one) | medium |
-| Plan challenge (at the plan ask, spec and plan together) | claude | frontier | medium |
+| Plan challenge (at the plan ask, spec and plan together) | claude | smart | high |
 | Cross-model reviewer, every wave | claude | smart | high |
 | Security lens | claude | smart | high |
 | Other risk lenses (data-migration, API contract) | claude | smart | medium |

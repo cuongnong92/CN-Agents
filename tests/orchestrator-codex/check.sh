@@ -125,7 +125,7 @@ check_routing() {
            'Only `medium` and `high`' 'always `medium`, never raised' 'Plan challenge' 'model: inherit (no roster tiers)' \
            'never on the Codex frontier tier' 'codex frontier tier: not used (orchestrator-codex)' \
            'Codex workers: `medium`; Codex cheap tier: `high`' \
-           '| Plan challenge (at the plan ask, spec and plan together) | claude | frontier | medium |' \
+           '| Plan challenge (at the plan ask, spec and plan together) | claude | smart | high |' \
            '"excluded"' "passes its tier's permitted (not \`excluded\`) id, else the nearest permitted tier's, never omitted" \
            'Only `claude -p` omits its model' 'resolves its tier first' "passes its effective tier's level" \
            'a cheap `high` is a routing failure' 'then the step 8 report' \
@@ -358,7 +358,9 @@ check_self_contained() {
 # documented no-advisor statements, the log field, the `## Advisor caps` heading and references to it, the claude -p
 # tool-list note). Lines are compared whole, never stripped as substrings, so no new instruction can ride on an
 # approved phrase. Editing an approved line means updating it here deliberately; never loosen this to a pattern.
-ADVISOR_OK=$(cat <<'EOF_ADVISOR'
+# Read with `read -d ''`, not $(cat <<EOF): bash 3.2 mis-parses apostrophes in a heredoc inside $(...).
+ADVISOR_OK=''
+IFS= read -r -d '' ADVISOR_OK <<'EOF_ADVISOR' || true
 @SKILL.md
 | Hard | Architecture, spec or plan approval, changing an approved spec or frozen contract, scope cuts, conflicting sources, a stall | Decide alone from the evidence; log why, what you weighed, `advisor: none (orchestrator-codex has no advisor)`. |
 orchestrator-codex has no advisor (`## Advisor caps` in `references/coordinator-checks.md`).
@@ -378,7 +380,6 @@ A research or doc task logs `size: research` instead of a size class. Its final 
 @run-records.md
 - Hard entries log `advisor: none (orchestrator-codex has no advisor)` and the evidence weighed.
 EOF_ADVISOR
-)
 
 # Remove the approved bypass and prefix_rule sentences, then fail on any remaining guarded term; every advisor mention
 # must be an approved whole line of its own file.

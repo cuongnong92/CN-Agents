@@ -36,7 +36,7 @@ REMOVE=(
   "routing|$REF/model-routing.md|never on the Codex frontier tier"
   "routing|$REF/model-routing.md|codex frontier tier: not used (orchestrator-codex)"
   "routing|$REF/model-routing.md|Codex workers: \`medium\`; Codex cheap tier: \`high\`"
-  "routing|$REF/model-routing.md|| Plan challenge (at the plan ask, spec and plan together) | claude | frontier | medium |"
+  "routing|$REF/model-routing.md|| Plan challenge (at the plan ask, spec and plan together) | claude | smart | high |"
   "portable|$REF/run-records.md|~/.orchestrator-codex/runs/"
   "contracts|$REF/worker-contracts.md|## ASK block"
   "contracts|$REF/worker-contracts.md|## DONE report"
