@@ -1,5 +1,7 @@
 # Native Orchestrators Implementation Plan
 
+> **Historical record (2026-11-30), executed.** The skills and their `check.sh` have changed since (for example, the pinned `2 waves` is now `1 wave`); see `skills/orchestrator-claude/`, `skills/orchestrator-codex/` and `status.md` for the current rules.
+
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
 **Goal:** Add two self-contained skills, `skills/orchestrator-claude/` and `skills/orchestrator-codex/`, that port the

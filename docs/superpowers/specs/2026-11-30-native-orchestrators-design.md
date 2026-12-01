@@ -1,5 +1,7 @@
 # Design: `orchestrator-claude` and `orchestrator-codex` (native coordinators)
 
+> **Historical record (2026-11-30), not the current rules.** The live rules are in `skills/orchestrator-claude/`, `skills/orchestrator-codex/` and `status.md`; where this spec differs, the skill wins. Read it for the probe log (section 4) and the open risks (section 11). Changed since: layer 3 has at most 1 fix wave and no fresh re-review (`44ff30e`). Also changed in `7cebc76`: brainstorming runs once, only to write a standard workstream's first spec; the new `attempt` is written to `state.json` before a send or launch; `pause` is checked on every wake and send; `reviews` entries carry `attempt`; the Restart block carries an open ASK with its answer; accepted fixes are re-read at the result tip before the gate; cleanup archives ignored non-cache files before `git worktree remove`; a chained named wave counts toward the reviewed workstream's `review_waves`.
+
 Date: 2026-11-30. Author: lead worker `native-orchestrators`. Status: approved by the coordinator at 476f98b (reply to msg_4aa994ea7478), with its five ruled amendments applied; synced to review wave 1 (C13, cleanup and resume, effort, launcher, check-runner acceptance).
 Binding input: the run's clarified brief, `frontier.md`, `decisions.md` and the coordinator's ruling on approaches
 (reply to `msg_800070c7d65a`, file `briefs/lead-native-orchestrators-ruling-approaches.md` in the coordinator's run dir).
