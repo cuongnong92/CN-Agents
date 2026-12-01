@@ -2,7 +2,7 @@
 
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 ![Platform: macOS | Windows](https://img.shields.io/badge/platform-macOS%20%7C%20Windows-lightgrey)
-![Skills: 2](https://img.shields.io/badge/skills-2-brightgreen)
+![Skills: 4](https://img.shields.io/badge/skills-4-brightgreen)
 ![Status: experimental](https://img.shields.io/badge/status-experimental-orange)
 
 <p align="center">
@@ -11,11 +11,11 @@
   <a href="README.zh-CN.md"><img alt="中文" src="https://img.shields.io/badge/中文-6e7781?style=for-the-badge"></a>
 </p>
 
-Two skills for people who want AI agents to do the work, not just answer questions. `orchestrator-orca` turns your agent into a project coordinator that hands work to other agents, checks the results and reports back. `ask-chatgpt` lets your agent consult ChatGPT when the answer is not in your repo. Both run on Windows and macOS, with Claude Code, Codex CLI and any agent that loads `SKILL.md` folders.
+Four skills for people who want AI agents to do the work, not just answer questions. `orchestrator-orca` turns your agent into a project coordinator that hands work to other agents, checks the results and reports back. `orchestrator-claude` and `orchestrator-codex` run the same coordinator model with no Orca, on Claude Code's or Codex's own tools. `ask-chatgpt` lets your agent consult ChatGPT when the answer is not in your repo. All four run on Windows and macOS; `orchestrator-orca` and `ask-chatgpt` work with Claude Code, Codex CLI and any agent that loads `SKILL.md` folders.
 
 AI agents already write code and handle everyday tasks well. What is still missing is the layer around them: who is allowed to do what, who assigns the work, and how agents hand results to each other and check one another. The skills in this repo cover that layer: permissions, coordination, and agent-to-agent interaction, so that several agents together get better results than any one of them alone.
 
-> **Heads-up:** this is a personal toolkit shared as-is. Read [Before you install](#before-you-install) first; both skills have hard requirements and one has behaviour you may not expect.
+> **Heads-up:** this is a personal toolkit shared as-is. Read [Before you install](#before-you-install) first; every skill has hard requirements and some have behaviour you may not expect.
 
 ## Who it is for
 
@@ -58,6 +58,8 @@ These are written scenarios scored pass or fail, plus a few live runs, not a ben
 | Skill | What it does for you |
 |---|---|
 | `orchestrator-orca` | You describe a task once. Worker agents build it in separate copies of your repo, the other vendor reviews it, and you get a short report and a result branch. |
+| `orchestrator-claude` | The same, inside Claude Code alone: subagents build in their own worktrees, the Codex CLI reviews when you have it, and you get a report and a result branch. No Orca needed. |
+| `orchestrator-codex` | The same, inside Codex alone: headless Codex sessions build in worktrees, the Claude CLI reviews when you have it, and you get a report and a result branch. No Orca needed. |
 | `ask-chatgpt` | Your agent asks ChatGPT a real-world question, holds a short back-and-forth (at most 4 messages), and hands you a `brief.md` that marks each claim as verified, unverified or disputed. |
 
 ## How to use them
@@ -79,14 +81,27 @@ These are written scenarios scored pass or fail, plus a few live runs, not a ben
 
 3. **Check the result.** `orchestrator-orca` gives you a branch, a report and a run record. `ask-chatgpt` gives you a `brief.md`.
 
-Each skill has its own requirements (Orca for one, the ChatGPT app or a browser for the other). See [What's inside](#whats-inside) and the quick starts below.
+Each skill has its own requirements (Orca for `orchestrator-orca`, Claude Code or Codex for the other two orchestrators, the ChatGPT app or a browser for `ask-chatgpt`). See [What's inside](#whats-inside) and the quick starts below.
 
 ## What's inside
 
 | Skill | In one line | Needs |
 |---|---|---|
 | [`orchestrator-orca`](skills/orchestrator-orca/SKILL.md) | Turns your agent into a **coordinator** that routes work to Orca worker agents (any agent Orca can start), reviews what comes back, and keeps a resumable run record. The coordinator writes no code. | Orca (desktop app + CLI) and one or more agents it can start; Superpowers skills. Optional: `grilling`, `domain-modeling`, `ask-chatgpt` |
+| [`orchestrator-claude`](skills/orchestrator-claude/SKILL.md) | The same **coordinator** on Claude Code's own tools, with no Orca: background subagents in their own worktrees, the Codex CLI as outside reviewer, run records in `~/.orchestrator-claude/runs/`. | Claude Code. Optional: the Codex CLI (`codex`) for outside review and plan challenge |
+| [`orchestrator-codex`](skills/orchestrator-codex/SKILL.md) | The same **coordinator** on Codex's own tools, with no Orca: headless `codex exec` workers in worktrees the coordinator creates, the Claude CLI as outside reviewer, run records in `~/.orchestrator-codex/runs/`. | Codex CLI, started with `codex --add-dir ~/.orchestrator-codex/runs`. Optional: the Claude CLI (`claude`) for outside review |
 | [`ask-chatgpt`](skills/ask-chatgpt/SKILL.md) | Lets any coding agent consult **ChatGPT's chat model** for open-world knowledge and brainstorming, then leaves a handoff brief other sessions can pick up. | **macOS:** Orca CLI (`orca computer`), Xcode command line tools, ChatGPT desktop app or Safari. **Windows:** Python 3, built-in PowerShell, ChatGPT desktop app or Chrome/Edge |
+
+## Which orchestrator?
+
+<!-- orchestrators:which -->
+All three follow the same coordinator model: clarify the task, size it, hand it to workers in separate worktrees, have another vendor review the result when one is available, and report with evidence. They differ in what starts the workers.
+
+| Skill | Pick it when | Workers | Outside reviewer |
+|---|---|---|---|
+| `orchestrator-orca` | You run Orca and want any Orca agent as a worker | Orca worker agents (Claude, Codex, Cursor, ...) | Claude or Codex, whichever did not write the code |
+| `orchestrator-claude` | You use Claude Code only | Claude Code background subagents, each in its own worktree | The Codex CLI, optional |
+| `orchestrator-codex` | You use Codex only | Headless `codex exec` sessions in worktrees the coordinator creates | The Claude CLI, optional |
 
 ## How `orchestrator-orca` works
 
@@ -192,6 +207,122 @@ If your agent has no slash commands, say "use the orchestrator-orca skill to ...
 | "outside review: skipped" in the report | The other vendor (Codex for Claude work, Claude for Codex work) is not installed in Orca, or could not start (not logged in). Install or sign in to it. |
 | The coordinator answers in the wrong language | It uses the language of your request. Write the request in the language you want. |
 | `resume` finds nothing | Runs are matched per repo name under `~/.orchestrator-orca/runs/` (and the older `~/.claude/orchestrator-orca/runs/`); run it from the same repo. |
+
+## How `orchestrator-claude` works
+
+<!-- orchestrator-claude:what -->
+`orchestrator-claude` is the orca coordinator model on Claude Code's native tools, with no Orca. Workers are background `Agent` subagents started with `isolation: "worktree"`, so each writing worker builds in its own git worktree (reviewers get detached ones); read-only research, specialist, advisor-fallback and ChatGPT-delegate helpers have no worktree and reply only. Worker questions and follow-ups go through `SendMessage`. The coordinator writes only briefs and run records (`decisions.md`, `state.json`) under `~/.orchestrator-claude/runs/`. The outside reviewer and plan challenger is the Codex CLI, run through `codex exec`. The native `advisor` tool is optional and capped: at most once each at the spec ask, the plan ask and the final review, and the final-review consult is only for a Critical finding. Other Hard calls (a later change to an approved spec or frozen contract, scope cuts, stalls) keep their consult.
+
+### `orchestrator-claude` setup
+
+<!-- orchestrator-claude:setup -->
+- **Coordinator:** Claude Code, on Windows or macOS, with its `Agent` tool (background subagents, worktree isolation) and `SendMessage`.
+- **Outside reviewer (optional):** the `codex` CLI, installed and signed in. It runs plan challenges and cross-model reviews; without it see the fallback below.
+- **Models:** `~/.orchestrator-claude/roster.json` holds your model ids per agent and tier. The coordinator reads it and never writes it. With no tiers, the run log says `model: inherit (no roster tiers)` and Claude workers run on the agent default. The outside `codex exec` reviewer always gets an explicit permitted model id; with none, that layer becomes a same-vendor review (reduced coverage).
+- **Tiers and effort:** the skill never runs a worker on the Codex frontier tier; its plan challenger uses the Codex smart tier at `high`.
+
+### `orchestrator-claude` quick start
+
+<!-- orchestrator-claude:quickstart -->
+**1. Install this repo's skills** with `install.sh` / `install.ps1` (see [Install](#install)) and restart Claude Code. Optional: install the Codex CLI and sign in, so `codex --version` works.
+
+**2. Run it from your repo**, in any language:
+
+> /orchestrator-claude add rate limiting to the public API
+
+After a crash, a compaction or a new session: `/orchestrator-claude resume`.
+
+**What you get:** a result branch built in subagent worktrees under `<main checkout>/.claude/worktrees/` (workers add a `.orchestrator-claude/` line to `.git/info/exclude`, and read-only helpers read your checkout, but your files are not edited), a report in your language with evidence at a commit SHA, and a run record under `~/.orchestrator-claude/runs/`. After the final review closes, the coordinator removes the lead and integrator worktrees with a plain `git worktree remove` (never `--force`); a dirty one is kept and listed in the report with its remove command, and the branches stay. Push, PR and merge wait for your yes.
+
+### `orchestrator-claude` fallback
+
+<!-- orchestrator-claude:fallback -->
+When the Codex CLI is missing, not signed in, or fails after one restart, a fresh Claude reviewer in its own worktree takes that review layer. The run log and the report call this reduced coverage, `reduced coverage: same-vendor review` with the reason, never a cross-model pass. Without the `advisor` tool, a read-only frontier-tier subagent gives the advice instead.
+
+### Troubleshooting `orchestrator-claude`
+
+<!-- orchestrator-claude:troubleshooting -->
+| Symptom | Fix |
+|---|---|
+| The report says `reduced coverage: same-vendor review` | The Codex CLI is missing or not signed in. Install it and sign in to get a cross-vendor review. |
+| Workers run on a model you did not expect | The log says `model: inherit (no roster tiers)`: the roster has no tiers. Add ids to `~/.orchestrator-claude/roster.json`. |
+| `resume` finds nothing | Runs are kept per repo under `~/.orchestrator-claude/runs/`; run it from the same repo. |
+
+## How `orchestrator-codex` works
+
+<!-- orchestrator-codex:what -->
+`orchestrator-codex` is the same coordinator model on Codex's native tools, with no Orca. Writers and every worker that runs checks are escalated headless `codex exec` sessions, each in a worktree the coordinator creates at the exact base. Read-only helpers (research, specialists) are `spawn_agent` children. Run records live under `~/.orchestrator-codex/runs/`. The outside reviewer is a restricted `claude -p --safe-mode` with read tools only: project and user hooks are skipped, though managed policy hooks still run. orchestrator-codex has no advisor: it decides Hard calls alone, and the plan challenger and outside reviewers stay the independent checks.
+
+### `orchestrator-codex` setup
+
+<!-- orchestrator-codex:setup -->
+- **Coordinator:** interactive Codex, on Windows or macOS, started from your repo with `codex --add-dir ~/.orchestrator-codex/runs` so the coordinator can write its run records.
+- **Start preflight:** before any work, the skill runs a real escalated launch (a no-op `codex exec` in a throwaway worktree) and stops if it is refused or fails.
+- **Approvals:** every escalated command is one approval prompt, roughly 10-20 in a standard run plus one `mkdir` per worktree, with no reusable rule.
+- **Outside reviewer (optional):** the `claude` CLI, installed and signed in.
+- **Models:** `~/.orchestrator-codex/roster.json` holds your model ids per agent and tier; the coordinator reads it and never writes it. With no tiers, the run log says `model: inherit (no roster tiers)`. Every Codex launch passes an explicit model id from the roster (or Codex's model cache): its tier's id, else the nearest permitted tier's, never the Codex frontier model and never left to the Codex default; with no permitted id, that role fails (a Hard decision). Outside `claude` workers run on the Claude default when their tier has no id.
+- **Tiers and effort:** the skill never uses the Codex frontier tier. Its Codex workers run at `medium`, and the Codex cheap tier at `high`.
+
+### `orchestrator-codex` quick start
+
+<!-- orchestrator-codex:quickstart -->
+**1. Install this repo's skills** with `install.sh` / `install.ps1` (see [Install](#install)). Optional: install the Claude CLI and sign in, so `claude --version` works.
+
+**2. Start Codex from your repo** with the runs dir writable:
+
+```bash
+codex --add-dir ~/.orchestrator-codex/runs
+```
+
+In Windows PowerShell, where `~` is not expanded:
+
+```powershell
+codex --add-dir $env:USERPROFILE\.orchestrator-codex\runs
+```
+
+**3. Run it**, in any language, and approve each escalated command as it comes:
+
+> /orchestrator-codex add rate limiting to the public API
+
+After a crash or a new session: `/orchestrator-codex resume`.
+
+**What you get:** a result branch built in coordinator-created worktrees, a report in your language with evidence at a commit SHA, and a run record under `~/.orchestrator-codex/runs/`. After the final review closes, the coordinator removes the lead and integrator worktrees with a plain `git worktree remove` (escalated, never `--force`); a dirty one is kept and listed in the report with its remove command, and the branches stay. Push, PR and merge wait for your yes.
+
+### `orchestrator-codex` fallback
+
+<!-- orchestrator-codex:fallback -->
+When the Claude CLI is missing, refused, failing after one restart, or cannot be restricted to read tools, a fresh Codex reviewer in a detached worktree takes that review layer. The run log and the report call this reduced coverage, `reduced coverage: same-vendor review` with the reason, never a cross-model pass. The skill never runs an unrestricted reviewer.
+
+### Troubleshooting `orchestrator-codex`
+
+<!-- orchestrator-codex:troubleshooting -->
+| Symptom | Fix |
+|---|---|
+| The skill stops at start, asking you to restart Codex | The run-records write test failed. Restart Codex from your repo with `codex --add-dir ~/.orchestrator-codex/runs`. |
+| The skill stops at the preflight launch | The escalated test launch was refused or failed. Approve it, or check that `codex exec` runs in your shell. |
+| Many approval prompts | Expected: one per escalated command, roughly 10-20 per standard run plus one `mkdir` per worktree. |
+| A gate question arrives late | Without `request_user_input_async`, it waits until the running headless workers settle. |
+| Workers run on a model you did not expect | A Codex worker never runs on a default: a role with no permitted Codex id stops (a Hard decision). Add ids to `~/.orchestrator-codex/roster.json`. `model: inherit (no roster tiers)` in the log applies only to outside `claude -p` workers, which then run on the Claude default. |
+
+### Known risks: `orchestrator-claude` and `orchestrator-codex`
+
+<!-- risk:approval-prompts -->
+**Approval prompts (`orchestrator-codex`).** Every escalated command (worktree creation, worker launch, resume, outside review, check-runner) is one approval prompt, roughly 10-20 in a standard run plus one `mkdir` per worktree. The skill offers no reusable rule, so you approve each one.
+
+<!-- risk:add-dir -->
+**Restart requirement (`orchestrator-codex`).** Start Codex with `codex --add-dir ~/.orchestrator-codex/runs`. Without it the run-records write test fails and the skill stops; it never writes records anywhere else.
+
+<!-- risk:gate-timing -->
+**Gate timing (`orchestrator-codex`).** Without `request_user_input_async`, a gate question waits until the running headless workers settle, instead of reaching you at once as in `orchestrator-orca`.
+
+<!-- risk:writer-path-unverified -->
+**Writer path unverified live (`orchestrator-codex`).** Escalated `codex exec` writers launched from an interactive Codex coordinator have not been run live; every final report lists this as unverified.
+
+<!-- risk:runs-dir-writable -->
+**Spawned children can write the runs dir (`orchestrator-codex`).** `--add-dir` covers only `~/.orchestrator-codex/runs`, so worker worktrees stay outside the coordinator's writable roots, but the runs dir itself (briefs, reports, state) is writable by the coordinator's `spawn_agent` children.
+
+<!-- risk:not-run-live -->
+**Neither skill has run live as a coordinator.** `orchestrator-claude` and `orchestrator-codex` were tested with paper scenarios and `check.sh` only. Expect rough edges on a first real run.
 
 ## How `ask-chatgpt` works
 
@@ -368,6 +499,8 @@ bash tests/install/test-install.sh          # installer behaviour (macOS / Linux
 powershell -ExecutionPolicy Bypass -File tests/install/test-install.ps1   # installer behaviour (Windows)
 python tests/ask-chatgpt/test_winui.py      # ask-chatgpt Windows reader, offline
 bash tests/orchestrator-orca/check.sh       # structure, word budgets, required strings
+bash tests/orchestrator-claude/check.sh     # the same for orchestrator-claude
+bash tests/orchestrator-codex/check.sh      # the same for orchestrator-codex
 ```
 
 ## Repository layout

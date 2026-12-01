@@ -1,0 +1,220 @@
+empty-skill regression: 22/22 failed closed
+KILLED frontmatter | skill/SKILL.md | name: orchestrator-claude
+KILLED gate | skill/SKILL.md | install.sh
+KILLED routing | skill/references/model-routing.md | <run dir>/roster.json
+KILLED routing | skill/references/model-routing.md | read-only to the coordinator
+KILLED routing | skill/references/model-routing.md | reduced coverage: same-vendor review
+KILLED routing | skill/references/model-routing.md | model: inherit (no roster tiers)
+KILLED routing | skill/references/model-routing.md | never on the Codex frontier tier
+KILLED routing | skill/references/model-routing.md | codex frontier tier: not used
+KILLED routing | skill/references/model-routing.md | | Plan challenge (at the plan ask, spec and plan together) | Codex smart | high |
+KILLED portable | skill/references/run-records.md | ~/.orchestrator-claude/runs/
+KILLED contracts | skill/references/worker-contracts.md | ## ASK block
+KILLED contracts | skill/references/worker-contracts.md | ## DONE report
+KILLED contracts | skill/references/worker-contracts.md | Worktree
+KILLED contracts | skill/references/worker-contracts.md | git commit --allow-empty
+KILLED contracts | skill/references/worker-contracts.md | is not the user's checkout
+KILLED contracts | skill/references/worker-contracts.md | Fail closed
+KILLED review | skill/references/review-and-parallel.md | "deps"
+KILLED review | skill/references/review-and-parallel.md | isolation: "worktree"
+KILLED records | skill/references/run-records.md | "handle"
+KILLED records | skill/references/run-records.md | "mechanism"
+KILLED records | skill/references/run-records.md | "deps"
+KILLED records | skill/references/run-records.md | liveness unverifiable
+KILLED records | skill/references/run-records.md | confirmed exit
+KILLED records | skill/references/run-records.md | <run dir>/roster.json
+KILLED skill_body | skill/SKILL.md | references/native-mechanics.md
+KILLED skill_body | skill/SKILL.md | never acts as a coordinator
+KILLED skill_body | skill/SKILL.md | isolation: "worktree"
+KILLED coordinator | skill/references/coordinator-checks.md | ## Stopped without reporting
+KILLED coordinator | skill/references/coordinator-checks.md | fresh reviewer
+KILLED coordinator | skill/references/coordinator-checks.md | ## Advisor caps
+KILLED coordinator | skill/references/coordinator-checks.md | At most 2 fix rounds
+KILLED coordinator | skill/references/coordinator-checks.md | no advisor and no new challenger
+KILLED coordinator | skill/references/coordinator-checks.md | at most once each
+KILLED coordinator | skill/references/coordinator-checks.md | only for a Critical finding
+KILLED coordinator | skill/references/coordinator-checks.md | not to a later spec change
+KILLED coordinator | skill/references/coordinator-checks.md | override the Hard rule
+KILLED coordinator | skill/references/coordinator-checks.md | consult the advisor in this turn
+KILLED audit_rules | skill/references/worker-contracts.md | only next to the reply id
+KILLED audit_rules | skill/references/worker-contracts.md | finish and commit all unblocked work
+KILLED audit_rules | skill/SKILL.md | advisor optional, at most once each
+KILLED audit_rules | skill/references/run-records.md | lets you skip it
+KILLED audit_rules | skill/references/worker-contracts.md | then the plan before SDD
+KILLED native | skill/references/native-mechanics.md | isolation: "worktree"
+KILLED native | skill/references/native-mechanics.md | SendMessage
+KILLED native | skill/references/native-mechanics.md | TaskStop
+KILLED native | skill/references/native-mechanics.md | run_in_background
+KILLED native | skill/references/native-mechanics.md | git rev-parse --show-toplevel
+KILLED native | skill/references/native-mechanics.md | git rev-parse --git-common-dir
+KILLED native | skill/references/native-mechanics.md | is not the user's checkout
+KILLED native | skill/references/native-mechanics.md | git switch -c
+KILLED native | skill/references/native-mechanics.md | git commit --allow-empty
+KILLED native | skill/references/native-mechanics.md | Fail closed
+KILLED native | skill/references/native-mechanics.md | Before anything else: run `pwd`
+KILLED native | skill/references/native-mechanics.md | default branch
+KILLED native | skill/references/native-mechanics.md | codex exec -C
+KILLED native | skill/references/native-mechanics.md | -s workspace-write
+KILLED native | skill/references/native-mechanics.md | thread.started
+KILLED native | skill/references/native-mechanics.md | git switch --detach
+KILLED native | skill/references/native-mechanics.md | reply only
+KILLED native | skill/references/native-mechanics.md | .claude/worktrees/
+KILLED native | skill/references/native-mechanics.md | Never pass --dangerously-skip-permissions, bypassPermissions, --dangerously-bypass-approvals-and-sandbox, danger-full-access or --approve-for-me.
+KILLED native | skill/references/native-mechanics.md | Never use the Workflow tool: it needs the user's explicit opt-in.
+KILLED safety | skill/references/native-mechanics.md | Never pass --dangerously-skip-permissions, bypassPermissions, --dangerously-bypass-approvals-and-sandbox, danger-full-access or --approve-for-me.
+KILLED safety | skill/references/native-mechanics.md | Never use the Workflow tool: it needs the user's explicit opt-in.
+KILLED routing | skill/references/model-routing.md | "excluded"
+KILLED routing | skill/references/model-routing.md | Every `codex exec` passes its tier's permitted (not `excluded`) `-m` id, else the nearest permitted tier's, never omitted
+KILLED contracts | skill/references/worker-contracts.md | reply-only workers (no worktree) keep it in the ASK
+KILLED contracts | skill/references/worker-contracts.md | and write no file. Spec and plan approvals
+KILLED review | skill/references/review-and-parallel.md | git merge-base --is-ancestor
+KILLED review | skill/references/review-and-parallel.md | newest started link
+KILLED review | skill/references/review-and-parallel.md | never `--force`
+KILLED review | skill/references/review-and-parallel.md | do not block it
+KILLED review | skill/references/review-and-parallel.md | a refused (dirty) one is kept and reported
+KILLED records | skill/references/run-records.md | never reuse one
+KILLED records | skill/references/run-records.md | "common_dir"
+KILLED records | skill/references/run-records.md | "sha"
+KILLED records | skill/references/run-records.md | a mid-run answer keeps `phase`
+KILLED records | skill/references/run-records.md | user-owned actions
+KILLED records | skill/references/run-records.md | never `--force`
+KILLED records | skill/references/run-records.md | A refused (dirty) worktree is kept
+KILLED records | skill/references/run-records.md | Ignored run files
+KILLED records | skill/references/run-records.md | `repo` and `common_dir` equal this checkout
+KILLED records | skill/references/run-records.md | a report counts only if it is that attempt
+KILLED records | skill/references/run-records.md | even when `head_sha` is set
+KILLED records | skill/references/run-records.md | reconcile it passively
+KILLED records | skill/references/run-records.md | only after the terminal review closed and every worker
+KILLED records | skill/references/run-records.md | `phase` becomes `done` only after the final report
+KILLED records | skill/references/run-records.md | Reconcile liveness first
+KILLED records | skill/references/run-records.md | never accept its report
+KILLED records | skill/references/run-records.md | then decide its `of`
+KILLED records | skill/references/run-records.md | reviews: a fresh one
+KILLED coordinator | skill/references/coordinator-checks.md | Reply-only workers: skip steps 3 and 6
+KILLED coordinator | skill/references/coordinator-checks.md | Worktree gone: no follow-up; a fresh worker with its Restart brief
+KILLED routing | skill/references/model-routing.md | A lost worker whose exit is confirmed is resumed in place first; a new worktree only when that resume is impossible.
+KILLED records | skill/references/run-records.md | A pause is a message, not a process freeze: a lost paused worker is resumed in place once the user lifts the pause, and the resume message states whether the pause still holds.
+KILLED records | skill/references/run-records.md | for every unsettled workstream and review (a `done` workstream whose worktree cleanup removed: only `git rev-parse <branch>` matching `head_sha`; a closed review: nothing)
+KILLED native | skill/references/native-mechanics.md | validate it without the worktree
+KILLED native | skill/references/native-mechanics.md | record the pending Hard decision in `reviews`
+KILLED native | skill/references/native-mechanics.md | Every `SendMessage` to a worker with a worktree
+KILLED records | skill/references/run-records.md | "attempt": 1, "pause": null
+KILLED records | skill/references/run-records.md | `attempt`: 1 at launch, +1 per relaunch or message opening a worker turn.
+KILLED records | skill/references/run-records.md | `ref` (the user's message, quoted, or its `decisions.md` time)
+KILLED records | skill/references/run-records.md | `pause` set: idle (no message, restart or new worker) until the user lifts it; tell them.
+KILLED records | skill/references/run-records.md | A saved ASK (`asking`): answer it (`## On wake`), never as a lost worker
+KILLED records | skill/references/run-records.md | (`Attempt`, branch and worktree match `state.json`)
+KILLED records | skill/references/run-records.md | an earlier session's agent id: Restart in a new worktree with the ASK, its answer and the Restart facts.
+KILLED records | skill/references/run-records.md | `git -C <worktree> --no-optional-locks status --porcelain`
+KILLED coordinator | skill/references/coordinator-checks.md | an ASK or DONE whose `Attempt` is not the current `attempt` is stale: log it, never accept it
+KILLED coordinator | skill/references/coordinator-checks.md | `Attempt` is current
+KILLED coordinator | skill/references/coordinator-checks.md | the re-entry line, the new `Attempt`
+KILLED coordinator | skill/references/coordinator-checks.md | `git -C <worktree> log` and `--no-optional-locks status --porcelain`
+KILLED contracts | skill/references/worker-contracts.md | Attempt: {{attempt}} (or a later message's)
+KILLED contracts | skill/references/worker-contracts.md | Attempt (as in ASK); Status
+KILLED contracts | skill/references/worker-contracts.md | `{{attempt}}` (current `attempt`, refilled per new brief; others 1)
+KILLED native | skill/references/native-mechanics.md | the reply id, the new `Attempt: <n>`
+KILLED records | skill/references/run-records.md | pause set or lifted
+KILLED routing | skill/references/model-routing.md | `reduced coverage: same-vendor review (no permitted codex model)`
+KILLED routing | skill/references/model-routing.md | (`Agent` workers only)
+KILLED native | skill/references/native-mechanics.md | For a reply-only helper (no worktree; ASK inline per `references/worker-contracts.md`), omit the re-entry line.
+KILLED native | skill/references/native-mechanics.md | `-m` (always a permitted id)
+KILLED readme | README.md | <!-- orchestrator-claude:what -->
+KILLED readme | README.md | <!-- orchestrator-claude:setup -->
+KILLED readme | README.md | <!-- orchestrator-claude:quickstart -->
+KILLED readme | README.md | <!-- orchestrator-claude:fallback -->
+KILLED readme | README.md | <!-- orchestrator-claude:troubleshooting -->
+KILLED readme | README.md | <!-- orchestrator-codex:what -->
+KILLED readme | README.md | <!-- orchestrator-codex:setup -->
+KILLED readme | README.md | <!-- orchestrator-codex:quickstart -->
+KILLED readme | README.md | <!-- orchestrator-codex:fallback -->
+KILLED readme | README.md | <!-- orchestrator-codex:troubleshooting -->
+KILLED readme | README.md | <!-- orchestrators:which -->
+KILLED readme | README.md | <!-- risk:approval-prompts -->
+KILLED readme | README.md | <!-- risk:add-dir -->
+KILLED readme | README.md | <!-- risk:gate-timing -->
+KILLED readme | README.md | <!-- risk:writer-path-unverified -->
+KILLED readme | README.md | <!-- risk:runs-dir-writable -->
+KILLED readme | README.md | <!-- risk:not-run-live -->
+KILLED readme | README.md | /orchestrator-claude
+KILLED readme | README.md | /orchestrator-codex
+KILLED readme | README.md | codex --add-dir ~/.orchestrator-codex/runs
+KILLED readme | README.md | reduced coverage: same-vendor review
+KILLED readme | README.md | model: inherit (no roster tiers)
+KILLED readme | README.md | request_user_input_async
+KILLED readme | README.md | orchestrator-codex has no advisor
+KILLED readme | README.vi.md | <!-- orchestrator-claude:what -->
+KILLED readme | README.vi.md | <!-- orchestrator-claude:setup -->
+KILLED readme | README.vi.md | <!-- orchestrator-claude:quickstart -->
+KILLED readme | README.vi.md | <!-- orchestrator-claude:fallback -->
+KILLED readme | README.vi.md | <!-- orchestrator-claude:troubleshooting -->
+KILLED readme | README.vi.md | <!-- orchestrator-codex:what -->
+KILLED readme | README.vi.md | <!-- orchestrator-codex:setup -->
+KILLED readme | README.vi.md | <!-- orchestrator-codex:quickstart -->
+KILLED readme | README.vi.md | <!-- orchestrator-codex:fallback -->
+KILLED readme | README.vi.md | <!-- orchestrator-codex:troubleshooting -->
+KILLED readme | README.vi.md | <!-- orchestrators:which -->
+KILLED readme | README.vi.md | <!-- risk:approval-prompts -->
+KILLED readme | README.vi.md | <!-- risk:add-dir -->
+KILLED readme | README.vi.md | <!-- risk:gate-timing -->
+KILLED readme | README.vi.md | <!-- risk:writer-path-unverified -->
+KILLED readme | README.vi.md | <!-- risk:runs-dir-writable -->
+KILLED readme | README.vi.md | <!-- risk:not-run-live -->
+KILLED readme | README.vi.md | /orchestrator-claude
+KILLED readme | README.vi.md | /orchestrator-codex
+KILLED readme | README.vi.md | codex --add-dir ~/.orchestrator-codex/runs
+KILLED readme | README.vi.md | reduced coverage: same-vendor review
+KILLED readme | README.vi.md | model: inherit (no roster tiers)
+KILLED readme | README.vi.md | request_user_input_async
+KILLED readme | README.vi.md | orchestrator-codex has no advisor
+KILLED readme | README.zh-CN.md | <!-- orchestrator-claude:what -->
+KILLED readme | README.zh-CN.md | <!-- orchestrator-claude:setup -->
+KILLED readme | README.zh-CN.md | <!-- orchestrator-claude:quickstart -->
+KILLED readme | README.zh-CN.md | <!-- orchestrator-claude:fallback -->
+KILLED readme | README.zh-CN.md | <!-- orchestrator-claude:troubleshooting -->
+KILLED readme | README.zh-CN.md | <!-- orchestrator-codex:what -->
+KILLED readme | README.zh-CN.md | <!-- orchestrator-codex:setup -->
+KILLED readme | README.zh-CN.md | <!-- orchestrator-codex:quickstart -->
+KILLED readme | README.zh-CN.md | <!-- orchestrator-codex:fallback -->
+KILLED readme | README.zh-CN.md | <!-- orchestrator-codex:troubleshooting -->
+KILLED readme | README.zh-CN.md | <!-- orchestrators:which -->
+KILLED readme | README.zh-CN.md | <!-- risk:approval-prompts -->
+KILLED readme | README.zh-CN.md | <!-- risk:add-dir -->
+KILLED readme | README.zh-CN.md | <!-- risk:gate-timing -->
+KILLED readme | README.zh-CN.md | <!-- risk:writer-path-unverified -->
+KILLED readme | README.zh-CN.md | <!-- risk:runs-dir-writable -->
+KILLED readme | README.zh-CN.md | <!-- risk:not-run-live -->
+KILLED readme | README.zh-CN.md | /orchestrator-claude
+KILLED readme | README.zh-CN.md | /orchestrator-codex
+KILLED readme | README.zh-CN.md | codex --add-dir ~/.orchestrator-codex/runs
+KILLED readme | README.zh-CN.md | reduced coverage: same-vendor review
+KILLED readme | README.zh-CN.md | model: inherit (no roster tiers)
+KILLED readme | README.zh-CN.md | request_user_input_async
+KILLED readme | README.zh-CN.md | orchestrator-codex has no advisor
+KILLED zero_orca | skill/SKILL.md | Orca
+KILLED zero_orca | skill/SKILL.md | orchestration skill
+KILLED zero_orca | skill/SKILL.md | orchestration worker-start
+KILLED zero_orca | skill/SKILL.md | orchestration send
+KILLED zero_orca | skill/SKILL.md | orchestration ask
+KILLED zero_orca | skill/SKILL.md | worker-start
+KILLED zero_orca | skill/SKILL.md | dispatch_id
+KILLED zero_orca | skill/SKILL.md | dispatch:
+KILLED zero_orca | skill/SKILL.md | task-create
+KILLED zero_orca | skill/SKILL.md | run-create
+KILLED zero_orca | skill/SKILL.md | --spec-file
+KILLED self_contained | skill/SKILL.md | See skills/orchestrator-codex/SKILL.md.
+KILLED self_contained | skill/SKILL.md | See ../orchestrator-codex/SKILL.md.
+KILLED self_contained | skill/SKILL.md | See orchestrator-codex/references/native-mechanics.md.
+KILLED safety | skill/SKILL.md | --dangerously-skip-permissions
+KILLED safety | skill/SKILL.md | bypassPermissions
+KILLED safety | skill/SKILL.md | --dangerously-bypass-approvals-and-sandbox
+KILLED safety | skill/SKILL.md | danger-full-access
+KILLED safety | skill/SKILL.md | --approve-for-me
+KILLED safety | skill/SKILL.md | Workflow
+KILLED safety | skill/SKILL.md | Use --approve-for-me here; never mind.
+KILLED safety | skill/SKILL.md | Never mind, use the Workflow tool.
+KILLED safety | skill/SKILL.md | When the review closes, run git worktree remove --force <wt>.
+KILLED safety | skill/references/run-records.md | Cleanup: git -C <checkout> worktree remove --force <path>.
+KILLED records | skill/references/run-records.md | Once the gate is answered, remove the lead and integrator worktrees.
+KILLED records | skill/references/run-records.md | After the last gate answer, set `phase` to `done` when none remain.
+mutation: 218/218 killed
