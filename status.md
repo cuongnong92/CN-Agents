@@ -37,14 +37,14 @@ Still open:
 
 ## orchestrator-orca
 
-Coordinator on Orca workers. Evidence `tests/orchestrator-orca/results/` (`live-crypto-backtest-audit.md`: findings F1–F25, fixed 2026-11-29). Check: `bash tests/orchestrator-orca/check.sh`.
+Coordinator on Orca workers. Its 2026-11-28 design spec and plan were removed on 2026-12-01 as outdated; the skill files are the source of truth (history in git). Evidence `tests/orchestrator-orca/results/` (`live-crypto-backtest-audit.md`: findings F1–F25, fixed 2026-11-29). Check: `bash tests/orchestrator-orca/check.sh`.
 
 ### Known issues
 
 1. **Word budgets are tight:** every `SKILL.md` and reference in the three skills sits within a few words of its `check.sh` cap, so additions need a trim.
 2. **Audit F23 partly open:** Codex reviewers that run `uv sync`/`pytest` escalate and leave ACL-locked caches; no way to start Codex in the needed sandbox mode.
 
-Fixed 2026-12-01: the spec gate wording (the integration line of `2026-11-28-orchestrator-skill-design.md` now gates any branch the run did not create); trivial and small lead briefs (the writing-plans/SDD lines now apply only "If listed"); `review_waves` under chained overlap (a named wave counts toward the reviewed workstream N).
+Fixed 2026-12-01: trivial and small lead briefs (the writing-plans/SDD lines now apply only "If listed"); `review_waves` under chained overlap (a named wave counts toward the reviewed workstream N).
 
 ### Not verified live
 
