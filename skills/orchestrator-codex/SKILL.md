@@ -92,13 +92,13 @@ Done when every started worker's `handle` is in `state.json` and its launch conf
 
 ### 5. Poll and handle
 
-Stay in your turn, polling. Handle each settle per `## On wake` (`references/coordinator-checks.md`): **ASK** (reply as its human partner: headless writers via `<codex> exec resume`, spawned helpers via `followup_task`; plan approval runs layer 0), **gate item** (ask now or park; `pending_gates`; the worker parks only that item), **DONE** (validate first), **neither**, or a **stall** (Hard). Write `state.json` after each.
+Stay in your turn, polling. Handle each settle per `## On wake` (`references/coordinator-checks.md`): **ASK** (reply as its human partner: headless writers via `<codex> exec resume`, spawned helpers via `followup_task`; spec and plan approval run layer 0), **gate item** (ask now or park; `pending_gates`; the worker parks only that item), **DONE** (validate first), **neither**, or a **stall** (Hard). Write `state.json` after each.
 
 Done when each settle is answered or its report validated.
 
 ### 6. Review and integrate
 
-Standard and large runs: layers 3 and 4 (large: plus integration) per `references/review-and-parallel.md`; outside reviews run as restricted `claude -p` (unrestricted or missing: `reduced coverage`, never a pass).
+Standard and large runs: layer 3 (large: plus integration) per `references/review-and-parallel.md`; outside reviews run as restricted `claude -p` (unrestricted or missing: `reduced coverage`, never a pass).
 
 Done when every review is closed (clean, fixed within 1 wave, or logged as accepted risk or coverage gap), its review worktrees removed (or kept and reported), and the result head validated.
 

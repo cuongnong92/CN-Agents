@@ -67,7 +67,7 @@ A resumed worker's cwd is its worktree only while that worktree exists; otherwis
 
 ## Outside agent
 
-The `codex` CLI runs layers 0, 3 and 4. Create a detached review worktree at the reviewed head, then run the reviewer as a background Bash command (`run_in_background: true`), each one line:
+The `codex` CLI runs layer 3. Create a detached review worktree at the reviewed head, then run the reviewer as a background Bash command (`run_in_background: true`), each one line:
 
 ```text
 git -C <user's checkout> worktree add --detach <wt> <head_sha>

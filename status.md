@@ -4,6 +4,8 @@ State as of 2026-12-01. GitHub repo: `cuongnong92/CN-Agents`. `install.ps1` / `i
 
 Layer-3 rule in all three orchestrator skills (2026-12-01): one cross-model review per branch, at most 1 fix wave; the coordinator checks the fix diff against each sent finding, no fresh re-review; anything still open is an accepted risk. A chained named wave counts toward the reviewed workstream's `review_waves`.
 
+One cross-review rule in all three (2026-12-02): layer 3 is the only outside-vendor review. Layer 0 (spec ask, plan ask) is the coordinator's own check, with no challenger; layer 4 is gone, its risk lenses (security, data-migration, API contract) go into the one layer-3 reviewer's `{{in_scope}}`. Evidence: the VPS agent run `20261202-0127-opposite-entry-hedge-limits` ran four outside reviews on a chained pair (a plan challenger and a layer-3 reviewer per workstream) plus a separate data-migration lens. Recorded results in `tests/orchestrator-*/results/` predate this rule.
+
 Brainstorming rule in all three (2026-12-01): a lead runs `superpowers:brainstorming` at most once, only to write a standard workstream's first spec. Trivial and small leads, review waves, fixups, restarts, retries and fixes inside an approved spec do not run it; the lead picks its own approach, and the Lead brief says this overrides using-superpowers. Evidence: Orca sessions from 2026-11-20 to 11-27 with no orchestrator run dir (Fin-30/Fin-309, cash-analytics) ran brainstorming in every lead, including three relaunches of an already-decided Fin-309 task. Leads dispatched by orchestrator-orca ran it only when authoring a spec, because the coordinator wrote "Do not run brainstorming" into restart briefs by hand.
 
 ## orchestrator-claude and orchestrator-codex

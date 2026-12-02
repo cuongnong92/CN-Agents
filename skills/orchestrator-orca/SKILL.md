@@ -93,7 +93,7 @@ Done when every started worker has a `dispatch_id` and branch in `state.json`, i
 
 Handle each message per `## On wake` (`references/coordinator-checks.md`), write `state.json`, end your turn:
 
-- **`ask`:** reply as the worker's human partner; plan approval runs layer 0; your reply overrides any Orca coordinator-stopped fallback.
+- **`ask`:** reply as the worker's human partner; spec and plan approval run layer 0; your reply overrides any Orca coordinator-stopped fallback.
 - **Gate item:** ask the user now; log it in `pending_gates`; the worker parks only that item.
 - **`worker_done`:** validate the report first.
 - **Stall** (`## Stall triggers` in `references/review-and-parallel.md`): a Hard decision.
@@ -102,7 +102,7 @@ Done when each message is answered, or validated with its report in `{{run_dir}}
 
 ### 6. Review and integrate
 
-Standard and large runs: layers 3 and 4, plus integration for large runs, per `references/review-and-parallel.md`.
+Standard and large runs: layer 3, plus integration for large runs, per `references/review-and-parallel.md`.
 
 Done when every review is closed (clean, fixed within 1 wave, or logged as accepted risk or missing coverage), its reviewers released, and the result head validated.
 

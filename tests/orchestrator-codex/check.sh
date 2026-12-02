@@ -122,10 +122,10 @@ check_routing() {
   [ -f "$f" ] || { fail routing "model-routing.md missing"; return; }
   for t in '## Roster' 'roster.json' '<run dir>/roster.json' 'read-only to the coordinator' 'agent default' \
            '## Vendor choice' 'one tier up' 'Outside agent' 'reduced coverage: same-vendor review' 'Never from memory' \
-           'Only `medium` and `high`' 'always `medium`, never raised' 'Plan challenge' 'model: inherit (no roster tiers)' \
+           'Only `medium` and `high`' 'Outside agent (`claude -p`): per the role table' 'Cross-model reviewer, every wave' 'model: inherit (no roster tiers)' \
            'never on the Codex frontier tier' 'codex frontier tier: not used (orchestrator-codex)' \
            'Codex workers: `medium`; Codex cheap tier: `high`' \
-           '| Plan challenge (at the plan ask, spec and plan together) | claude | smart | high |' \
+           '| Cross-model reviewer, every wave | claude | smart | high |' \
            '"excluded"' "passes its tier's permitted (not \`excluded\`) id, else the nearest permitted tier's, never omitted" \
            'Only `claude -p` omits its model' 'resolves its tier first' "passes its effective tier's level" \
            'a cheap `high` is a routing failure' 'then the step 8 report' \
@@ -187,7 +187,7 @@ check_review() {
   local f="$SKILL_DIR/references/review-and-parallel.md" t
   [ -f "$f" ] || { fail review "review-and-parallel.md missing"; return; }
   for t in '1 wave' UNAVAILABLE 'contract misread' 'valid-actionable' 'valid trade-off' noise \
-           'integration diff' 'same failure repeated twice' '## Layer 0: plan challenge' '"deps"' 'git worktree add' \
+           'integration diff' 'same failure repeated twice' '## Layer 0: spec and plan approval' '"deps"' 'git worktree add' \
            'git merge-base --is-ancestor' 'newest started link' 'never `--force`' 'do not block it' \
            'a refused (dirty) one is kept and reported'; do
     grep -qF -- "$t" "$f" || fail review "review-and-parallel.md missing '$t'"
@@ -253,15 +253,15 @@ check_readme_effort() {
 check_coordinator() {
   local f="$SKILL_DIR/references/coordinator-checks.md" h t
   [ -f "$f" ] || { fail coordinator "coordinator-checks.md missing"; return; }
-  for h in "## On wake" "## Launch check" "## Validating a report" "## Layer 0: plan challenge" \
+  for h in "## On wake" "## Launch check" "## Validating a report" "## Layer 0: spec and plan approval" \
            "## Advisor caps" "## Stopped without reporting"; do
     grep -qxF -- "$h" "$f" || fail coordinator "coordinator-checks.md missing heading '$h'"
   done
   for t in 'restart once on the same tier' 'status --porcelain' "re-run the brief's \`Verify with:\`" \
            'names who ran the command' 'claim, not evidence' 'At most 2 fix rounds' \
-           'no advisor and no new challenger' \
+           'the run'\''s one cross-review is layer 3' \
            'not to a later spec change' 'finding -> verdict' \
-           'one-line reason per Critical or Important finding' 'has no advisor' \
+           'one-line reason per Critical or Important one' 'has no advisor' \
            'must re-ask at its new head' 'fresh reviewer' 'Reply-only workers: skip steps 3 and 6' \
            'Worktree gone: no follow-up; a fresh worker with its Restart brief' \
            'an ASK or DONE whose `Attempt` is not the current `attempt` is stale: log it, never accept it' \
@@ -367,11 +367,11 @@ orchestrator-codex has no advisor (`## Advisor caps` in `references/coordinator-
 - <HH:MM> [Mechanical|Taste|Hard|Gate] <decision> — why: <…> — rejected: <…> — cost if wrong: <…> — advisor: none
 @coordinator-checks.md
 2. Decide alone (`## Advisor caps`). Then reply: approve (in reply `reply-<n>`, citing the ask copy), or the findings to fix first (in the plan ask, spec or plan), blocking ones marked, and that the lead must re-ask at its new head before continuing. Spec fixes the plan ask requests belong to that ask, not to a later spec change.
-Re-check after "fix first": never let the lead proceed without that re-ask. You decide it alone, with no advisor and no new challenger, even after a redesign: read `git diff <old>..<new>` against each blocking finding, log `finding -> verdict` per finding, and log the approval as Hard. A self-reported fix table is a claim, not evidence. At most 2 fix rounds per ask; anything still open after that you rule yourself: name the fix, or approve with logged accepted risks.
+Re-check after "fix first": never let the lead proceed without that re-ask. You decide it alone, with no advisor, even after a redesign: read `git diff <old>..<new>` against each blocking finding, log `finding -> verdict` per finding, and log the approval as Hard. A self-reported fix table is a claim, not evidence. At most 2 fix rounds per ask; anything still open after that you rule yourself: name the fix, or approve with logged accepted risks.
 ## Advisor caps
-orchestrator-codex has no advisor (the user's decision), so you decide every Hard call alone from the evidence (reports, diffs, the clarified brief) and log `advisor: none (orchestrator-codex has no advisor)`; the plan-ask challenger and the layer-3 reviewers are the independent checks.
+orchestrator-codex has no advisor (the user's decision), so you decide every Hard call alone from the evidence (reports, diffs, the clarified brief) and log `advisor: none (orchestrator-codex has no advisor)`; the layer-3 cross-model review is the independent check.
 @native-mechanics.md
-`--safe-mode` skips project hooks (probed). It cannot run git: for reviewers and lenses, save `git diff <base>..<head>` (integration: its range) to `reports/<name>.diff` and name it in `{{inputs}}`. Its `Verify with:` check-runner in that worktree finishes before the reviewer launches. Save the JSON result's text to `reports/<name>.md`. It reports or uses any tool beyond Read, Grep, Glob (and a read-only advisor), or the CLI rejects the flags: `reduced coverage: same-vendor review (outside reviewer tools not restricted)`.
+`--safe-mode` skips project hooks (probed). It cannot run git: for reviewers, save `git diff <base>..<head>` (integration: its range) to `reports/<name>.diff` and name it in `{{inputs}}`. Its `Verify with:` check-runner in that worktree finishes before the reviewer launches. Save the JSON result's text to `reports/<name>.md`. It reports or uses any tool beyond Read, Grep, Glob (and a read-only advisor), or the CLI rejects the flags: `reduced coverage: same-vendor review (outside reviewer tools not restricted)`.
 @research-and-clarify.md
 A research or doc task logs `size: research` instead of a size class. Its final recommendation is a Hard decision, made alone from the evidence and logged `advisor: none (orchestrator-codex has no advisor)` before it goes into `clarified-brief.md`.
 - **Repo-bound judgment:** your own Hard call. orchestrator-codex has no advisor: decide alone from the read-only workers' evidence (file:line, command output), log the reasons and what you weighed, with `advisor: none (orchestrator-codex has no advisor)`.

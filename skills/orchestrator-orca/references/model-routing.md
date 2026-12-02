@@ -32,7 +32,7 @@ Example (2026-11-28; never copy into a roster): Claude `claude-fable-5-2` / `cla
 | Tier | Use |
 |---|---|
 | frontier | Advisor fallback |
-| smart | Large or standard leads, plan challenge, cross-model review, risk lenses, integration |
+| smart | Large or standard leads, cross-model review, integration |
 | standard | Small leads, research |
 | cheap | Trivial mechanical work |
 
@@ -41,11 +41,8 @@ Example (2026-11-28; never copy into a roster): Claude `claude-fable-5-2` / `cla
 | Lead, standard or large task | smart | medium |
 | Lead, small task | standard | medium |
 | Lead, trivial task | cheap | high |
-| Plan challenge (at the plan ask, spec and plan together) | smart | high |
 | Advisor fallback (no native advisor available) | frontier | medium |
 | Cross-model reviewer, every wave | smart | high |
-| Security lens | smart | high |
-| Other risk lenses (data-migration, API contract) | smart | medium |
 | Research specialist | standard | medium |
 | Integrator | smart | medium |
 
@@ -57,15 +54,15 @@ Only `medium` and `high`; never `low` or any level above `high` (`xhigh`, `max`,
 
 - Frontier tier: always `medium`, never raised.
 - Cheap tier: `high` by default.
-- Smart and standard tiers: `high` for reviews (plan challenge, cross-model, security lens), else `medium`, per the role table.
+- Smart and standard tiers: `high` for the cross-model review, else `medium`, per the role table.
 
 If the agent rejects a level or `efforts` lacks it: `high` falls back to `medium`; `medium` to `--model` alone (agent's default effort). Update the roster, log it.
 
 ## Vendor choice
 
 - Leads: the coordinator's own agent if installed, else the user's Orca default.
-- Outside agent: only `claude` or `codex`, the vendor the lead is not. Claude lead: `codex`. Codex lead: `claude`. Any other lead: `codex` if installed, else `claude`. The cross-model reviewer, risk lenses and plan challenger (smart tier) all run on it. No other agent, and never a second model or fresh worker of the lead's vendor, may review.
-- Outside agent not installed: skip layers 0, 3 and 4 (`references/review-and-parallel.md`); log `outside review: skipped (no Claude/Codex outside agent)` in `decisions.md` and the final report, never a pass.
+- Outside agent: only `claude` or `codex`, the vendor the lead is not. Claude lead: `codex`. Codex lead: `claude`. Any other lead: `codex` if installed, else `claude`. The cross-model reviewer runs on it. No other agent, and never a second model or fresh worker of the lead's vendor, may review.
+- Outside agent not installed: skip layer 3 (`references/review-and-parallel.md`); log `outside review: skipped (no Claude/Codex outside agent)` in `decisions.md` and the final report, never a pass.
 - Use another lead agent only when the default lead stalled twice or the task fits that agent's strengths; log the reason.
 
 ## Escalation

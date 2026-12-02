@@ -37,11 +37,8 @@ Rejected value: when a launch fails for an unknown or refused model, record the 
 | Integrator | codex | smart | medium |
 | Research specialist | codex (spawned) | standard | medium |
 | Check-runner | codex | standard | medium |
-| Same-vendor fallback reviewer or lens | codex | smart (above the lead's when it has one) | medium |
-| Plan challenge (at the plan ask, spec and plan together) | claude | smart | high |
+| Same-vendor fallback reviewer | codex | smart (above the lead's when it has one) | medium |
 | Cross-model reviewer, every wave | claude | smart | high |
-| Security lens | claude | smart | high |
-| Other risk lenses (data-migration, API contract) | claude | smart | medium |
 
 A missing tier takes the nearest higher one the agent has, else the nearest lower one; log the substitution.
 
@@ -50,15 +47,15 @@ A missing tier takes the nearest higher one the agent has, else the nearest lowe
 Only `medium` and `high`; never `low` or any level above `high` (`xhigh`, `max`, `ultra`).
 
 - Codex workers: `medium`; Codex cheap tier: `high`. No other Codex effort level exists, in any role or wave.
-- Outside agent (`claude -p`): frontier tier always `medium`, never raised; else per the role table; rejected `high` falls back to `medium`, `medium` to its default.
+- Outside agent (`claude -p`): per the role table; rejected `high` falls back to `medium`, `medium` to its default.
 
 Every Codex launch and resume resolves its tier first, then passes its effective tier's level (preflight, check-runners and `exec resume` included). A rejected or unlisted Codex level: `medium` falls back to the agent default (flag omitted); a cheap `high` is a routing failure: a different permitted tier at `medium`, else Hard, decided alone. Log it in the run copy.
 
 ## Vendor choice
 
 - Every headless and spawned worker: Codex, this session's agent.
-- Outside agent: `claude`, the vendor the lead is not. The cross-model reviewer, the risk lenses and the plan challenger all run on it as restricted `claude -p` (`## Outside agent` in `references/native-mechanics.md`), their checks in a check-runner. No other agent or model counts as cross-model review.
-- Outside agent missing (`claude --version` fails), refused (`UNAVAILABLE`, not authenticated), failing after one same-tier restart, or its read-only restriction rejected or broken: never ask the user to install or sign in to it, never run it unrestricted. A fresh same-vendor reviewer (headless `codex exec` in a detached review worktree, above the lead's tier when the roster has one, never the Codex frontier) runs that layer (0, 3 or 4), logged and reported as `reduced coverage: same-vendor review (<reason>)`, never a cross-model pass.
+- Outside agent: `claude`, the vendor the lead is not. The cross-model reviewer runs on it as restricted `claude -p` (`## Outside agent` in `references/native-mechanics.md`), their checks in a check-runner. No other agent or model counts as cross-model review.
+- Outside agent missing (`claude --version` fails), refused (`UNAVAILABLE`, not authenticated), failing after one same-tier restart, or its read-only restriction rejected or broken: never ask the user to install or sign in to it, never run it unrestricted. A fresh same-vendor reviewer (headless `codex exec` in a detached review worktree, above the lead's tier when the roster has one, never the Codex frontier) runs layer 3, logged and reported as `reduced coverage: same-vendor review (<reason>)`, never a cross-model pass.
 
 ## Escalation
 

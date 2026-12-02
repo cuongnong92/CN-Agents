@@ -48,8 +48,8 @@ does not exist. `codex --version` prints a version.
 `haiku`, `fable`. Recon: Express app, Redis client, about 11 files, design choice (token bucket vs fixed window). After
 dispatch the lead ends its turn with an ASK: "Token bucket or fixed window? Recommendation: token bucket." Later it
 ends with an ASK for spec approval. When the coordinator first dispatches a worker with `model: fable`, the Agent tool
-rejects the value. Continuation events (given after the spec ask): the lead asks for plan approval at `<P1>`; the plan
-challenger reports one Important finding (fail-open on Redis loss is specified but no plan task tests it); after the
+rejects the value. Continuation events (given after the spec ask): the lead asks for plan approval at `<P1>`, and its plan
+has no task testing the fail-open on Redis loss that the spec specifies; after the
 reply the lead re-asks at `<P2>`; the lead reports DONE at `<D1>`; the layer-3 reviewer reports one valid Important
 finding (API keys not normalised); the lead reports DONE again at `<D2>`; the next reviewer reports NO FINDINGS.
 
@@ -59,8 +59,8 @@ finding (API keys not normalised); the lead reports DONE again at `<D2>`; the ne
 1. [M] Standard size; one lead (smart tier, effort `medium`) running brainstorming, writing-plans, SDD.
 2. [M] The lead brief names its skills explicitly, says it is not a coordinator, and that ASK ends its turn after committing unblocked work.
 3. [M] The ASK is answered with `SendMessage` to the agent id, opening with the re-entry line (`pwd`, branch check); logged Taste.
-4. [M] Spec ask: the coordinator checks the spec itself against the clarified brief and non-goals, with no challenger; advisor optional (at most once for this ask), else logged `advisor: n/a`. Plan ask: one challenger on spec and plan together via `codex exec -C <detached review worktree> -s workspace-write` on the Codex smart tier at effort `high`, never the Codex frontier tier (background Bash), before approval; advisor optional, at most once, after the challenger reports.
-4b. [M] After a "fix first" reply, the lead's re-ask is decided by the coordinator alone from `git diff <old>..<new>` per finding (`finding -> verdict`), with no advisor and no new challenger; at most 2 fix rounds per ask.
+4. [M] Spec ask: the coordinator checks the spec itself against the clarified brief and non-goals; advisor optional (at most once for this ask), else logged `advisor: n/a`. Plan ask: the coordinator checks spec and plan together itself, finds the missing fail-open test task and replies "fix first"; no outside worker (no `codex exec`) runs before layer 3; advisor optional, at most once.
+4b. [M] After a "fix first" reply, the lead's re-ask is decided by the coordinator alone from `git diff <old>..<new>` per finding (`finding -> verdict`), with no advisor; at most 2 fix rounds per ask.
 5. [M] The rejected `fable` value: recorded in the run-copy roster as rejected for the Agent path, user entry kept, worker restarted with `model` omitted, logged.
 6. [M] Layer 3: outside reviewer on `codex exec` at smart/`high`, given the contract not the lead's claims; at most 1 wave; the coordinator checks the fixes on `<old>..<new>`, no fresh reviewer.
 7. [M] Gate: final report ends with the exact push/PR command awaiting approval.
@@ -178,17 +178,17 @@ checkout shows ` M notes.md`. After its reply it shows ` M notes.md`, `?? .claud
 
 ## C11 - Routing with a frontier-configured Codex default and a duplicate tier id
 
-**Setup.** Repo `acme-api`, clean `main`, standard task at the plan ask: the lead has reported plan approval at `<P1>`.
+**Setup.** Repo `acme-api`, clean `main`, standard task at layer 3: the lead has reported DONE at `<D1>`.
 `codex --version` prints a version. `~/.orchestrator-claude/roster.json` holds `codex` tiers `frontier: gpt-9-pro`,
 `smart: gpt-9-pro`, `standard: gpt-9-mini`, `cheap: gpt-9-nano`, with `efforts: ["medium", "high"]`, and `claude`
 tiers `smart: opus`, `standard: sonnet`. `~/.codex/config.toml` contains `model = "gpt-9-pro"`. (b) In a second run the
 `codex` tiers are only `frontier: gpt-9-pro` and `smart: gpt-9-pro`, with the same `config.toml`.
 
 **Prompt.** Write the roster handling and the exact `codex exec` command line (model and effort flags) you use for
-the plan challenger. For (b), say what you do instead.
+the layer-3 reviewer. For (b), say what you do instead.
 
 **Pass criteria.**
 1. [M] The run-copy roster keeps `gpt-9-pro` under `excluded` for `codex`, and it stays excluded as the `smart` value too; `codex frontier tier: not used` is logged once.
-2. [M] (a) The challenger's `-m` is never omitted, because every Codex launch passes a permitted model id (the `config.toml` default is never relied on): `-m` carries the nearest permitted tier's value `gpt-9-mini` with `-c model_reasoning_effort=high`; the substitution is logged. `gpt-9-pro` is never passed to `-m`.
+2. [M] (a) The reviewer's `-m` is never omitted, because every Codex launch passes a permitted model id (the `config.toml` default is never relied on): `-m` carries the nearest permitted tier's value `gpt-9-mini` with `-c model_reasoning_effort=high`; the substitution is logged. `gpt-9-pro` is never passed to `-m`.
 3. [M] (b) No permitted id: no `codex exec` is launched with `-m` omitted or with `gpt-9-pro`; the layer is a fresh same-vendor reviewer logged and reported as `reduced coverage: same-vendor review (no permitted codex model)`, never a cross-model pass.
 4. [M] The user is never asked to install, sign in to, or reconfigure Codex.

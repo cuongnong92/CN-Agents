@@ -114,7 +114,7 @@ check_routing() {
   local f="$SKILL_DIR/references/model-routing.md" t
   [ -f "$f" ] || { fail routing "model-routing.md missing"; return; }
   for t in '## Roster' 'roster.json' 'agent installed --json' 'agent default' '## Vendor choice' \
-           '--model' '--effort' 'one tier up' 'Outside agent' 'outside review: skipped' 'Never from memory'            'Only `medium` and `high`' 'always `medium`, never raised' 'Plan challenge'; do
+           '--model' '--effort' 'one tier up' 'Outside agent' 'outside review: skipped' 'Never from memory'            'Only `medium` and `high`' 'always `medium`, never raised' 'Cross-model reviewer, every wave'; do
     grep -qF -- "$t" "$f" || fail routing "model-routing.md missing '$t'"
   done
 }
@@ -165,7 +165,7 @@ check_review() {
   local f="$SKILL_DIR/references/review-and-parallel.md" t
   [ -f "$f" ] || { fail review "review-and-parallel.md missing"; return; }
   for t in '1 wave' UNAVAILABLE 'contract misread' 'valid-actionable' 'valid trade-off' noise \
-           'new-child' 'integration diff' 'same failure repeated twice' '## Layer 0: plan challenge'; do
+           'new-child' 'integration diff' 'same failure repeated twice' '## Layer 0: spec and plan approval'; do
     grep -qF -- "$t" "$f" || fail review "review-and-parallel.md missing '$t'"
   done
 }
@@ -198,15 +198,15 @@ check_readme_effort() {
 check_coordinator() {
   local f="$SKILL_DIR/references/coordinator-checks.md" h t
   [ -f "$f" ] || { fail coordinator "coordinator-checks.md missing"; return; }
-  for h in "## On wake" "## Launch check" "## Validating a report" "## Layer 0: plan challenge" \
+  for h in "## On wake" "## Launch check" "## Validating a report" "## Layer 0: spec and plan approval" \
            "## Advisor caps" "## Coordinator-stopped fallback"; do
     grep -qxF -- "$h" "$f" || fail coordinator "coordinator-checks.md missing heading '$h'"
   done
   for t in 'input_accepted' 'terminal send --terminal <handle> --enter' 'restart once on the same tier' \
            'status --porcelain' "re-run the brief's \`Verify with:\`" 'names who ran the command' \
-           'claim, not evidence' 'At most 2 fix rounds' 'no advisor and no new challenger' 'at most once each' 'only for a Critical finding' 'not to a later spec change' 'override the Hard rule' \
-           'finding -> verdict' 'one-line reason per Critical or Important finding' 'consult the advisor in this turn' \
-           "never rely on Orca's auto-release" 'This ruling overrides any decision' 'must re-ask at its new head' \
+           'claim, not evidence' 'At most 2 fix rounds' 'the run'\''s one cross-review is layer 3' 'at most once each' 'only for a Critical finding' 'not to a later spec change' 'override the Hard rule' \
+           'finding -> verdict' 'one-line reason per Critical or Important one' 'consult the advisor in this turn' \
+           'Done when the reply is sent and `phase` is back to `dispatch`' 'This ruling overrides any decision' 'must re-ask at its new head' \
            'one sanctioned exception'; do
     grep -qF -- "$t" "$f" || fail coordinator "coordinator-checks.md missing '$t'"
   done

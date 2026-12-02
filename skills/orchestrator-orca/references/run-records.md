@@ -53,7 +53,7 @@ Field notes:
 - `head_sha`: the validated head from the worker's report; empty until then.
 - `status`: `parked` means the whole workstream waits on a gate item or a Hard decision; a lead that parked one item and keeps working stays `running` (the item is in `pending_gates`).
 - `review_waves`: layer-3 waves sent to that lead (at most 1; `references/review-and-parallel.md`).
-- `reviews`: every non-lead worker (reviewer, lens, advisor fallback, ChatGPT delegate) and what it covers, so a resume can reconcile it. Optional `workstream`: the workstream it reviews; `fixed_by`: the workstream whose lead fixes its findings, when that is a later chained one.
+- `reviews`: every non-lead worker (reviewer, advisor fallback, ChatGPT delegate) and what it covers, so a resume can reconcile it. Optional `workstream`: the workstream it reviews; `fixed_by`: the workstream whose lead fixes its findings, when that is a later chained one.
 - `updated_at`: ISO 8601 with timezone, from the shell clock at write time (`date`; `Get-Date -Format o`), never estimated.
 
 Write after every dispatch and settle: each `worker-start`, each validated or rejected report, each approval reply, each review wave, each phase change, each gate asked or answered. After layer 0, `phase` returns to `dispatch`. Rewrite the whole file each time, and set `updated_at`. A follow-up `send` to a finished worker: record the new `dispatch_id` and `task_id` from the send receipt.

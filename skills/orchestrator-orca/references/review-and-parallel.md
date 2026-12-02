@@ -1,10 +1,10 @@
 # Review and parallel mode
 
-Layers 0, 3, 4 and DAG mode; layers 1 and 2 (SDD) run inside each lead. `ORCA` is your resolved Orca CLI.
+Layers 0 and 3 and DAG mode; layers 1 and 2 (SDD) run inside each lead. `ORCA` is your resolved Orca CLI.
 
 ## Worktrees and base branch
 
-Every local `worker-start` passes `--environment local --run <run_id>`. Every writing worker (lead, integrator) starts with `--worktree new-child --name <run>-<workstream>` and an explicit `--base-branch <ref>`. Reviewers and lenses also get their own `new-child` worktree (`--name <run>-<workstream>-review<n>`), with `--base-branch <branch under review>`, so checks run at the reviewed head and report files never collide. Read-only research workers may share `--worktree current` one at a time; concurrent ones get `new-child`.
+Every local `worker-start` passes `--environment local --run <run_id>`. Every writing worker (lead, integrator) starts with `--worktree new-child --name <run>-<workstream>` and an explicit `--base-branch <ref>`. Reviewers also get their own `new-child` worktree (`--name <run>-<workstream>-review<n>`), with `--base-branch <branch under review>`, so checks run at the reviewed head and report files never collide. Read-only research workers may share `--worktree current` one at a time; concurrent ones get `new-child`.
 
 Rule:
 
@@ -15,9 +15,9 @@ Rule:
 - Uncommitted changes in the user's checkout are not carried over (report them).
 - Result branch: the last chained workstream's branch, or the integration branch for parallel runs.
 
-Release: workers stay open (`keepOpenByDefault`); never rely on Orca's auto-release. Release challengers, reviewers and lenses as part of their layer's done-when, the integrator once its report is validated, and a lead once its report is validated and no review wave is routed to it. Use the `worker-release` `next` action that `ORCA orchestration worker-list --environment local --run <run_id>` shows, per `ORCA skills get orchestration --reference references/worker-teardown.md`.
+Release: workers stay open (`keepOpenByDefault`); never rely on Orca's auto-release. Release reviewers as part of layer 3's done-when, the integrator once its report is validated, and a lead once its report is validated and no review wave is routed to it. Use the `worker-release` `next` action that `ORCA orchestration worker-list --environment local --run <run_id>` shows, per `ORCA skills get orchestration --reference references/worker-teardown.md`.
 
-## Layer 0: plan challenge
+## Layer 0: spec and plan approval
 
 In `references/coordinator-checks.md` (same heading).
 
@@ -30,6 +30,7 @@ Reviewer:
 - Agent, tier and effort: `references/model-routing.md`.
 - Read-only, in its own `new-child` worktree (above).
 - Brief: `## Reviewer brief` (`references/worker-contracts.md`) with the branch, head SHA and the contract (spec, plan, clarified brief) only, never the lead's report or claims.
+- Risk lenses: one reviewer covers them all. When the diff touches auth, input handling, the DB or migrations, the file system, crypto, secrets or payments, add each matching lens (security, data-migration, API contract) to its `{{in_scope}}`.
 - Validate its report (`references/coordinator-checks.md`).
 
 Classify each finding, with a one-line reason per Critical or Important one (log Taste or Hard ones in `decisions.md`):
@@ -51,16 +52,7 @@ Chained overlap: if workstream N+1 already started on branch N, layer-3 findings
 
 Done when the review closed (reviewer clean, or its 1 wave checked) and its reviewers are released.
 
-Outside agent missing or failing (`UNAVAILABLE`, not installed, not authenticated): restart once on the same tier. If that fails, never ask the user to authenticate it and never substitute another agent or model: skip the remaining layers 0, 3 and 4 and record `outside review: skipped (<reason>)` in `decisions.md` and the final report; never a pass. The review is `unavailable`, never the lead's workstream `failed`.
-
-## Layer 4: risk lenses
-
-Trigger: the diff touches any of auth, input handling, the DB or migrations, the file system, crypto, secrets, or payments.
-
-- Skip rule: diffs under about 50 changed lines (`git diff --shortstat <base>...<head>`) skip the fan-out; layer 3 still runs.
-- Pick the lenses that apply: security, data-migration, API contract.
-- Start all lens reviewers in one fan-out (one shell command, as in `## DAG mode (large runs only)`, step 2). Each gets the `## Reviewer brief` with its lens in `{{in_scope}}`.
-- Dedupe findings naming the same file:line and problem; keep the highest severity. Then classify and send them as in layer 3, in the same wave.
+Outside agent missing or failing (`UNAVAILABLE`, not installed, not authenticated): restart once on the same tier. If that fails, never ask the user to authenticate it and never substitute another agent or model: skip layer 3 and record `outside review: skipped (<reason>)` in `decisions.md` and the final report; never a pass. The review is `unavailable`, never the lead's workstream `failed`.
 
 ## DAG mode (large runs only)
 

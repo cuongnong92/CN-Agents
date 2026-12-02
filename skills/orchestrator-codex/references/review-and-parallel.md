@@ -1,10 +1,10 @@
 # Review and parallel mode
 
-Layers 0, 3, 4 and DAG mode; layers 1 and 2 (SDD) run inside each lead.
+Layers 0 and 3 and DAG mode; layers 1 and 2 (SDD) run inside each lead.
 
 ## Worktrees and base
 
-You create every worktree, escalated (`references/native-mechanics.md`): writers (lead, integrator) with `git worktree add -b <run>-<workstream> <wt> <base_sha>`; reviewers, challengers and lenses detached at the reviewed head, one per review (a check-runner runs in the worktree it checks). Spawned read-only workers have no worktree and run no checks.
+You create every worktree, escalated (`references/native-mechanics.md`): writers (lead, integrator) with `git worktree add -b <run>-<workstream> <wt> <base_sha>`; reviewers detached at the reviewed head, one per review (a check-runner runs in the worktree it checks). Spawned read-only workers have no worktree and run no checks.
 
 Rule:
 
@@ -17,7 +17,7 @@ Rule:
 
 Cleanup: when a review closes and its reviewer's exit is confirmed, archive its declared artifacts into `reports/`, then `git -C <user's checkout> worktree remove <wt>` (plain, never `--force`; justification `<name>: worktree remove <wt>`); ignored run files do not block it; a refused (dirty) one is kept and reported. Lead and integrator worktrees: after the terminal review (`references/run-records.md`). Never delete a branch the run did not create.
 
-## Layer 0: plan challenge
+## Layer 0: spec and plan approval
 
 In `references/coordinator-checks.md` (same heading).
 
@@ -29,6 +29,7 @@ Reviewer:
 
 - Tier and effort: `references/model-routing.md`; restricted `claude -p` in its own review worktree, its `Verify with:` in a check-runner there (`## Outside agent` in `references/native-mechanics.md`).
 - Brief: `## Reviewer brief` (`references/worker-contracts.md`) with the branch, head SHA, its diff file and the contract (spec, plan, clarified brief) only, never the lead's report or claims.
+- Risk lenses: one reviewer covers them all. When the diff touches auth, input handling, the DB or migrations, the file system, crypto, secrets or payments, add each matching lens (security, data-migration, API contract) to its `{{in_scope}}`.
 - Validate its report and the check-runner's raw files.
 
 Classify each finding, with a one-line reason per Critical or Important one (log Taste or Hard ones in `decisions.md`):
@@ -48,16 +49,7 @@ Chained overlap: if a later workstream already started from branch N, layer-3 fi
 
 Done when the review closed (clean, or its 1 wave checked) and its review worktrees removed (or kept and reported).
 
-Outside agent missing, failing or not restricted (`UNAVAILABLE`, not installed, not authenticated, restriction rejected): restart once, same tier; then the same-vendor fallback runs this and the remaining layers (`references/model-routing.md`), logged and reported as `reduced coverage: same-vendor review (<reason>)`, never a cross-model pass; never ask the user to install or authenticate it, never run it unrestricted. The review is `reduced`; the lead's workstream is not `failed`.
-
-## Layer 4: risk lenses
-
-Trigger: the diff touches any of auth, input handling, the DB or migrations, the file system, crypto, secrets, or payments.
-
-- Skip rule: diffs under about 50 changed lines (`git diff --shortstat <base>...<head>`) skip the fan-out; layer 3 still runs.
-- Pick the lenses that apply: security, data-migration, API contract.
-- Start the lenses together: one escalated `claude -p` per lens, each in its own review worktree. Each gets the `## Reviewer brief` with its lens in `{{in_scope}}`.
-- Dedupe findings naming the same file:line and problem; keep the highest severity. Then classify and send as in layer 3, same wave.
+Outside agent missing, failing or not restricted (`UNAVAILABLE`, not installed, not authenticated, restriction rejected): restart once, same tier; then the same-vendor fallback runs it (`references/model-routing.md`), logged and reported as `reduced coverage: same-vendor review (<reason>)`, never a cross-model pass; never ask the user to install or authenticate it, never run it unrestricted. The review is `reduced`; the lead's workstream is not `failed`.
 
 ## DAG mode (large runs only)
 

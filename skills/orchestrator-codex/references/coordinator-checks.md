@@ -26,40 +26,38 @@ Do this before acting on any DONE:
 
 1. Save the report to `{{run_dir}}/reports/<name>.md` (a writer's `.orchestrator-codex/report.md`, else `last.md`, the reply or the `claude -p` result) and validate that copy. A short DONE message with a complete file: validate the file.
 2. Every DONE field is present and non-empty (non-leads: `Base: none`; reply-only workers need the fields that apply: Status, Result, Unverified). "none" counts; a missing field does not. `Result` is never empty; `UNAVAILABLE` is missing coverage, never a pass. `Result` holds findings, `NO FINDINGS`, `UNAVAILABLE: <reason>`, an answer, a brief path, or a recommendation with reasons and risks (leads: a one-line outcome); the head SHA is frozen after reporting; `Decisions` are copied in full.
-3. You run `git -c safe.directory=<wt> -C <wt> --no-optional-locks rev-parse HEAD` (or `git rev-parse <branch>` from your checkout); it equals the reported head SHA. Reviewers, challengers and lenses ran detached at the exact reviewed SHA: their head SHA is that SHA. Reply-only workers: skip steps 3 and 6; Base, Branch and Worktree are none.
+3. You run `git -c safe.directory=<wt> -C <wt> --no-optional-locks rev-parse HEAD` (or `git rev-parse <branch>` from your checkout); it equals the reported head SHA. Reviewers ran detached at the exact reviewed SHA: their head SHA is that SHA. Reply-only workers: skip steps 3 and 6; Base, Branch and Worktree are none.
 4. Every green names its command and the SHA it ran at, and that SHA is the head SHA.
 5. Status matches the `DONE <status>` line, `Attempt` is current, and `Also changed` agrees with the diff.
 6. Writing workers: you run `git -c safe.directory=<wt> -C <wt> --no-optional-locks status --porcelain`; it lists nothing but `.orchestrator-codex/` (lines that are only global-excludes noise are named as such, never dropped); log its output verbatim.
 7. No layer 3 on this branch (trivial and small runs, or an outside review `UNAVAILABLE`): re-run the brief's `Verify with:` at the head SHA in a check-runner in the worker's worktree before accepting; accept it only per `## Check-runner` (`references/native-mechanics.md`) and log the counts as run by the check-runner, never as coordinator-run.
 
-On any gap, send a writer back: write the missing items to `{{run_dir}}/briefs/<name>-fixup.md` and resume it: `<codex> exec resume` (`references/native-mechanics.md`). Never fill them in yourself. An incomplete reviewer, challenger or lens report is never sent back: a fresh reviewer runs that review.
+On any gap, send a writer back: write the missing items to `{{run_dir}}/briefs/<name>-fixup.md` and resume it: `<codex> exec resume` (`references/native-mechanics.md`). Never fill them in yourself. An incomplete reviewer report is never sent back: a fresh reviewer runs that review.
 
 Spawned workers: also the user-checkout porcelain comparison.
 
 Every count you log or report names who ran the command. A worker transcript or report is a claim, not evidence: never write "verified", "our run" or "matches" for a number read only there.
 
-## Layer 0: plan challenge
+## Layer 0: spec and plan approval
 
 Standard and large leads ask twice: the spec before writing-plans, then the plan before SDD.
 
-Spec ask: check the spec yourself against the clarified brief and non-goals (no challenger), then reply as in step 2 below.
+You check both asks yourself; the run's one cross-review is layer 3, on the code. Spec ask: the spec against the clarified brief and non-goals. Plan ask: spec and plan together, for missed requirements, crossed non-goals, risky approach, hidden assumptions, simpler alternative and spec-plan mismatches. For each ask:
 
-Plan ask: the one cross-review, of spec and plan together. Start one read-only challenger on the outside agent in a detached review worktree at the lead's head (`## Outside agent` in `references/native-mechanics.md`; justification `<name>: worktree add <wt>`), with the `## Reviewer brief` (`references/worker-contracts.md`): the spec and plan as `{{target}}`, the clarified brief as `{{inputs}}`, and in `{{in_scope}}` missed requirements, crossed non-goals, risky approach, hidden assumptions, simpler alternative, spec-plan mismatches. Its checks run in a check-runner. Log it in `reviews`; keep polling. On its report:
-
-1. Validate it, then classify each finding as in layer 3 (`references/review-and-parallel.md`), with a one-line reason per Critical or Important finding in the log or reply; never a blanket "all valid".
+1. Read the documents at the lead's head and list your findings, with a one-line reason per Critical or Important one in the log or reply; never a blanket "looks fine".
 2. Decide alone (`## Advisor caps`). Then reply: approve (in reply `reply-<n>`, citing the ask copy), or the findings to fix first (in the plan ask, spec or plan), blocking ones marked, and that the lead must re-ask at its new head before continuing. Spec fixes the plan ask requests belong to that ask, not to a later spec change.
 
-Re-check after "fix first": never let the lead proceed without that re-ask. You decide it alone, with no advisor and no new challenger, even after a redesign: read `git diff <old>..<new>` against each blocking finding, log `finding -> verdict` per finding, and log the approval as Hard. A self-reported fix table is a claim, not evidence. At most 2 fix rounds per ask; anything still open after that you rule yourself: name the fix, or approve with logged accepted risks.
+Re-check after "fix first": never let the lead proceed without that re-ask. You decide it alone, with no advisor, even after a redesign: read `git diff <old>..<new>` against each blocking finding, log `finding -> verdict` per finding, and log the approval as Hard. A self-reported fix table is a claim, not evidence. At most 2 fix rounds per ask; anything still open after that you rule yourself: name the fix, or approve with logged accepted risks.
 
 A later change to an approved spec or frozen contract is Hard: the lead asks first; check its diff as above.
 
-Outside agent missing, failing or not restricted: a same-vendor fallback challenger (`references/model-routing.md`), logged `reduced coverage: same-vendor review (<reason>)`; you still check both documents. Small runs skip layer 0.
+Small runs skip layer 0.
 
-Done when the reply is sent, any challenger's review worktree removed (or kept and reported), and `phase` back to `dispatch`.
+Done when the reply is sent and `phase` is back to `dispatch`.
 
 ## Advisor caps
 
-orchestrator-codex has no advisor (the user's decision), so you decide every Hard call alone from the evidence (reports, diffs, the clarified brief) and log `advisor: none (orchestrator-codex has no advisor)`; the plan-ask challenger and the layer-3 reviewers are the independent checks.
+orchestrator-codex has no advisor (the user's decision), so you decide every Hard call alone from the evidence (reports, diffs, the clarified brief) and log `advisor: none (orchestrator-codex has no advisor)`; the layer-3 cross-model review is the independent check.
 
 ## Stopped without reporting
 

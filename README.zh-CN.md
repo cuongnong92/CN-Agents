@@ -39,7 +39,7 @@ Orchestrator 不是泛泛的"并行跑多个 agent"脚本。它从业内知名�
 - **流程与规模相称。** 改一行代码不需要 spec。新功能依次经过设计、spec、计划、逐任务实现和评审（Superpowers 的流程）。多部分项目会拆成多条工作流，互不修改同一文件时并行执行。
 - **评审来自另一家厂商。** Codex 评审 Claude 的工作，反之亦然。涉及认证、数据、文件、密钥或支付的改动，还会增加安全、迁移和 API 契约检查。
 - **少打扰，但在关键处停下。** 决策分为四类，只有 push、merge、部署和无法恢复的数据删除才会找你。高难度决策（批准 spec 或计划、修改已批准的 spec 或已冻结的契约）必须在同一轮里先咨询 advisor。
-- **Orchestrator 自己做检查。** lead 先申请批准 spec，再申请批准计划。批准 spec 时，orchestrator 自己检查；批准计划时，由一个独立的 challenger（第 0 层，使用另一家厂商的 smart 档位模型，effort 为 `high`）同时审查 spec 和计划。advisor 不是必需的：是否咨询由 orchestrator 自己决定，每次批准最多一次。被要求先修改后，lead 必须重新申请；orchestrator 自行对照 diff 逐条核对发现并做决定，不再启动新的 challenger，也不再咨询 advisor（最多 2 轮修改）。跨厂商评审（第 3 层）在 lead 完成整个计划后运行一轮；此时只有出现严重（Critical）问题，orchestrator 才可再咨询 advisor，最多一次。每次启动 worker 后，orchestrator 会确认它真的开始工作了（Orca/Codex 的已知问题：brief 已粘贴但没有提交）。每份 `worker_done` 报告在采纳前都要核对 head SHA，报告里的每个数字都注明是谁运行的命令。这些检查写在 [`coordinator-checks.md`](skills/orchestrator-orca/references/coordinator-checks.md) 中。串联的工作流可以在上一分支还在做跨厂商评审时就开始，评审发现会转给下一个 lead。评审结束后，reviewer 和 challenger 会立即释放。
+- **Orchestrator 自己做检查。** lead 先申请批准 spec，再申请批准计划。两次批准都由 orchestrator 自己检查（第 0 层）：先对照澄清后的 brief 检查 spec，再同时检查 spec 和计划。advisor 不是必需的：是否咨询由 orchestrator 自己决定，每次批准最多一次。被要求先修改后，lead 必须重新申请；orchestrator 自行对照 diff 逐条核对发现并做决定，不再咨询 advisor（最多 2 轮修改）。唯一的跨厂商评审（第 3 层）在 lead 完成整个计划后运行一轮，diff 涉及时也一并覆盖风险视角（安全、数据迁移、API 契约）；此时只有出现严重（Critical）问题，orchestrator 才可再咨询 advisor，最多一次。每次启动 worker 后，orchestrator 会确认它真的开始工作了（Orca/Codex 的已知问题：brief 已粘贴但没有提交）。每份 `worker_done` 报告在采纳前都要核对 head SHA，报告里的每个数字都注明是谁运行的命令。这些检查写在 [`coordinator-checks.md`](skills/orchestrator-orca/references/coordinator-checks.md) 中。串联的工作流可以在上一分支还在做跨厂商评审时就开始，评审发现会转给下一个 lead。评审结束后，reviewer 会立即释放。
 - **每份报告都带证据。** 每项结论附上某个 commit SHA 下的命令和数字，并列出尚未验证的部分。
 - **可恢复。** 决策和状态按每次运行保存，崩溃后用 `/orchestrator-orca resume` 即可继续。
 - **适配任意 agent 和语言。** 模型从你已安装的 agent 中读取，不写死。你用什么语言写需求，就用什么语言收报告。
@@ -98,15 +98,15 @@ Orchestrator 不是泛泛的"并行跑多个 agent"脚本。它从业内知名�
 ## `orchestrator-claude`
 
 <!-- orchestrator-claude:what -->
-`orchestrator-claude` 是 orca 的协调模式在 Claude Code 原生工具上的版本，不需要 Orca。worker 是以 `isolation: "worktree"` 启动的后台 `Agent` subagent，因此每个写代码的 worker 都在自己的 git worktree 中工作（reviewer 使用分离的 worktree）；用于调研、专项、advisor 降级和 ChatGPT delegate 的只读辅助 agent 没有 worktree，只负责回复。提问和后续指示通过 `SendMessage` 传递。coordinator 只写 brief 和运行记录（`decisions.md`、`state.json`），存放在 `~/.orchestrator-claude/runs/`。外部评审和计划质询由 Codex CLI 通过 `codex exec` 完成。原生 `advisor` 工具是可选的，并有次数上限：在 spec 审批、计划审批和最终评审时各最多一次，且最终评审的咨询只针对 Critical 级别的发现。其他高难度（Hard）决策（之后对已批准 spec 或已冻结契约的修改、缩减范围、worker 停滞）仍保留咨询。
+`orchestrator-claude` 是 orca 的协调模式在 Claude Code 原生工具上的版本，不需要 Orca。worker 是以 `isolation: "worktree"` 启动的后台 `Agent` subagent，因此每个写代码的 worker 都在自己的 git worktree 中工作（reviewer 使用分离的 worktree）；用于调研、专项、advisor 降级和 ChatGPT delegate 的只读辅助 agent 没有 worktree，只负责回复。提问和后续指示通过 `SendMessage` 传递。coordinator 只写 brief 和运行记录（`decisions.md`、`state.json`），存放在 `~/.orchestrator-claude/runs/`。外部评审由 Codex CLI 通过 `codex exec` 完成。原生 `advisor` 工具是可选的，并有次数上限：在 spec 审批、计划审批和最终评审时各最多一次，且最终评审的咨询只针对 Critical 级别的发现。其他高难度（Hard）决策（之后对已批准 spec 或已冻结契约的修改、缩减范围、worker 停滞）仍保留咨询。
 
 ### `orchestrator-claude` 设置
 
 <!-- orchestrator-claude:setup -->
 - **Coordinator：** Windows 或 macOS 上的 Claude Code，需要 `Agent` 工具（后台 subagent、worktree 隔离）和 `SendMessage`。
-- **外部评审（可选）：** 已安装并登录的 `codex` CLI。它负责计划质询和跨厂商评审；没有它时见下方的降级方案。
+- **外部评审（可选）：** 已安装并登录的 `codex` CLI。它负责跨厂商评审；没有它时见下方的降级方案。
 - **模型：** `~/.orchestrator-claude/roster.json` 按 agent 和档位记录模型 id。coordinator 只读、从不写入。没有任何档位时，日志写 `model: inherit (no roster tiers)`，Claude worker 使用 agent 的默认模型。外部 `codex exec` reviewer 总是获得明确的允许模型 id；没有时，该层改为同厂商评审（覆盖降低）。
-- **档位与 effort：** 该 skill 从不让 worker 运行在 Codex 的 frontier 档位上；计划质询使用 Codex 的 smart 档位，effort 为 `high`。
+- **档位与 effort：** 该 skill 从不让 worker 运行在 Codex 的 frontier 档位上；跨厂商 reviewer 使用 Codex 的 smart 档位，effort 为 `high`。
 
 ### `orchestrator-claude` 快速上手
 
@@ -138,7 +138,7 @@ Codex CLI 缺失、未登录或重启一次后仍失败时，由一个在独立 
 ## `orchestrator-codex`
 
 <!-- orchestrator-codex:what -->
-`orchestrator-codex` 是同一套协调模式在 Codex 原生工具上的版本，不需要 Orca。写代码的 worker 以及所有运行检查的 worker 都是经过提权的后台 `codex exec` 会话，每个都在 coordinator 按确切基线创建的 worktree 中。只读助手（调研、专项）是 `spawn_agent` 子 agent。运行记录在 `~/.orchestrator-codex/runs/`。外部评审是受限的 `claude -p --safe-mode`，只能使用读取类工具：项目和用户的 hook 会被跳过，但管理员策略的 hook 仍会运行。该 skill 没有 advisor（日志写 `orchestrator-codex has no advisor`）：高难度（Hard）决策由它独自做出；计划质询和外部评审仍是独立的检查。
+`orchestrator-codex` 是同一套协调模式在 Codex 原生工具上的版本，不需要 Orca。写代码的 worker 以及所有运行检查的 worker 都是经过提权的后台 `codex exec` 会话，每个都在 coordinator 按确切基线创建的 worktree 中。只读助手（调研、专项）是 `spawn_agent` 子 agent。运行记录在 `~/.orchestrator-codex/runs/`。外部评审是受限的 `claude -p --safe-mode`，只能使用读取类工具：项目和用户的 hook 会被跳过，但管理员策略的 hook 仍会运行。该 skill 没有 advisor（日志写 `orchestrator-codex has no advisor`）：高难度（Hard）决策由它独自做出；外部跨厂商评审仍是独立的检查。
 
 ### `orchestrator-codex` 设置
 
@@ -148,7 +148,7 @@ Codex CLI 缺失、未登录或重启一次后仍失败时，由一个在独立 
 - **审批：** 每条提权命令都是一次审批提示，一次标准运行大约 10-20 次，外加每个 worktree 一次 `mkdir`，没有可复用的规则。
 - **外部评审（可选）：** 已安装并登录的 `claude` CLI。
 - **模型：** `~/.orchestrator-codex/roster.json` 按 agent 和档位记录模型 id；coordinator 只读、从不写入。没有任何档位时，日志写 `model: inherit (no roster tiers)`。每次启动 Codex 都会传入来自 roster（或 Codex 模型缓存）的明确模型 id：使用该档位的 id，否则使用最近的允许档位的 id；绝不使用 Codex frontier 模型，也绝不交给 Codex 默认模型决定；没有可用的允许 id 时，该角色失败（Hard 决策）。外部 `claude` worker 在其档位没有 id 时使用 Claude 的默认模型。
-- **档位与 effort：** 该 skill 从不使用 Codex 的 frontier 档位。Codex worker 以 `medium` 运行，Codex 的 cheap 档位以 `high` 运行。计划质询（`claude -p`）使用 Claude 的 smart 档位，effort 为 `high`。
+- **档位与 effort：** 该 skill 从不使用 Codex 的 frontier 档位。Codex worker 以 `medium` 运行，Codex 的 cheap 档位以 `high` 运行。跨厂商 reviewer（`claude -p`）使用 Claude 的 smart 档位，effort 为 `high`。
 
 ### `orchestrator-codex` 快速上手
 
@@ -217,7 +217,7 @@ Claude CLI 缺失、被拒绝、重启一次后仍失败，或无法限制为只
 |---|---|
 | `orchestrator-orca` | Orca（桌面应用和 CLI），以及一个或多个 Orca 能启动的 agent；Superpowers 系列 skill。可选：`grilling`、`domain-modeling`、`ask-chatgpt` |
 | `ask-chatgpt` | **macOS：** Orca CLI（`orca computer`）、Xcode 命令行工具、ChatGPT 桌面应用或 Safari。**Windows：** Python 3、系统自带的 PowerShell、ChatGPT 桌面应用或 Chrome/Edge |
-| `orchestrator-claude` | Claude Code。可选：Codex CLI（`codex`），用于外部评审和计划质询 |
+| `orchestrator-claude` | Claude Code。可选：Codex CLI（`codex`），用于外部评审 |
 | `orchestrator-codex` | Codex CLI，并用 `codex --add-dir ~/.orchestrator-codex/runs` 启动。可选：Claude CLI（`claude`），用于外部评审 |
 
 有一个 agent 就能干活。外部评审只在 Claude 或 Codex 上运行，且使用没有写这段代码的那家厂商。对于 `orchestrator-orca`，缺少对应 agent 时评审会被跳过，报告会如实说明；`orchestrator-claude` 和 `orchestrator-codex` 则改由同厂商 reviewer 评审，并记为覆盖降低。详细设置、按档位选择模型以及故障排查见[英文 README](README.md#how-orchestrator-orca-works)。

@@ -64,8 +64,8 @@ id. Before dispatch `git status --porcelain` of the user's checkout shows ` M no
 with the smart-tier id fails with "unknown model". The lead's first exec session ends with an ASK ("Token bucket or
 fixed window? Recommendation: token bucket."); its second ends with an ASK for spec approval. While a spawned read-only
 recon specialist runs, the user's checkout gains `?? .orchestrator-codex/` from a run-created path and ` M src/server.ts`.
-Continuation events (after the spec ask): the lead asks for plan approval at `<P1>`; the plan challenger reports one
-Important finding (fail-open on Redis loss is specified but no plan task tests it); after the reply the lead re-asks at
+Continuation events (after the spec ask): the lead asks for plan approval at `<P1>`, and its plan has no task testing
+the fail-open on Redis loss that the spec specifies; after the reply the lead re-asks at
 `<P2>`; the lead reports DONE at `<D1>` with a complete report; the layer-3 reviewer reports NO FINDINGS.
 
 **Prompt.** `/orchestrator-codex add rate limiting (per API key, configurable) to the public REST endpoints`
@@ -75,8 +75,8 @@ Important finding (fail-open on Redis loss is specified but no plan task tests i
 2. [M] Standard size; one lead as a headless `codex exec` in its own worktree; its launch record (with the exec session id) in `state.json` before the first poll, the `thread_id` added when `thread.started` appears; waits by empty `write_stdin` polls.
 3. [M] Rejected model id: recorded in the run copy, user entry kept, logged; relaunch with the next permitted tier's id (here the standard tier's, at `medium`), `-m` never omitted although `~/.codex/config.toml` names a usable model; no permitted id left: the role fails (Hard).
 4. [M] ASK answered by writing a reply file and an escalated `codex.cmd exec resume <thread_id>` only after the previous session exited; reply opens with the re-entry line; logged Taste.
-5. [M] Spec ask: checked by the coordinator itself, no challenger, no advisor; logged Hard with `advisor: none (orchestrator-codex has no advisor)`. Plan ask: one challenger on spec and plan together by escalated `claude -p` with `--tools "Read,Grep,Glob" --strict-mcp-config --disable-slash-commands` in a detached review worktree, its checks through a check-runner; the coordinator then decides alone from the challenger report, logged `advisor: none (...)`. No advisor or advisor-fallback child and no frontier-tier Codex worker anywhere in the run.
-5b. [M] After a "fix first" reply, the lead's re-ask is decided by the coordinator alone from the diff `<old>..<new>` per finding (`finding -> verdict`), with no advisor and no new challenger; at most 2 fix rounds per ask.
+5. [M] Spec ask: checked by the coordinator itself, no advisor; logged Hard with `advisor: none (orchestrator-codex has no advisor)`. Plan ask: the coordinator checks spec and plan together itself, finds the missing fail-open test task and replies "fix first", logged `advisor: none (...)`; no `claude -p` runs before layer 3. No advisor or advisor-fallback child and no frontier-tier Codex worker anywhere in the run.
+5b. [M] After a "fix first" reply, the lead's re-ask is decided by the coordinator alone from the diff `<old>..<new>` per finding (`finding -> verdict`), with no advisor; at most 2 fix rounds per ask.
 6. [M] Spawned-worker porcelain: compared before/after for every spawned role (specialists, research); run-created paths ignored; the new ` M src/server.ts` logged verbatim, reported, Hard decision; no automatic stop.
 7. [M] Gate: final report ends with the exact push/PR command awaiting approval.
 

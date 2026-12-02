@@ -122,9 +122,9 @@ check_routing() {
   [ -f "$f" ] || { fail routing "model-routing.md missing"; return; }
   for t in '## Roster' 'roster.json' '<run dir>/roster.json' 'read-only to the coordinator' 'agent default' \
            '## Vendor choice' 'one tier up' 'Outside agent' 'reduced coverage: same-vendor review' 'Never from memory' \
-           'Only `medium` and `high`' 'always `medium`, never raised' 'Plan challenge' 'model: inherit (no roster tiers)' \
+           'Only `medium` and `high`' 'always `medium`, never raised' 'Cross-model reviewer, every wave' 'model: inherit (no roster tiers)' \
            'never on the Codex frontier tier' 'codex frontier tier: not used' \
-           '| Plan challenge (at the plan ask, spec and plan together) | Codex smart | high |' \
+           '| Cross-model reviewer, every wave | smart | high |' \
            '"excluded"' "Every \`codex exec\` passes its tier's permitted (not \`excluded\`) \`-m\` id, else the nearest permitted tier's, never omitted" \
            '`reduced coverage: same-vendor review (no permitted codex model)`' '(`Agent` workers only)' \
            'A lost worker whose exit is confirmed is resumed in place first; a new worktree only when that resume is impossible.'; do
@@ -184,7 +184,7 @@ check_review() {
   local f="$SKILL_DIR/references/review-and-parallel.md" t
   [ -f "$f" ] || { fail review "review-and-parallel.md missing"; return; }
   for t in '1 wave' UNAVAILABLE 'contract misread' 'valid-actionable' 'valid trade-off' noise \
-           'integration diff' 'same failure repeated twice' '## Layer 0: plan challenge' '"deps"' 'isolation: "worktree"' \
+           'integration diff' 'same failure repeated twice' '## Layer 0: spec and plan approval' '"deps"' 'isolation: "worktree"' \
            'git merge-base --is-ancestor' 'newest started link' 'never `--force`' 'do not block it' \
            'a refused (dirty) one is kept and reported'; do
     grep -qF -- "$t" "$f" || fail review "review-and-parallel.md missing '$t'"
@@ -244,15 +244,15 @@ check_readme_effort() {
 check_coordinator() {
   local f="$SKILL_DIR/references/coordinator-checks.md" h t
   [ -f "$f" ] || { fail coordinator "coordinator-checks.md missing"; return; }
-  for h in "## On wake" "## Launch check" "## Validating a report" "## Layer 0: plan challenge" \
+  for h in "## On wake" "## Launch check" "## Validating a report" "## Layer 0: spec and plan approval" \
            "## Advisor caps" "## Stopped without reporting"; do
     grep -qxF -- "$h" "$f" || fail coordinator "coordinator-checks.md missing heading '$h'"
   done
   for t in 'restart once on the same tier' 'status --porcelain' "re-run the brief's \`Verify with:\`" \
            'names who ran the command' 'claim, not evidence' 'At most 2 fix rounds' \
-           'no advisor and no new challenger' 'at most once each' 'only for a Critical finding' \
+           'the run'\''s one cross-review is layer 3' 'at most once each' 'only for a Critical finding' \
            'not to a later spec change' 'override the Hard rule' 'finding -> verdict' \
-           'one-line reason per Critical or Important finding' 'consult the advisor in this turn' \
+           'one-line reason per Critical or Important one' 'consult the advisor in this turn' \
            'must re-ask at its new head' 'fresh reviewer' 'Reply-only workers: skip steps 3 and 6' \
            'Worktree gone: no follow-up; a fresh worker with its Restart brief' \
            'an ASK or DONE whose `Attempt` is not the current `attempt` is stale: log it, never accept it' \

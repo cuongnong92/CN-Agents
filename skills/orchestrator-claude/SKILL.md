@@ -91,13 +91,13 @@ Done when every started worker's `handle` is in `state.json`, its launch confirm
 
 ### 5. On wake
 
-Handle each notification per `## On wake` (`references/coordinator-checks.md`): **ASK** (reply as its human partner via `SendMessage`; plan approval runs layer 0), **gate item** (ask the user now; `pending_gates`; the worker parks only that item), **DONE** (validate first), **neither**, or a **stall** (Hard). Write `state.json`, end your turn.
+Handle each notification per `## On wake` (`references/coordinator-checks.md`): **ASK** (reply as its human partner via `SendMessage`; spec and plan approval run layer 0), **gate item** (ask the user now; `pending_gates`; the worker parks only that item), **DONE** (validate first), **neither**, or a **stall** (Hard). Write `state.json`, end your turn.
 
 Done when each notification is answered or its report validated.
 
 ### 6. Review and integrate
 
-Standard and large runs: layers 3 and 4 (large: plus integration) per `references/review-and-parallel.md`.
+Standard and large runs: layer 3 (large: plus integration) per `references/review-and-parallel.md`.
 
 Done when every review is closed (clean, fixed within 1 wave, or logged as accepted risk or coverage gap), its review worktrees removed (or kept and reported), and the result head validated.
 

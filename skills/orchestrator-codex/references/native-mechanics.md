@@ -63,13 +63,13 @@ Tests run in a check-runner: a launch as in `## Workers` (justification `<name>:
 
 ## Outside agent
 
-Outside reviewers, challengers and lenses: escalated `claude -p` (justification `<name>: outside review <wt>; managed hooks still run`) with `workdir` = a detached review worktree at the reviewed SHA (justification `<name>: worktree add <wt>`):
+Outside reviewers: escalated `claude -p` (justification `<name>: outside review <wt>; managed hooks still run`) with `workdir` = a detached review worktree at the reviewed SHA (justification `<name>: worktree add <wt>`):
 
 ```text
 claude -p --safe-mode --model <value> --effort <lvl> --tools "Read,Grep,Glob" --strict-mcp-config --disable-slash-commands --permission-mode dontAsk --allowedTools Read Grep Glob --output-format json "Your brief is <absolute brief path>. Read it and follow it exactly."
 ```
 
-`--safe-mode` skips project hooks (probed). It cannot run git: for reviewers and lenses, save `git diff <base>..<head>` (integration: its range) to `reports/<name>.diff` and name it in `{{inputs}}`. Its `Verify with:` check-runner in that worktree finishes before the reviewer launches. Save the JSON result's text to `reports/<name>.md`. It reports or uses any tool beyond Read, Grep, Glob (and a read-only advisor), or the CLI rejects the flags: `reduced coverage: same-vendor review (outside reviewer tools not restricted)`.
+`--safe-mode` skips project hooks (probed). It cannot run git: for reviewers, save `git diff <base>..<head>` (integration: its range) to `reports/<name>.diff` and name it in `{{inputs}}`. Its `Verify with:` check-runner in that worktree finishes before the reviewer launches. Save the JSON result's text to `reports/<name>.md`. It reports or uses any tool beyond Read, Grep, Glob (and a read-only advisor), or the CLI rejects the flags: `reduced coverage: same-vendor review (outside reviewer tools not restricted)`.
 
 ## Accepted risks
 

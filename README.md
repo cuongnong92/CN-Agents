@@ -88,7 +88,7 @@ Each skill has its own requirements (Orca for `orchestrator-orca`, Claude Code o
 | Skill | In one line | Needs |
 |---|---|---|
 | [`orchestrator-orca`](skills/orchestrator-orca/SKILL.md) | Turns your agent into a **coordinator** that routes work to Orca worker agents (any agent Orca can start), reviews what comes back, and keeps a resumable run record. The coordinator writes no code. | Orca (desktop app + CLI) and one or more agents it can start; Superpowers skills. Optional: `grilling`, `domain-modeling`, `ask-chatgpt` |
-| [`orchestrator-claude`](skills/orchestrator-claude/SKILL.md) | The same **coordinator** on Claude Code's own tools, with no Orca: background subagents in their own worktrees, the Codex CLI as outside reviewer, run records in `~/.orchestrator-claude/runs/`. | Claude Code. Optional: the Codex CLI (`codex`) for outside review and plan challenge |
+| [`orchestrator-claude`](skills/orchestrator-claude/SKILL.md) | The same **coordinator** on Claude Code's own tools, with no Orca: background subagents in their own worktrees, the Codex CLI as outside reviewer, run records in `~/.orchestrator-claude/runs/`. | Claude Code. Optional: the Codex CLI (`codex`) for outside review |
 | [`orchestrator-codex`](skills/orchestrator-codex/SKILL.md) | The same **coordinator** on Codex's own tools, with no Orca: headless `codex exec` workers in worktrees the coordinator creates, the Claude CLI as outside reviewer, run records in `~/.orchestrator-codex/runs/`. | Codex CLI, started with `codex --add-dir ~/.orchestrator-codex/runs`. Optional: the Claude CLI (`claude`) for outside review |
 | [`ask-chatgpt`](skills/ask-chatgpt/SKILL.md) | Lets any coding agent consult **ChatGPT's chat model** for open-world knowledge and brainstorming, then leaves a handoff brief other sessions can pick up. | **macOS:** Orca CLI (`orca computer`), Xcode command line tools, ChatGPT desktop app or Safari. **Windows:** Python 3, built-in PowerShell, ChatGPT desktop app or Chrome/Edge |
 
@@ -122,24 +122,24 @@ Decisions are sorted into four classes so you are only interrupted when it matte
 |---|---|---|
 | Mechanical | Naming, file placement | Decided silently |
 | Taste | Two reasonable options | Recommended option taken, logged |
-| Hard | Architecture, spec or plan approval, changing an approved spec or frozen contract, scope cuts | Advisor consulted in the same turn, then decided and logged. Exception: spec approval, plan approval and the final review allow at most one consult each, only when the coordinator judges it useful (the final review only for a Critical finding); re-asks after fixes get none. At the plan ask on standard and large runs, the other vendor's smart-tier model, Claude or Codex, first challenges spec and plan together when installed |
+| Hard | Architecture, spec or plan approval, changing an approved spec or frozen contract, scope cuts | Advisor consulted in the same turn, then decided and logged. Exception: spec approval, plan approval and the final review allow at most one consult each, only when the coordinator judges it useful (the final review only for a Critical finding); re-asks after fixes get none. The coordinator checks spec and plan itself; the other vendor reviews only the finished code (layer 3) |
 | **Gate** | Push, merge, deploy, deleting data git can't restore | **Asks you first** |
 
 What the coordinator checks itself, in [`coordinator-checks.md`](skills/orchestrator-orca/references/coordinator-checks.md):
 
-- **Spec and plan approval.** A lead asks for approval of its spec, then of its plan. The coordinator checks the spec itself. At the plan ask, one independent challenger (layer 0) reviews spec and plan together. For each of the two asks the coordinator may consult the advisor at most once, only when it judges a second view worth it. After a "fix first" reply the lead must ask again; the coordinator decides that re-ask alone, from a diff check of each finding, with no new challenger and no new advisor consult. At most 2 fix rounds; anything still open after that the coordinator rules itself. The cross-model review (layer 3) then runs once the lead has finished the whole plan; it allows at most one more advisor consult, only for a Critical finding.
+- **Spec and plan approval.** A lead asks for approval of its spec, then of its plan. The coordinator checks both itself (layer 0): the spec against the clarified brief, then spec and plan together. For each of the two asks the coordinator may consult the advisor at most once, only when it judges a second view worth it. After a "fix first" reply the lead must ask again; the coordinator decides that re-ask alone, from a diff check of each finding, with no new advisor consult. At most 2 fix rounds; anything still open after that the coordinator rules itself. The one cross-model review (layer 3) runs once the lead has finished the whole plan, and also covers risk lenses (security, data migration, API contract) when the diff touches them; it allows at most one more advisor consult, only for a Critical finding.
 - **Launch check.** After every worker start it confirms the worker actually began. A known Orca/Codex issue leaves the brief pasted in the input but not submitted; the coordinator sends one Enter, and restarts the worker once if it stays idle.
 - **Report validation.** Each `worker_done` is checked for required fields, the head SHA and the commands run before it is accepted. Where no later review covers the branch, the coordinator re-runs the brief's `Verify with:` itself. Every count in the report names who ran it.
 - **Orca's coordinator-stopped fallback.** If Orca told a waiting worker to decide for itself, the coordinator's reply overrides that decision.
 
-Chained workstreams may start while the previous branch is still in its cross-model review; findings from that review go to the next lead. Reviewers and challengers are released as soon as their review closes.
+Chained workstreams may start while the previous branch is still in its cross-model review; findings from that review go to the next lead. Reviewers are released as soon as their review closes.
 
 Every run writes `decisions.md`, `state.json` and, when the coordinator researched an unclear task, `frontier.md` under `~/.orchestrator-orca/runs/` (runs under the older `~/.claude/orchestrator-orca/runs/` are still found), so a run can resume after a crash or context compaction. `decisions.md` has one line per decision in a fixed template, with times taken from the shell clock.
 
 ### `orchestrator-orca` setup
 
 - **Coordinator:** any agent that loads `SKILL.md` folders and can run shell commands (Claude Code, Codex, Cursor, Gemini CLI, ...), on Windows or macOS. Tools it may lack (Claude Code's `advisor`, subagents, web search) fall back to Orca worker agents.
-- **Workers:** whatever `orca agent installed` lists (Claude, Codex, Cursor, Antigravity, OpenCode, ...). One agent is enough to do the work. Outside reviews (plan challenge, cross-model review, risk lenses) run only on Claude or Codex, on the vendor that did not write the code: Claude's work is reviewed by Codex and the reverse; work by any other agent is reviewed by Codex, else Claude. Without that agent the outside review is skipped and the report says so; no other agent or model is used as a reviewer.
+- **Workers:** whatever `orca agent installed` lists (Claude, Codex, Cursor, Antigravity, OpenCode, ...). One agent is enough to do the work. The outside review (the cross-model review) runs only on Claude or Codex, on the vendor that did not write the code: Claude's work is reviewed by Codex and the reverse; work by any other agent is reviewed by Codex, else Claude. Without that agent the outside review is skipped and the report says so; no other agent or model is used as a reviewer.
 - **Models:** the skill names no model ids. At the start of a run it writes `~/.orchestrator-orca/roster.json` from the installed agents and what they expose (for example Codex's model cache); an agent with nothing to read runs on its own configured default. Edit the file to choose models per tier; your entries are never overwritten:
 
   ```json
@@ -155,13 +155,10 @@ Every run writes `decisions.md`, `state.json` and, when the coordinator research
 
   | Role | Tier | Effort |
   |---|---|---|
-  | Plan challenge (the other vendor tests spec and plan together before plan approval) | smart | high |
   | Advisor fallback (when the coordinator has no `advisor` tool) | frontier | medium |
   | Lead: standard or large task / small task | smart / standard | medium |
   | Lead: trivial task | cheap | high |
   | Cross-model reviewer, one per branch | smart | high |
-  | Security lens | smart | high |
-  | Other risk lenses (data migration, API contract) | smart | medium |
   | Research specialist | standard | medium |
   | Integrator | smart | medium |
 
@@ -211,15 +208,15 @@ If your agent has no slash commands, say "use the orchestrator-orca skill to ...
 ## How `orchestrator-claude` works
 
 <!-- orchestrator-claude:what -->
-`orchestrator-claude` is the orca coordinator model on Claude Code's native tools, with no Orca. Workers are background `Agent` subagents started with `isolation: "worktree"`, so each writing worker builds in its own git worktree (reviewers get detached ones); read-only research, specialist, advisor-fallback and ChatGPT-delegate helpers have no worktree and reply only. Worker questions and follow-ups go through `SendMessage`. The coordinator writes only briefs and run records (`decisions.md`, `state.json`) under `~/.orchestrator-claude/runs/`. The outside reviewer and plan challenger is the Codex CLI, run through `codex exec`. The native `advisor` tool is optional and capped: at most once each at the spec ask, the plan ask and the final review, and the final-review consult is only for a Critical finding. Other Hard calls (a later change to an approved spec or frozen contract, scope cuts, stalls) keep their consult.
+`orchestrator-claude` is the orca coordinator model on Claude Code's native tools, with no Orca. Workers are background `Agent` subagents started with `isolation: "worktree"`, so each writing worker builds in its own git worktree (reviewers get detached ones); read-only research, specialist, advisor-fallback and ChatGPT-delegate helpers have no worktree and reply only. Worker questions and follow-ups go through `SendMessage`. The coordinator writes only briefs and run records (`decisions.md`, `state.json`) under `~/.orchestrator-claude/runs/`. The outside reviewer is the Codex CLI, run through `codex exec`. The native `advisor` tool is optional and capped: at most once each at the spec ask, the plan ask and the final review, and the final-review consult is only for a Critical finding. Other Hard calls (a later change to an approved spec or frozen contract, scope cuts, stalls) keep their consult.
 
 ### `orchestrator-claude` setup
 
 <!-- orchestrator-claude:setup -->
 - **Coordinator:** Claude Code, on Windows or macOS, with its `Agent` tool (background subagents, worktree isolation) and `SendMessage`.
-- **Outside reviewer (optional):** the `codex` CLI, installed and signed in. It runs plan challenges and cross-model reviews; without it see the fallback below.
+- **Outside reviewer (optional):** the `codex` CLI, installed and signed in. It runs the cross-model review; without it see the fallback below.
 - **Models:** `~/.orchestrator-claude/roster.json` holds your model ids per agent and tier. The coordinator reads it and never writes it. With no tiers, the run log says `model: inherit (no roster tiers)` and Claude workers run on the agent default. The outside `codex exec` reviewer always gets an explicit permitted model id; with none, that layer becomes a same-vendor review (reduced coverage).
-- **Tiers and effort:** the skill never runs a worker on the Codex frontier tier; its plan challenger uses the Codex smart tier at `high`.
+- **Tiers and effort:** the skill never runs a worker on the Codex frontier tier; its cross-model reviewer uses the Codex smart tier at `high`.
 
 ### `orchestrator-claude` quick start
 
@@ -251,7 +248,7 @@ When the Codex CLI is missing, not signed in, or fails after one restart, a fres
 ## How `orchestrator-codex` works
 
 <!-- orchestrator-codex:what -->
-`orchestrator-codex` is the same coordinator model on Codex's native tools, with no Orca. Writers and every worker that runs checks are escalated headless `codex exec` sessions, each in a worktree the coordinator creates at the exact base. Read-only helpers (research, specialists) are `spawn_agent` children. Run records live under `~/.orchestrator-codex/runs/`. The outside reviewer is a restricted `claude -p --safe-mode` with read tools only: project and user hooks are skipped, though managed policy hooks still run. orchestrator-codex has no advisor: it decides Hard calls alone, and the plan challenger and outside reviewers stay the independent checks.
+`orchestrator-codex` is the same coordinator model on Codex's native tools, with no Orca. Writers and every worker that runs checks are escalated headless `codex exec` sessions, each in a worktree the coordinator creates at the exact base. Read-only helpers (research, specialists) are `spawn_agent` children. Run records live under `~/.orchestrator-codex/runs/`. The outside reviewer is a restricted `claude -p --safe-mode` with read tools only: project and user hooks are skipped, though managed policy hooks still run. orchestrator-codex has no advisor: it decides Hard calls alone, and the outside cross-model review stays the independent check.
 
 ### `orchestrator-codex` setup
 
@@ -261,7 +258,7 @@ When the Codex CLI is missing, not signed in, or fails after one restart, a fres
 - **Approvals:** every escalated command is one approval prompt, roughly 10-20 in a standard run plus one `mkdir` per worktree, with no reusable rule.
 - **Outside reviewer (optional):** the `claude` CLI, installed and signed in.
 - **Models:** `~/.orchestrator-codex/roster.json` holds your model ids per agent and tier; the coordinator reads it and never writes it. With no tiers, the run log says `model: inherit (no roster tiers)`. Every Codex launch passes an explicit model id from the roster (or Codex's model cache): its tier's id, else the nearest permitted tier's, never the Codex frontier model and never left to the Codex default; with no permitted id, that role fails (a Hard decision). Outside `claude` workers run on the Claude default when their tier has no id.
-- **Tiers and effort:** the skill never uses the Codex frontier tier. Its Codex workers run at `medium`, and the Codex cheap tier at `high`. Its plan challenger (`claude -p`) uses the Claude smart tier at `high`.
+- **Tiers and effort:** the skill never uses the Codex frontier tier. Its Codex workers run at `medium`, and the Codex cheap tier at `high`. Its cross-model reviewer (`claude -p`) uses the Claude smart tier at `high`.
 
 ### `orchestrator-codex` quick start
 

@@ -35,12 +35,9 @@ Rejected value: when the `Agent` tool rejects a `model` value, or a worker fails
 | Lead, standard or large task | smart | medium |
 | Lead, small task | standard | medium |
 | Lead, trivial task | cheap | high |
-| Plan challenge (at the plan ask, spec and plan together) | Codex smart | high |
 | Advisor fallback (no native advisor available) | frontier | medium |
 | Cross-model reviewer, every wave | smart | high |
 | Same-vendor fallback reviewer | above the lead's, if any | high (frontier: medium) |
-| Security lens | smart | high |
-| Other risk lenses (data-migration, API contract) | smart | medium |
 | Research specialist | standard | medium |
 | Integrator | smart | medium |
 
@@ -52,15 +49,15 @@ Only `medium` and `high`; never `low` or any level above `high` (`xhigh`, `max`,
 
 - Frontier tier: always `medium`, never raised.
 - Cheap tier: `high` by default.
-- Smart and standard tiers: `high` for reviews (cross-model, security lens), `medium` for the rest, per the role table.
+- Smart and standard tiers: `high` for the cross-model review, `medium` for the rest, per the role table.
 
 If the agent rejects a level or `efforts` lacks it: `high` falls back to `medium`; `medium` falls back to no effort (the agent's default). Record it in the run copy and log it.
 
 ## Vendor choice
 
 - Every `Agent` worker (leads included): Claude, this session's agent.
-- Outside agent: `codex`, the vendor the lead is not. The cross-model reviewer, the risk lenses and the plan challenger all run on it (`## Outside agent` in `references/native-mechanics.md`). No other agent or model counts as cross-model review.
-- Outside agent missing (`codex --version` fails), refused (`UNAVAILABLE`, not authenticated) or failing after one same-tier restart: never ask the user to install or sign in to it. A fresh same-vendor reviewer (an `Agent` with `isolation: "worktree"` and the Reviewer Start, `references/native-mechanics.md`) runs that layer (0, 3 or 4), on a higher tier than the lead's when the roster has one, logged and reported as `reduced coverage: same-vendor review (<reason>)`, never a cross-model pass.
+- Outside agent: `codex`, the vendor the lead is not. The cross-model reviewer runs on it (`## Outside agent` in `references/native-mechanics.md`). No other agent or model counts as cross-model review.
+- Outside agent missing (`codex --version` fails), refused (`UNAVAILABLE`, not authenticated) or failing after one same-tier restart: never ask the user to install or sign in to it. A fresh same-vendor reviewer (an `Agent` with `isolation: "worktree"` and the Reviewer Start, `references/native-mechanics.md`) runs layer 3, on a higher tier than the lead's when the roster has one, logged and reported as `reduced coverage: same-vendor review (<reason>)`, never a cross-model pass.
 
 ## Escalation
 
