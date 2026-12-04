@@ -144,6 +144,11 @@ search(matches[0])
 
 if cfg.mode == "set_composer" {
     guard let el = composerEl, let text = cfg.text else { exit(1) }
+    // WebKit ignores a value written to a contenteditable that does not hold
+    // focus (it reports success all the same), and closing the model picker
+    // leaves focus on the picker button, so focus the message box first.
+    // This moves focus inside the page only; the app is not brought forward.
+    AXUIElementSetAttributeValue(el, kAXFocusedAttribute as CFString, kCFBooleanTrue)
     let err = AXUIElementSetAttributeValue(el, kAXValueAttribute as CFString, text as CFTypeRef)
     exit(err == .success ? 0 : 1)
 }
