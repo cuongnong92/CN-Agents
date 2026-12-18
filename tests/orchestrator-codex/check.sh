@@ -172,6 +172,8 @@ check_contracts() {
   done
   n=$(grep -cF 'Do not run brainstorming' "$f")
   [ "$n" -ge 2 ] || fail contracts "'Do not run brainstorming' must appear in specialist and reviewer briefs (found $n)"
+  grep -qF 'visual companion is already declined' "$f" || fail contracts "Lead brief must decline brainstorming's visual companion"
+  grep -qF "visual companion is always declined" "$SKILL_DIR/references/coordinator-checks.md" || fail contracts "coordinator-checks.md must decline brainstorming's visual companion"
 }
 
 check_research() {

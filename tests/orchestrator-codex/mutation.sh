@@ -42,6 +42,8 @@ REMOVE=(
   "contracts|$REF/worker-contracts.md|## DONE report"
   "contracts|$REF/worker-contracts.md|Worktree"
   "contracts|$REF/worker-contracts.md|Fail closed"
+  "contracts|$REF/worker-contracts.md|visual companion is already declined"
+  "contracts|$REF/coordinator-checks.md|visual companion is always declined"
   "contracts|$REF/worker-contracts.md|\`git rev-parse --show-toplevel\` is {{worktree}}"
   "contracts|$REF/worker-contracts.md|\`git merge-base HEAD {{base_ref}}\` equals \`git rev-parse {{base_ref}}\`"
   "review|$REF/review-and-parallel.md|\"deps\""

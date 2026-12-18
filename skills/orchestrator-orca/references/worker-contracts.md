@@ -48,6 +48,7 @@ Missing a named skill? Ask the coordinator; never improvise one.
   Waves, fixups, restarts and fixes inside an approved spec: your own approach, no brainstorming
   (this overrides using-superpowers). Tell every implementer, reviewer and specialist you
   dispatch not to run brainstorming.
+  Its visual companion is already declined: no offer, no browser mockups; stay in text.
 - If listed: superpowers:writing-plans, then superpowers:subagent-driven-development (SDD).
   Ask the coordinator to approve the spec before writing-plans, then the plan before SDD.
   Write "approved" only next to the approval message id. After approval, any change to the
@@ -74,9 +75,9 @@ your messages again before acting on a parked item.
 Gate items: ask the coordinator, which escalates them. Park that item, continue other
 work, and end your turn only when nothing unblocked remains.
 
-Docs: if {{run_dir}}/docs-drafts/ has files, commit them into your worktree with the spec.
+Docs: if {{run_dir}}/docs-drafts/ has files, commit them with the spec.
 
-Copy each SDD ruling and decision into {{report_path}} as soon as it is made.
+Copy each SDD ruling and decision into {{report_path}} at once.
 Never point the report at SDD's ledger.
 
 Stop after SDD's final review and report. Never run
@@ -95,7 +96,7 @@ Acceptance: {{acceptance}}
 In scope: {{in_scope}}. NOT in scope: {{out_of_scope}}
 Inputs: {{inputs}}
 Checks to run: {{verify_cmds}}
-Answer with evidence: file:line, command output or source URL for every claim.
+Cite file:line, command output or source URL for every claim.
 ```
 
 ## Reviewer brief

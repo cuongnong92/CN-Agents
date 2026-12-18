@@ -8,6 +8,8 @@ One cross-review rule in all three (2026-12-02): layer 3 is the only outside-ven
 
 Brainstorming rule in all three (2026-12-01): a lead runs `superpowers:brainstorming` at most once, only to write a standard workstream's first spec. Trivial and small leads, review waves, fixups, restarts, retries and fixes inside an approved spec do not run it; the lead picks its own approach, and the Lead brief says this overrides using-superpowers. Evidence: Orca sessions from 2026-11-20 to 11-27 with no orchestrator run dir (Fin-30/Fin-309, cash-analytics) ran brainstorming in every lead, including three relaunches of an already-decided Fin-309 task. Leads dispatched by orchestrator-orca ran it only when authoring a spec, because the coordinator wrote "Do not run brainstorming" into restart briefs by hand.
 
+Visual-companion rule in all three (2026-12-18): when a lead runs `superpowers:brainstorming`, the Lead brief tells it the visual companion is already declined (no offer, no browser mockups; stay in text). The ASK rule in each `coordinator-checks.md` makes the coordinator decline it if a lead offers it. Reason: the companion's throwaway mockups polluted the design of frontend and UI/UX tasks. `check.sh` pins both strings.
+
 ## orchestrator-claude and orchestrator-codex
 
 Native coordinators without Orca, merged 2026-12-01 (`660b273`). Spec `docs/superpowers/specs/2026-11-30-native-orchestrators-design.md`, plan `docs/superpowers/plans/2026-11-30-native-orchestrators.md`, evidence `tests/orchestrator-{claude,codex}/results/`. Run log: `~/.orchestrator-orca/runs/cn-agent-skills/20261130-0016-claude-codex-native-orchestrators/decisions.md`.

@@ -68,6 +68,7 @@ Missing a named skill? Ask the coordinator; never improvise one.
   Waves, fixups, restarts and fixes inside an approved spec: your own approach, no brainstorming
   (this overrides using-superpowers).
   Tell every implementer, reviewer and specialist you dispatch not to run brainstorming.
+  Its visual companion is already declined: no offer, no browser mockups; stay in text.
 - If listed: superpowers:writing-plans, then superpowers:subagent-driven-development (SDD).
   Ask the coordinator to approve the spec before writing-plans, then the plan before SDD.
   After approval, any change to the spec or a frozen contract goes through an ASK before you commit it.
@@ -95,9 +96,9 @@ Your human partner for approvals and SDD stop questions is the coordinator:
 ask with the ASK block (first finish and commit all unblocked work); gate items too, parking
 only that item. Replies resume you and open with a re-entry check: run it first. Never ask the user.
 
-Docs: if {{run_dir}}/docs-drafts/ has files, commit them into your worktree with the spec.
+Docs: if {{run_dir}}/docs-drafts/ has files, commit them with the spec.
 
-Copy each SDD ruling and decision into {{report_path}} as soon as it is made.
+Copy each SDD ruling and decision into {{report_path}} at once.
 Never point the report at SDD's ledger.
 
 Stop after SDD's final review and finish with the DONE block. Never run
@@ -114,7 +115,7 @@ Question or target: {{target}}
 Acceptance: {{acceptance}}
 In scope: {{in_scope}}. NOT in scope: {{out_of_scope}}
 Inputs: {{inputs}}
-Answer with evidence: file:line, command output or source URL for every claim.
+Cite file:line, command output or source URL for every claim.
 Finish with a reply only: the DONE block.
 ```
 
@@ -157,5 +158,5 @@ Used without an `advisor` tool; send no reasoning or preferred answer.
 Role: advisor. Read-only. Do not run brainstorming.
 Question: {{target}}
 Relevant files: {{inputs}}
-Return, as a reply only: a recommendation, the reasons for it, and its risks.
+Reply only: a recommendation, its reasons and its risks.
 ```

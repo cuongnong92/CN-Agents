@@ -43,6 +43,8 @@ REMOVE=(
   "contracts|$REF/worker-contracts.md|git commit --allow-empty"
   "contracts|$REF/worker-contracts.md|is not the user's checkout"
   "contracts|$REF/worker-contracts.md|Fail closed"
+  "contracts|$REF/worker-contracts.md|visual companion is already declined"
+  "contracts|$REF/coordinator-checks.md|visual companion is always declined"
   "review|$REF/review-and-parallel.md|\"deps\""
   "review|$REF/review-and-parallel.md|isolation: \"worktree\""
   "records|$REF/run-records.md|\"handle\""

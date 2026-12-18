@@ -6,7 +6,7 @@ How the coordinator handles each wake and what it checks itself: that a worker s
 
 Handle each message, then write `state.json` and end your turn:
 
-- **`ask`:** reply as the worker's human partner, from the request, clarified brief, spec and `decisions.md`, after classing the decision. Spec approval and plan approval are Hard: check per layer 0 (below); advisor per `## Advisor caps`; decide. Orca may have told the worker you stopped: see `## Coordinator-stopped fallback`. Lead missing a skill: have it work inline (hand-written spec and plan, tasks one by one, self-review); log Taste.
+- **`ask`:** reply as the worker's human partner, from the request, clarified brief, spec and `decisions.md`, after classing the decision. Spec approval and plan approval are Hard: check per layer 0 (below); advisor per `## Advisor caps`; decide. Orca may have told the worker you stopped: see `## Coordinator-stopped fallback`. Lead missing a skill: have it work inline (hand-written spec and plan, tasks one by one, self-review); log Taste. Brainstorming's visual companion is always declined: answer any offer of it with "declined, stay in text".
 - **Gate item:** ask the user now, in their language, naming the exact action, why, and your recommendation. Add it to `pending_gates`, log a `Gate` entry, and reply to the worker: park that item, continue the rest, using only a DB or service the run creates itself (not gated), never a write to the shared one.
 - **`worker_done`:** `## Validating a report` (below) first; send gaps back.
 - **Stall** (`## Stall triggers` in `references/review-and-parallel.md`): a Hard decision; retry per `## Escalation` in `references/model-routing.md`.
